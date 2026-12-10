@@ -1,0 +1,98 @@
+// app.js — application shell, router, and shared state.
+import { h, clear, toast } from './ui.js';
+import * as audio from './audio.js';
+import { OnlineSession } from './net.js';
+import { renderHome } from './screens/home.js';
+import { renderSandbox } from './screens/sandbox.js';
+import { renderBoard } from './screens/board.js';
+import { renderEnd } from './screens/end.js';
+
+export const app = {
+  state: {
+    ageFilter: 'all',
+    matchConfig: null,
+    game: null,
+    online: null,
+    lastResult: null,
+  },
+  root: null,
+  host: null,
+  _cleanup: null,
+
+  go(name, params = {}) {
+    if (typeof this._cleanup === 'function') {
+      try { this._cleanup(); } catch (e) { console.error(e); }
+    }
+    this._cleanup = null;
+    audio.stopSpeaking();
+
+    // Safety: close any open modal and unlock page scroll on navigation.
+    const modalRoot = document.getElementById('modal-root');
+    if (modalRoot) { clear(modalRoot); modalRoot.classList.remove('open'); }
+    document.body.classList.remove('modal-open');
+
+    clear(this.root);
+    this.host = h('div', { class: 'screen' });
+    renderTopbar(this.root, name, this);
+    this.root.append(this.host);
+
+    const screen = { home: renderHome, sandbox: renderSandbox, board: renderBoard, end: renderEnd }[name];
+    if (!screen) { this.go('home'); return; }
+    this._cleanup = screen(this.host, params, this) || null;
+  },
+
+  setAgeFilter(id) {
+    this.state.ageFilter = id;
+  },
+};
+
+function renderTopbar(root, screenName, appRef) {
+  const st = appRef.state;
+  const brand = h('div', { class: 'brand', onclick: () => appRef.go('home') },
+    h('div', { class: 'logo', text: '🎲' }),
+    h('div', null,
+      h('div', { text: 'Dangde Games Studio' }),
+      h('div', { class: 'muted', style: { fontSize: '.7rem', fontWeight: '600' }, text: 'Game anak & keluarga Indonesia' }),
+    ),
+  );
+
+  const audioBtn = h('button', {
+    class: 'btn icon',
+    title: 'Suara',
+    text: audio.isAudioEnabled() ? '🔊' : '🔇',
+    onclick: () => {
+      const next = !audio.isAudioEnabled();
+      audio.setAudioEnabled(next);
+      audioBtn.textContent = next ? '🔊' : '🔇';
+      if (next) audio.speak('Suara dinyalakan');
+    },
+  });
+
+  const actions = h('div', { class: 'topbar-actions' }, audioBtn);
+  if (screenName !== 'home') {
+    actions.prepend(h('button', {
+      class: 'btn ghost',
+      text: '← Beranda',
+      onclick: () => appRef.go('home'),
+    }));
+  }
+
+  root.append(h('div', { class: 'topbar' }, brand, actions));
+}
+
+// Unlock audio on first interaction (mobile autoplay policy).
+document.addEventListener('pointerdown', () => audio.unlockAudio(), { once: true });
+
+window.addEventListener('DOMContentLoaded', () => {
+  app.root = document.getElementById('app');
+  app.go('home');
+});
+
+// Expose for debugging.
+window.__dangde = app;
+window.__toast = toast;
+
+// Clean up socket when the tab closes.
+window.addEventListener('beforeunload', () => {
+  try { app.state.online?.close(); } catch { /* ignore */ }
+});
