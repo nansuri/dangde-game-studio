@@ -67,5 +67,6 @@ Start by reading, in order:
 1. `AGENTS.md` (root) — the non-negotiables.
 2. `.agents/HANDOVER.md` — architecture, file map, how to extend, how to verify.
 3. `docs/mvp-plan.md` — the original product requirements (PRD).
+4. `docs/mini-games/trick-or-answer/README.md` — the 15 mini-games at a glance.
 
 Keep this folder updated when you change architecture or conventions.

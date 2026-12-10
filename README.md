@@ -1,6 +1,6 @@
 # 🎲 Dangde Games Studio
 
-Portal game anak & keluarga Indonesia (web). Game unggulan MVP: **Trick or Answer** (*Ular Tangga Edukasi*) — ular tangga edukatif 2–6 pemain dalam Bahasa Indonesia, dengan 9 mini-game pembelajaran TK–2 SD.
+Portal game anak & keluarga Indonesia (web). Game unggulan MVP: **Trick or Answer** (*Ular Tangga Edukasi*) — ular tangga edukatif 2–6 pemain dalam Bahasa Indonesia, dengan 15 mini-game pembelajaran TK–2 SD.
 
 Dibangun dengan **stack sederhana tanpa build step**: Node.js (static server + WebSocket) dan JavaScript vanilla (ES Modules) di browser.
 
@@ -19,7 +19,7 @@ Dibangun dengan **stack sederhana tanpa build step**: Node.js (static server + W
   - 4 jenis kotak: **Kotak Tantangan** (~60%), **Tangga Pintar** (~15%), **Kotak Kejutan** (~15%), **Kotak Istirahat** (~10%).
   - Lempar dadu, animasi langkah, +1 bintang saat benar, mundur 1 kotak saat salah, tangga butuh 2 soal beruntun, kartu kejutan (maju/mundur/tukar posisi/lempar lagi).
   - Kondisi menang: mencapai kotak akhir. Layar akhir dengan podium 1–3 dan lencana spesial.
-- **9 Mini-Game**: Kebun Binatang Pintar, Kasir Cilik, Petualangan Doa, Ayo Berwudhu, Belajar Sholat, Aku Anak Baik, Labirin Pintar, Susun Kata, Studio Mewarnai.
+- **15 Mini-Game**: Kebun Binatang Pintar, Kasir Cilik, Petualangan Doa, Ayo Berwudhu, Belajar Sholat, Aku Anak Baik, Labirin Pintar, Susun Kata, Studio Mewarnai, Jam & Waktu Ceria, Pahlawan Sampah, Kenali Nusantara, Detektif Pola & Bentuk, Tubuhku Sehat, Tebak Suara & Alat Musik.
 - **Audio & Aksesibilitas**: narasi otomatis Bahasa Indonesia (Web Speech API), tombol *Ulangi Suara*, efek suara lembut (tanpa buzzer keras), toggle suara.
 - **Online multi-perangkat**: server otoritatif untuk giliran, dadu, dan papan; mini-game dijalankan di perangkat pemain aktif.
 - **Bisa dimainkan offline (PWA)**: setelah dibuka sekali, mode *Main Bersama* berjalan tanpa internet.
@@ -233,13 +233,17 @@ public/
     ui.js                 # Helper DOM, modal, toast
     audio.js              # Narasi TTS (id-ID) + SFX WebAudio
     net.js                # Klien WebSocket
-    data/minigames.js     # Registry 9 mini-game
-    minigames/            # Implementasi 9 mini-game + common helper
+    data/minigames.js     # Registry 15 mini-game
+    minigames/            # Implementasi 15 mini-game + common helper
     screens/              # home, sandbox, board, end
 scripts/
   generate-icons.mjs      # Generator ikon PWA (tanpa dependency)
   generate-sw.mjs         # Generator precache service worker (offline)
   smoke.mjs               # Uji asap DOM dengan jsdom (dev)
+docs/
+  mvp-plan.md             # PRD asli (sumber kebutuhan produk)
+  mini-games/trick-or-answer/   # 1 dokumen .md per mini-game + README (indeks)
+  catalog-games/          # 1 dokumen .md per kartu katalog beranda + README
 ```
 
 ### Arsitektur singkat
@@ -267,6 +271,7 @@ Handover lengkap ada di **`.agents/`** dan aturan singkat di **`AGENTS.md`** (ro
 - **`.agents/README.md`** — cara pakai & workflow skill.
 - **`.agents/HANDOVER.md`** — arsitektur, peta file, cara memperluas & verifikasi.
 - **`AGENTS.md`** — aturan wajib (tanpa build step, 1 dependency, konten Bahasa Indonesia, iPad-first).
+- **`docs/`** — dokumen produk: `mvp-plan.md` (PRD) dan 1 dokumen `.md` per mini-game (`mini-games/trick-or-answer/`) maupun per kartu katalog (`catalog-games/`).
 
 Ada 2 skill bawaan untuk menambah konten dengan mudah (isi template → agent yang kerjakan):
 

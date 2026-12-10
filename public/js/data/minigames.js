@@ -1,4 +1,4 @@
-// Central registry of the 9 mini-games. Pure data so it can be imported
+// Central registry of the 15 mini-games. Pure data so it can be imported
 // by both the browser renderers and the Node.js room server.
 
 export const MINIGAMES = [

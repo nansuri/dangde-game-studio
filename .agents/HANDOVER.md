@@ -10,6 +10,7 @@ non-negotiables, then this file. The original product requirements are in `docs/
 - **What:** A web portal of kids' learning games, in Bahasa Indonesia, iPad-first.
 - **Flagship:** *Trick or Answer* — an educational Snakes & Ladders for 2–6 players.
 - **Stack:** Node.js (static server + WebSocket) + vanilla ES Modules + plain CSS. **No build step.**
+  The only runtime dependency is `ws`.
 - **Play modes:** pass-and-play on one device, and online rooms via a 4-letter code.
 - **Extend by:** adding a mini-game (answer-tile game) or a catalog card — see the skills.
 
@@ -55,7 +56,7 @@ public/
     ui.js                     # DOM helpers: h, clear, openModal, toast, shuffle, randInt, pick, AVATARS
     audio.js                  # narration (speak: id voice + phrase chunking) + sfx (WebAudio)
     net.js                    # WebSocket client (OnlineSession)
-    data/minigames.js         # registry of the 9 mini-games
+    data/minigames.js         # registry of all 15 mini-games
     minigames/
       common.js               # choice(...), orderChallenge(...), narrateBar(...)
       index.js                # RUNNERS map id -> run(root, opts); runMiniGame(id, root, opts)
@@ -69,6 +70,11 @@ scripts/
   generate-icons.mjs          # PWA icon generator (no deps)
   generate-sw.mjs             # offline service-worker precache generator
   smoke.mjs                   # jsdom DOM smoke test (dev only)
+docs/
+  mvp-plan.md                 # original PRD (historical; describes the first 9 games)
+  mini-games/trick-or-answer/ # one .md per mini-game + README.md index
+    additional-games-dec.md   # design notes for modules 5.10-5.15
+  catalog-games/              # one .md per home-catalog card + README.md index
 ```
 
 ---
@@ -100,13 +106,21 @@ Mini-game *rendering* always happens on the active player's device; only the **o
 ### UI shell & modals
 - **Topbar** (`app.js`): brand, audio toggle, and a ☰ **main menu** (`openMainMenu`) with quick links
   (Beranda / Mulai permainan / Dengarkan sapaan). Every non-home screen also gets a back button.
-- **Home** (`screens/home.js`): a playful hero (mascots + "Mulai Petualangan" + "Dengarkan sapaan"),
-  a "Pilihan hari ini" quick-start, a "Jelajahi Game" card, and an age picker. The **full catalog is
+- **Home** (`screens/home.js`) is intentionally a compact launchpad, not a full catalog:
+  hero → featured quick-start → age picker → parent tip. The **full catalog is
   shown in a modal** opened by `openCatalog(app, state)` — `CATALOG` items become `.game-card`s there,
   not on the home page itself.
 - **Sandbox** (`screens/sandbox.js`): guided 3-step setup (Pemain → Papan → Main!) with choice sections.
 - Modals use `openModal(render, { dismissible })` from `ui.js`, which also locks background scroll
   (`body.modal-open`). The new modal header pattern is `.menu-head` + an ✕ button.
+
+### Narration & sound
+- `audio.js` picks the best available Indonesian voice: `id` → a voice with an Indonesian name →
+  Malay (`ms`) → a broadly available fallback.
+- `speak()` uses child-friendly pacing and chunks long text so mobile/Safari playback stays clear.
+- Every mini-game narrates its prompt or ships a replay control; nothing is downloaded (Web Speech + WebAudio).
+- Shared SFX: `click`, `select`, `question`, `hop`, `dice`, `correct`, `wrong`, `star`, `ladder`,
+  `trick`, `celebrate`, `clock`, `recycle`, `culture`, `listen`. Never add a harsh failure sound.
 
 ### Offline (service worker)
 - `public/sw.js` is **generated** by `scripts/generate-sw.mjs` (`npm run sw`). Never hand-edit it.
@@ -145,6 +159,20 @@ Register in two places:
 1. `public/js/data/minigames.js` → add to `MINIGAMES` (`{ id, title, emoji, subject, color }`).
 2. `public/js/minigames/index.js` → import and add to `RUNNERS`.
 
+### The 15 games (by area)
+
+| Area | Games |
+| --- | --- |
+| Matematika & Logika | `kebun`, `kasir`, `labirin`, `jamWaktu`, `polaBentuk` |
+| Agama & Budi Pekerti | `doa`, `wudhu`, `sholat`, `anakBaik` |
+| Bahasa | `kata` |
+| Sains & Lingkungan | `pahlawanSampah`, `tubuhSehat` |
+| Seni & Budaya | `mewarnai`, `nusantara`, `tebakSuara` |
+
+The six games added in December are `jamWaktu`, `pahlawanSampah`, `nusantara`, `polaBentuk`,
+`tubuhSehat`, and `tebakSuara` (design notes: `docs/mini-games/trick-or-answer/additional-games-dec.md`).
+Per-game reference docs live in `docs/mini-games/trick-or-answer/`.
+
 ---
 
 ## 6. Where to add what
@@ -153,6 +181,7 @@ Register in two places:
 | --- | --- |
 | Add a learning mini-game | Use skill `@create-minigame` (or follow §5). |
 | Add a home-catalog card | Use skill `@create-catalog-game` (edit `CATALOG` in `screens/home.js`; items render in the catalog modal via `openCatalog`). |
+| Document a game (reference doc) | Add `docs/mini-games/trick-or-answer/<id>.md` or `docs/catalog-games/<id>.md`, matching the existing files. |
 | Change the home hero / dashboard | `renderHome()` + `CATALOG` in `screens/home.js`. |
 | Change the topbar or ☰ main menu | `renderTopbar()` / `openMainMenu()` in `app.js`. |
 | Improve narration / Indonesian voice | `audio.js` (`speak`, `loadVoices`, `friendlyText`). |
@@ -172,9 +201,14 @@ Register in two places:
 - ES Modules, 2-space indent, semicolons, single quotes. Match the surrounding file.
 - DOM building uses the `h(tag, props, ...children)` helper. Props: `class`, `text`, `onclick`, `style`, `dataset`.
 - Mini-game modules are small generators; keep content arrays at the top of the file.
+- `common.js` wraps choice/ordering games in `.mini-game-shell` (a `.mini-game-topline` header, a
+  `.game-stage`, the narrated `.prompt`, `.options`/`.option`, and `.feedback`). Custom games
+  (`labirin`, `kata`, `mewarnai`, `pahlawanSampah`, `tebakSuara`) keep their own themed layouts but must
+  retain a replay control.
 - CSS classes to reuse: `.prompt`, `.options`/`.option`, `.visual-stage`, `.enclosure`, `.feedback`,
   `.slots`/`.slot`, `.tray`/`.tray-card`, `.letter-tiles`/`.letter`, `.color-palette`/`.swatch`,
-  `.dpad`, `.money`, `.phrase-card`. Prefer these so new games inherit the iPad styling.
+  `.dpad`, `.money`, `.phrase-card`, `.mini-game-shell`, `.maze-grid`, `.recycle-bins`, `.listen-button`.
+  Prefer these so new games inherit the iPad styling.
 - Shell/dashboard classes (in the "Playful dashboard and guided setup refresh" block at the end of
   `styles.css`): `.hero` / `.hero-copy` / `.hero-mascots` / `.hero-actions`, `.eyebrow`,
   `.quick-start-card`, `.browse-card`, `.setup-progress` / `.setup-step`, `.choice-section`,
@@ -200,6 +234,9 @@ npm install --no-save jsdom && node scripts/smoke.mjs
 
 # 5. Offline cache list current (run after adding/renaming files in public/)
 npm run sw
+
+# 6. Whitespace / leftover conflict markers
+git diff --check
 ```
 
 For a new mini-game, `scripts/smoke.mjs` automatically covers it once registered.
@@ -214,12 +251,15 @@ To test offline, use `http://localhost` or HTTPS (service workers don't run over
 - `Ruang Online` uses polling-free WebSocket only; no NAT/relay concerns for LAN/one-server deploys.
 - Offline caching covers **pass-and-play only**; online rooms need the server. Service workers require
   HTTPS (or localhost), so the plain-HTTP Docker deploy needs a TLS reverse proxy to be offline-capable.
-- Only *Trick or Answer* is fully playable; the 9 mini-games are shared modules, but the catalog's
+- Only *Trick or Answer* is fully playable; its **15** mini-games are shared modules, but the catalog's
   other titles are "coming soon" placeholders.
 - Narration uses the browser Web Speech API (Indonesian voice depends on the device). `audio.js` picks
   the best `id`/`ms`/multilingual voice and speaks in short phrases for clearer playback.
-- `scripts/smoke.mjs` still asserts the home screen renders `.game-card`s. After the home refresh the
-  catalog moved into a modal (`openCatalog`), so that single check ("home catalog has cards") needs its
-  selector updated; all other checks pass.
-- Ideas: a parental gate for settings, difficulty auto-scaling, sticker album, offline service worker,
-  sound assets instead of TTS, score persistence.
+- `scripts/smoke.mjs` covers the refreshed home (`.quick-start-card`, `.browse-card`, `.age-chip`) and
+  renders all 15 mini-games, the shared helpers and the engine; it passes end-to-end
+  (`npm install --no-save jsdom && node scripts/smoke.mjs` → ✅ SMOKE PASSED).
+- The design doc `docs/mvp-plan.md` still says "9 mini-games" — that is the original PRD; the shipped
+  game has 15 (see `docs/mini-games/trick-or-answer/`). Draft plans for additional modules exist but are
+  not implemented.
+- Ideas: a parental gate for settings, difficulty auto-scaling, sticker album, sound assets instead of
+  TTS, score persistence, Cloudflare cache-purge in `deploy.sh` (plus a Cache Rule that bypasses `/sw.js`).
