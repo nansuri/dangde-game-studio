@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+.env
+*.md
+plan
+.DS_Store
+Dockerfile
+docker-compose.yml
+deploy.sh
+run-local.sh
