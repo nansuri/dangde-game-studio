@@ -45,7 +45,7 @@ See **`.agents/HANDOVER.md`** for the full map and extension guide.
 
 ## Offline (PWA)
 
-`public/sw.js` precaches the app shell so **pass-and-play works offline** (online rooms still need the server). Service workers only run on **HTTPS or `http://localhost`**. After adding/renaming files in `public/`, run `npm run sw` and commit the regenerated `public/sw.js`. In local dev, unregister the worker from DevTools if assets look stale.
+`public/sw.js` precaches the app shell so **pass-and-play works offline** (online rooms still need the server). Service workers only run on **HTTPS or `http://localhost`**. After adding/renaming files in `public/`, run `npm run sw` and commit the regenerated `public/sw.js`. `server.js` serves app code (HTML/JS/CSS/JSON) with `Cache-Control: no-cache` (only icons/images/audio/fonts get a long cache), so new catalog cards and screens appear without a hard refresh. If assets still look stale, unregister the worker from DevTools.
 
 ## Verify your change
 

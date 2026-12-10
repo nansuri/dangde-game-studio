@@ -32,21 +32,60 @@ const MIME = {
   '.woff2': 'font/woff2',
 };
 
-function sendFile(res, filePath) {
+// App code (HTML/CSS/JS) changes on every deploy and is NOT fingerprinted — there
+// is no build step — so it must always be revalidated. Otherwise the browser (and
+// the service worker's precache) can hide updates for up to an hour. Only true
+// static assets (icons, images, audio, fonts) get a long-lived cache.
+const LONG_CACHE_EXT = new Set([
+  '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico',
+  '.mp3', '.ogg', '.wav', '.woff', '.woff2',
+]);
+
+function cacheControlFor(filePath) {
+  if (path.basename(filePath) === 'sw.js') return 'no-cache';
   const ext = path.extname(filePath).toLowerCase();
-  fs.readFile(filePath, (err, data) => {
-    if (err) {
+  return LONG_CACHE_EXT.has(ext) ? 'public, max-age=86400' : 'no-cache';
+}
+
+function sendFile(req, res, filePath) {
+  const ext = path.extname(filePath).toLowerCase();
+  fs.stat(filePath, (statErr, stat) => {
+    if (statErr || !stat.isFile()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('404 — Tidak ditemukan');
       return;
     }
-    const noCache = ext === '.html' || path.basename(filePath) === 'sw.js';
-    res.writeHead(200, {
-      'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': noCache ? 'no-cache' : 'public, max-age=3600',
-      'X-Content-Type-Options': 'nosniff',
+    const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+    const lastModified = stat.mtime.toUTCString();
+    const cacheControl = cacheControlFor(filePath);
+
+    // Cheap revalidation: a 304 keeps "no-cache" assets fresh without re-sending
+    // the body.
+    const ims = req.headers['if-modified-since'];
+    const fresh = req.headers['if-none-match'] === etag
+      || (!req.headers['if-none-match'] && ims
+        && Math.floor(new Date(ims).getTime() / 1000) >= Math.floor(stat.mtimeMs / 1000));
+    if (fresh) {
+      res.writeHead(304, { 'Cache-Control': cacheControl, 'ETag': etag, 'Last-Modified': lastModified });
+      res.end();
+      return;
+    }
+
+    fs.readFile(filePath, (err, data) => {
+      if (err) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('404 — Tidak ditemukan');
+        return;
+      }
+      res.writeHead(200, {
+        'Content-Type': MIME[ext] || 'application/octet-stream',
+        'Cache-Control': cacheControl,
+        'ETag': etag,
+        'Last-Modified': lastModified,
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.end(data);
     });
-    res.end(data);
   });
 }
 
@@ -66,12 +105,12 @@ const server = http.createServer((req, res) => {
   }
   fs.stat(filePath, (err, stat) => {
     if (!err && stat.isFile()) {
-      sendFile(res, filePath);
+      sendFile(req, res, filePath);
     } else if (!err && stat.isDirectory()) {
-      sendFile(res, path.join(filePath, 'index.html'));
+      sendFile(req, res, path.join(filePath, 'index.html'));
     } else {
       // SPA fallback
-      sendFile(res, path.join(PUBLIC_DIR, 'index.html'));
+      sendFile(req, res, path.join(PUBLIC_DIR, 'index.html'));
     }
   });
 });

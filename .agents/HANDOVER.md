@@ -134,16 +134,21 @@ Mini-game *rendering* always happens on the active player's device; only the **o
 - Shared SFX: `click`, `select`, `question`, `hop`, `dice`, `correct`, `wrong`, `star`, `ladder`,
   `trick`, `celebrate`, `clock`, `recycle`, `culture`, `listen`. Never add a harsh failure sound.
 
-### Offline (service worker)
+### Offline (service worker) & caching
 - `public/sw.js` is **generated** by `scripts/generate-sw.mjs` (`npm run sw`). Never hand-edit it.
-- Strategy: precache the whole shell on install; **network-first** for navigations (cached shell is the
-  offline fallback); **stale-while-revalidate** for assets (instant + self-updating). New files are
-  cached at runtime, so a stale list is not fatal.
+- Strategy: precache the whole shell on install, fetching with `cache: 'reload'` so a fresh deploy is
+  never seeded from a stale HTTP cache; then **network-first** for navigations *and* assets, with the
+  cache as the offline fallback. Filenames are not fingerprinted (no build step), so network-first keeps
+  the app fresh instead of serving the previous deploy's JS for one load.
 - Registered in `index.html`; `server.js` serves `/sw.js` with `Cache-Control: no-cache`.
+- `server.js` serves app code (`.html/.js/.css/.json/.webmanifest`) with **`Cache-Control: no-cache`** plus
+  `ETag`/`Last-Modified` for cheap 304 revalidation; only true assets (icons/images/audio/fonts) get a long
+  `max-age`. Never re-add a blanket `max-age` to the unhashed JS/CSS — it hides catalog/screen updates.
 - **Pass-and-play works offline; online rooms do not** (they need the WebSocket server).
 - Service workers only run on **HTTPS or `http://localhost`** — a plain `http://<ip>:port` deploy will
   not register one. Regenerate + commit `sw.js` after adding/renaming files in `public/`.
-- In local dev the cache can make edits appear one reload late; unregister from DevTools if needed.
+- If a browser shows stale UI after a change: hard-reload, or DevTools → Application → Service Workers →
+  Unregister. A Docker deploy must be rebuilt (`./deploy.sh up`) to pick up new files.
 
 ---
 
