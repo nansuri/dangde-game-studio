@@ -11,6 +11,12 @@ export const MINIGAMES = [
   { id: 'labirin', title: 'Labirin Pintar', emoji: '🐰', subject: 'logika', color: '#f8961e' },
   { id: 'kata', title: 'Susun Kata', emoji: '🔤', subject: 'bahasa', color: '#ef476f' },
   { id: 'mewarnai', title: 'Studio Mewarnai', emoji: '🎨', subject: 'seni', color: '#ff70a6' },
+  { id: 'jamWaktu', title: 'Jam & Waktu Ceria', emoji: '🕰️', subject: 'matematika', color: '#7b8cff' },
+  { id: 'pahlawanSampah', title: 'Pahlawan Sampah', emoji: '♻️', subject: 'sains', color: '#52b788' },
+  { id: 'nusantara', title: 'Kenali Nusantara', emoji: '🇮🇩', subject: 'seni', color: '#ef8354' },
+  { id: 'polaBentuk', title: 'Detektif Pola & Bentuk', emoji: '🔺', subject: 'logika', color: '#f6bd60' },
+  { id: 'tubuhSehat', title: 'Tubuhku Sehat', emoji: '🧠', subject: 'sains', color: '#f28482' },
+  { id: 'tebakSuara', title: 'Tebak Suara & Alat Musik', emoji: '🎵', subject: 'seni', color: '#9b5de5' },
 ];
 
 export const MINIGAME_IDS = MINIGAMES.map((g) => g.id);
@@ -21,6 +27,7 @@ export const SUBJECT_LABELS = {
   matematika: 'Matematika',
   agama: 'Agama',
   karakter: 'Karakter',
+  sains: 'Sains & Lingkungan',
   logika: 'Logika',
   bahasa: 'Bahasa',
   seni: 'Seni & Motorik',

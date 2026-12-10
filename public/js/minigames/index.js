@@ -8,9 +8,15 @@ import { run as anakBaik } from './anakBaik.js';
 import { run as labirin } from './labirin.js';
 import { run as kata } from './kata.js';
 import { run as mewarnai } from './mewarnai.js';
+import { run as jamWaktu } from './jamWaktu.js';
+import { run as pahlawanSampah } from './pahlawanSampah.js';
+import { run as nusantara } from './nusantara.js';
+import { run as polaBentuk } from './polaBentuk.js';
+import { run as tubuhSehat } from './tubuhSehat.js';
+import { run as tebakSuara } from './tebakSuara.js';
 import { MINIGAMES } from '../data/minigames.js';
 
-export const RUNNERS = { kebun, kasir, doa, wudhu, sholat, anakBaik, labirin, kata, mewarnai };
+export const RUNNERS = { kebun, kasir, doa, wudhu, sholat, anakBaik, labirin, kata, mewarnai, jamWaktu, pahlawanSampah, nusantara, polaBentuk, tubuhSehat, tebakSuara };
 
 export function metaOf(id) {
   return MINIGAMES.find((g) => g.id === id) || { id, title: id, emoji: '🎮' };
