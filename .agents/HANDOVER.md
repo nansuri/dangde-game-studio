@@ -42,8 +42,9 @@ Dockerfile / docker-compose.yml / deploy.sh / run-local.sh
 AGENTS.md                     # short always-on rules
 .agents/                      # this handover kit + skills
 public/
-  index.html                  # app shell + PWA meta
+  index.html                  # app shell + PWA meta + service-worker registration
   manifest.webmanifest        # PWA metadata
+  sw.js                       # GENERATED offline service worker (npm run sw)
   icons/                      # PWA icons (regenerate: node scripts/generate-icons.mjs)
   css/styles.css              # all styles, incl. iPad/touch layer at the bottom
   js/
@@ -64,6 +65,7 @@ public/
       end.js                  # podium + badges
 scripts/
   generate-icons.mjs          # PWA icon generator (no deps)
+  generate-sw.mjs             # offline service-worker precache generator
   smoke.mjs                   # jsdom DOM smoke test (dev only)
 ```
 
@@ -103,6 +105,17 @@ Mini-game *rendering* always happens on the active player's device; only the **o
 - **Sandbox** (`screens/sandbox.js`): guided 3-step setup (Pemain → Papan → Main!) with choice sections.
 - Modals use `openModal(render, { dismissible })` from `ui.js`, which also locks background scroll
   (`body.modal-open`). The new modal header pattern is `.menu-head` + an ✕ button.
+
+### Offline (service worker)
+- `public/sw.js` is **generated** by `scripts/generate-sw.mjs` (`npm run sw`). Never hand-edit it.
+- Strategy: precache the whole shell on install; **network-first** for navigations (cached shell is the
+  offline fallback); **stale-while-revalidate** for assets (instant + self-updating). New files are
+  cached at runtime, so a stale list is not fatal.
+- Registered in `index.html`; `server.js` serves `/sw.js` with `Cache-Control: no-cache`.
+- **Pass-and-play works offline; online rooms do not** (they need the WebSocket server).
+- Service workers only run on **HTTPS or `http://localhost`** — a plain `http://<ip>:port` deploy will
+  not register one. Regenerate + commit `sw.js` after adding/renaming files in `public/`.
+- In local dev the cache can make edits appear one reload late; unregister from DevTools if needed.
 
 ---
 
@@ -146,6 +159,7 @@ Register in two places:
 | Change scoring/win rules | `Game` methods in `engine.js`. |
 | Add stickers/badges | `BADGES` in `screens/end.js`. |
 | Add SFX | `audio.js` (`sfx`). |
+| Change offline caching / PWA | `scripts/generate-sw.mjs` → `npm run sw` (never edit `public/sw.js`). |
 | Tune tablet layout/touch | the "iPad / tablet & touch optimizations" block in `styles.css`. |
 | Add an online server message | `server.js` `wsc.on('message')` switch + a handler in `screens/board.js`. |
 
@@ -171,7 +185,7 @@ Register in two places:
 
 ```bash
 # 1. Parse every module
-for f in $(find public/js server.js -name '*.js'); do node --check "$f" || exit 1; done
+for f in $(find public server.js -name '*.js'); do node --check "$f" || exit 1; done
 
 # 2. Engine sanity (optional quick check)
 node --input-type=module -e "import('./public/js/engine.js').then(m=>{const g=new m.Game({gridN:5,players:[{name:'A'},{name:'B'}]},1);console.log('ok', g.board.total)})"
@@ -181,10 +195,14 @@ PORT=8123 node server.js & sleep 1; curl -fsS http://127.0.0.1:8123/healthz; kil
 
 # 4. DOM smoke test (renders every screen + mini-game)
 npm install --no-save jsdom && node scripts/smoke.mjs
+
+# 5. Offline cache list current (run after adding/renaming files in public/)
+npm run sw
 ```
 
 For a new mini-game, `scripts/smoke.mjs` automatically covers it once registered.
 Also click through it once in the Sandbox if you can.
+To test offline, use `http://localhost` or HTTPS (service workers don't run over plain HTTP on an IP).
 
 ---
 
@@ -192,6 +210,8 @@ Also click through it once in the Sandbox if you can.
 
 - Online rooms are **in-memory** (lost on restart); no reconnect, and a mid-game leaver can stall turns.
 - `Ruang Online` uses polling-free WebSocket only; no NAT/relay concerns for LAN/one-server deploys.
+- Offline caching covers **pass-and-play only**; online rooms need the server. Service workers require
+  HTTPS (or localhost), so the plain-HTTP Docker deploy needs a TLS reverse proxy to be offline-capable.
 - Only *Trick or Answer* is fully playable; the 9 mini-games are shared modules, but the catalog's
   other titles are "coming soon" placeholders.
 - Narration uses the browser Web Speech API (Indonesian voice depends on the device). `audio.js` picks

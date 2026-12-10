@@ -22,6 +22,7 @@ A web gaming portal for Indonesian kids/families. Flagship title: **Trick or Ans
 ./run-local.sh dev        # auto-reload
 ./deploy.sh up            # Docker build + run (see README)
 npm start                 # plain node server.js
+npm run sw                # regenerate the offline service worker (public/sw.js)
 ```
 
 Port is set with `PORT` (default 8080). Health endpoint: `GET /healthz`.
@@ -37,8 +38,13 @@ Port is set with `PORT` (default 8080). Health endpoint: `GET /healthz`.
 - `public/js/ui.js` — DOM helpers (`h`, `clear`, `openModal`, `toast`, `shuffle`, `randInt`, `pick`, `AVATARS`).
 - `public/js/audio.js` — narration (`speak`, `sfx`) via Web Speech + WebAudio.
 - `public/js/net.js` — WebSocket client for online rooms.
+- `public/sw.js` — **generated** offline service worker (PWA). Edit `scripts/generate-sw.mjs`, then run `npm run sw`. Never hand-edit `sw.js`.
 
 See **`.agents/HANDOVER.md`** for the full map and extension guide.
+
+## Offline (PWA)
+
+`public/sw.js` precaches the app shell so **pass-and-play works offline** (online rooms still need the server). Service workers only run on **HTTPS or `http://localhost`**. After adding/renaming files in `public/`, run `npm run sw` and commit the regenerated `public/sw.js`. In local dev, unregister the worker from DevTools if assets look stale.
 
 ## Verify your change
 
@@ -46,7 +52,7 @@ Run all of these (fast):
 
 ```bash
 # 1. Every JS module parses
-for f in $(find public/js server.js -name '*.js'); do node --check "$f" || exit 1; done
+for f in $(find public server.js -name '*.js'); do node --check "$f" || exit 1; done
 # 2. Server boots
 PORT=8123 node server.js & sleep 1; curl -fsS http://127.0.0.1:8123/healthz; kill %1
 # 3. (recommended) DOM smoke test with jsdom
@@ -54,6 +60,8 @@ npm install --no-save jsdom && node scripts/smoke.mjs   # see scripts/ if presen
 ```
 
 If you add/change a mini-game, also load it in the Sandbox (board → land on a question tile) or run the jsdom smoke test.
+
+If you add or rename files under `public/`, also refresh the offline cache list with `npm run sw` (and commit the regenerated `public/sw.js`).
 
 ## Extending the platform
 

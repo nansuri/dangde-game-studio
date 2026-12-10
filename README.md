@@ -22,6 +22,7 @@ Dibangun dengan **stack sederhana tanpa build step**: Node.js (static server + W
 - **9 Mini-Game**: Kebun Binatang Pintar, Kasir Cilik, Petualangan Doa, Ayo Berwudhu, Belajar Sholat, Aku Anak Baik, Labirin Pintar, Susun Kata, Studio Mewarnai.
 - **Audio & Aksesibilitas**: narasi otomatis Bahasa Indonesia (Web Speech API), tombol *Ulangi Suara*, efek suara lembut (tanpa buzzer keras), toggle suara.
 - **Online multi-perangkat**: server otoritatif untuk giliran, dadu, dan papan; mini-game dijalankan di perangkat pemain aktif.
+- **Bisa dimainkan offline (PWA)**: setelah dibuka sekali, mode *Main Bersama* berjalan tanpa internet.
 - **Privasi**: tanpa pelacak iklan pihak ketiga, tanpa akun, tanpa data pribadi (mode tamu/lokal).
 
 ---
@@ -83,6 +84,27 @@ Ikon PWA dapat dibuat ulang dengan:
 ```bash
 node scripts/generate-icons.mjs   # menulis public/icons/*.png
 ```
+
+---
+
+## 📴 Main Offline (tanpa internet)
+
+Aplikasi bisa dimainkan **tanpa koneksi internet** berkat *Service Worker* bawaan (PWA) — tanpa dependency atau build tambahan.
+
+- **Mode *Main Bersama* (pass-and-play) berjalan 100% offline** — seluruh logika papan, dadu, dan mini-game ada di perangkat.
+- **Mode *Ruang Online* tetap butuh server** (WebSocket), karena memang untuk beberapa perangkat sekaligus.
+
+Cara kerja: saat pertama kali dibuka, semua berkas aplikasi (HTML, CSS, JS, ikon) disimpan di cache perangkat. Setelah itu aplikasi tetap terbuka dan berjalan walau tanpa internet.
+
+> **Penting — syarat HTTPS.** Service Worker hanya aktif di **HTTPS** atau **`http://localhost`**. Di `http://<IP-server>:8080` (HTTP biasa) service worker tidak aktif: aplikasi tetap jalan, tetapi tetap butuh server. Untuk pengalaman offline di iPad/HP, akses lewat HTTPS (lihat reverse proxy di bawah).
+
+Regenerasi daftar cache setelah mengubah/menambah berkas di `public/`:
+
+```bash
+npm run sw    # menulis ulang public/sw.js
+```
+
+> Saat mengembangkan lokal, cache bisa membuat perubahan "terlambat" muncul (satu kali muat ulang). Bila perlu, bersihkan service worker di **DevTools → Application → Service Workers → Unregister**, atau centang **Bypass for network**.
 
 ---
 
@@ -200,6 +222,7 @@ run-local.sh              # Jalankan lokal tanpa Docker
 public/
   index.html
   manifest.webmanifest     # Metadata PWA (nama, ikon, standalone)
+  sw.js                    # Service worker offline (di-generate: npm run sw)
   icons/                   # Ikon PWA / apple-touch-icon (PNG)
   css/styles.css
   js/
@@ -213,6 +236,8 @@ public/
     screens/              # home, sandbox, board, end
 scripts/
   generate-icons.mjs      # Generator ikon PWA (tanpa dependency)
+  generate-sw.mjs         # Generator precache service worker (offline)
+  smoke.mjs               # Uji asap DOM dengan jsdom (dev)
 ```
 
 ### Arsitektur singkat
@@ -257,7 +282,10 @@ Untuk developer:
 npm install --no-save jsdom && node scripts/smoke.mjs
 
 # Regenerasi ikon PWA
-node scripts/generate-icons.mjs
+npm run icons
+
+# Regenerasi daftar cache service worker (offline)
+npm run sw
 ```
 
 ---

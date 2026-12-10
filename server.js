@@ -40,9 +40,10 @@ function sendFile(res, filePath) {
       res.end('404 — Tidak ditemukan');
       return;
     }
+    const noCache = ext === '.html' || path.basename(filePath) === 'sw.js';
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
+      'Cache-Control': noCache ? 'no-cache' : 'public, max-age=3600',
       'X-Content-Type-Options': 'nosniff',
     });
     res.end(data);

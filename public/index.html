@@ -24,6 +24,16 @@
   <div id="modal-root" class="modal-root"></div>
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
 
+  <!-- Offline support (PWA service worker). Requires https:// or localhost.
+       During development you can unregister it from DevTools → Application. -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+
   <script type="module" src="/js/app.js"></script>
 </body>
 </html>
