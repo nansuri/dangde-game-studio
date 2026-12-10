@@ -1,5 +1,6 @@
 // audio.js — Narration (Web Speech TTS in Bahasa Indonesia) + gentle SFX.
 // The PRD requires auto-narration and positive reinforcement; no harsh buzzers.
+import { hasVoiceAsset, playSoundAsset, playVoiceAsset, preloadAudioAssets, stopAudioAssets } from './audioAssets.js';
 
 let enabled = true;
 let preferredVoice = null;
@@ -23,7 +24,10 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 
 export function setAudioEnabled(v) {
   enabled = !!v;
-  if (!enabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (!enabled) {
+    stopAudioAssets();
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
 }
 export function isAudioEnabled() {
   return enabled;
@@ -70,7 +74,26 @@ export function speak(text, { rate = 0.88, pitch = 1.12, volume = 1, delay = 80 
 
 export function stopSpeaking() {
   clearTimeout(speechTimer);
+  stopAudioAssets();
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+/**
+ * Play a pre-generated local narration when one exists, otherwise use device TTS.
+ * Asset IDs are intentionally short and fixed so they can be generated, reviewed,
+ * and committed as part of the game rather than sent to a provider at play time.
+ */
+export function narrate(id, fallbackText, options = {}) {
+  if (!enabled) return;
+  stopSpeaking();
+  if (id && hasVoiceAsset(id) && playVoiceAsset(id)) return;
+  speak(fallbackText, options);
+}
+
+/** Use a recorded effect when available; retain a gentle WebAudio fallback. */
+export function sound(id, fallback) {
+  if (!enabled) return;
+  if (!playSoundAsset(id)) fallback?.();
 }
 
 // --- Simple WebAudio SFX (no external assets) ---
@@ -100,8 +123,14 @@ function tone(freq, duration, type = 'sine', gain = 0.08, delay = 0) {
   osc.stop(start + duration + 0.02);
 }
 
+function arpeggio(notes, { step = 0.09, duration = 0.13, type = 'sine', gain = 0.055 } = {}) {
+  notes.forEach((note, i) => tone(note, duration, type, gain, i * step));
+}
+
 export const sfx = {
   click: () => tone(520, 0.08, 'triangle', 0.05),
+  select: () => { tone(560, 0.07, 'triangle', 0.045); tone(740, 0.08, 'triangle', 0.04, 0.055); },
+  question: () => { tone(392, 0.09, 'sine', 0.035); tone(523, 0.11, 'sine', 0.035, 0.08); },
   hop: (i = 0) => tone(440 + i * 40, 0.09, 'sine', 0.06),
   dice: () => { tone(300, 0.06, 'square', 0.05); tone(420, 0.06, 'square', 0.05, 0.07); },
   correct: () => { tone(660, 0.12, 'sine', 0.08); tone(880, 0.16, 'sine', 0.08, 0.12); tone(1180, 0.2, 'sine', 0.07, 0.26); },
@@ -110,6 +139,11 @@ export const sfx = {
   ladder: () => { for (let i = 0; i < 5; i++) tone(500 + i * 120, 0.1, 'sine', 0.05, i * 0.07); },
   win: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.3, 'sine', 0.09, i * 0.15)); },
   trick: () => { tone(700, 0.1, 'triangle', 0.07); tone(500, 0.12, 'triangle', 0.07, 0.1); tone(900, 0.15, 'triangle', 0.07, 0.22); },
+  celebrate: () => arpeggio([523, 659, 784, 1046], { step: 0.08, duration: 0.18, type: 'triangle', gain: 0.065 }),
+  clock: () => { tone(880, 0.06, 'sine', 0.045); tone(880, 0.06, 'sine', 0.045, 0.18); },
+  recycle: () => arpeggio([440, 554, 659], { step: 0.07, type: 'sine', gain: 0.045 }),
+  culture: () => arpeggio([523, 622, 698, 784], { step: 0.075, duration: 0.12, type: 'triangle', gain: 0.045 }),
+  listen: () => { tone(660, 0.12, 'sine', 0.04); tone(990, 0.14, 'sine', 0.04, 0.11); },
 };
 
 /** Resume audio context on first user gesture (mobile autoplay policy). */
@@ -117,4 +151,5 @@ export function unlockAudio() {
   const ac = audioCtx();
   if (ac && ac.state === 'suspended') ac.resume();
   if ('speechSynthesis' in window) loadVoices();
+  preloadAudioAssets();
 }
