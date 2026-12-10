@@ -35,6 +35,7 @@ export function run(root, { tier, mode }) {
     stage: h('div', { class: 'visual-stage' }, h('div', { class: 'enclosure clock-stage' }, h('div', { class: 'clock-face', text: item.face }), h('div', { class: 'label', text: 'Baca jamnya' }))),
     prompt: `Jarum jam menunjukkan pukul berapa?`,
     speakText: 'Lihat jamnya baik-baik. Jarum jam menunjukkan pukul berapa?',
+    speakId: 'promptJamWaktu',
     options: shuffle(choices.map((x) => ({ label: x.time, hint: x.words, correct: x.time === item.time }))),
     correctText: `Tepat! Ini pukul ${item.words}.`,
   });

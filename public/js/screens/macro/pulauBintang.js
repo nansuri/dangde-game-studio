@@ -31,6 +31,7 @@ export function renderPulauBintang(root, _params, app) {
     tiers: ['4-6', '7-13'],
     startLabel: '⛵ Berlayar!',
     narrate: 'Selamat datang, penjelajah cilik! Kembalikan bintang cahaya ke enam pulau.',
+    narrateId: 'introPulauBintang',
     onStart: ({ tier }) => startAdventure(root, app, tier),
   });
 }

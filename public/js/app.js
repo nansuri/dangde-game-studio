@@ -114,7 +114,7 @@ function openMainMenu(appRef) {
     ),
     menuLink('🏠', 'Beranda', 'Lihat permainan pilihan', () => appRef.go('home'), modal),
     menuLink('🚀', 'Mulai permainan', 'Atur pemain dan papan', () => appRef.go('sandbox', { gameId: 'trick-or-answer' }), modal),
-    menuLink('🔊', 'Dengarkan sapaan', 'Nyalakan narasi singkat', () => audio.speak('Halo teman Dangde! Pilih mulai permainan untuk memulai petualanganmu.'), modal, false),
+    menuLink('🔊', 'Dengarkan sapaan', 'Nyalakan narasi singkat', () => audio.narrate('greetMenu', 'Halo teman Dangde! Pilih mulai permainan untuk memulai petualanganmu.'), modal, false),
     h('div', { class: 'menu-note', text: '🌟 Bermain bersama, belajar bersama.' }),
   ), { dismissible: true });
 }

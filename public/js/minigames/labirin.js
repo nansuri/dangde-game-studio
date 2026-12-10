@@ -93,7 +93,7 @@ export function run(root, { tier }) {
 
     const speakText = 'Bantu kelinci menemukan wortel. Gunakan tombol arah atas, bawah, kiri, atau kanan.';
     audio.sfx.question();
-    audio.speak(speakText);
+    audio.narrate('promptLabirin', speakText);
     render();
     root.append(h('div', { class: 'mini-game-shell maze-game' },
       h('div', { class: 'mini-game-topline' }, h('span', { text: '🐰 Petualangan Labirin' }), h('span', { text: 'Temukan wortel' })),
@@ -109,7 +109,7 @@ export function run(root, { tier }) {
 
   function narrate() {
     return h('div', { class: 'row', style: { justifyContent: 'center', marginBottom: '6px' } },
-      h('button', { class: 'btn ghost', text: '🔊 Ulangi Suara', onclick: () => audio.speak('Gunakan tombol arah untuk memindahkan kelinci ke arah wortel.') }),
+      h('button', { class: 'btn ghost', text: '🔊 Ulangi Suara', onclick: () => audio.narrate('promptLabirin', speakText) }),
     );
   }
 }

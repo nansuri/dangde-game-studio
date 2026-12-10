@@ -38,10 +38,10 @@ export function run(root, { tier, mode }) {
       wrong += 1; audio.sfx.wrong(); feedback.textContent = `Hampir! ${item.name} masuk ${BINS[item.bin].label}.`; feedback.className = 'feedback wrong';
       if (wrong >= (level === 0 ? 2 : 1)) setTimeout(() => resolve(false), 1400);
     }
-    audio.speak(speakText); renderItem();
+    audio.narrate('promptPahlawanSampah', speakText); renderItem();
     root.append(h('div', { class: 'mini-game-shell recycle-game' },
       h('div', { class: 'mini-game-topline' }, h('span', { text: '♻️ Misi Hijau' }), h('span', { text: 'Jaga bumi' })),
-      narrateBar(speakText), h('div', { class: 'prompt', text: 'Pilah sampah ke tempat yang tepat!' }), itemEl, binsEl, feedback,
+      narrateBar(speakText, 'promptPahlawanSampah'), h('div', { class: 'prompt', text: 'Pilah sampah ke tempat yang tepat!' }), itemEl, binsEl, feedback,
     ));
   });
 }

@@ -65,6 +65,7 @@ export function renderBenteng(root, _params, app) {
       );
     },
     narrate: 'Benteng Juara! Jawab kuis cepat untuk merebut wilayah dari lawan.',
+    narrateId: 'introBenteng',
     onStart: ({ players, extra }) => startGame(root, app, players, extra.rounds || 8),
   });
 }

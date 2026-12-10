@@ -56,6 +56,7 @@ export function renderDetektif(root, _params, app) {
     tiers: ['4-6', '7-13', '14+'],
     startLabel: '🔍 Buka Kantor Detektif',
     narrate: 'Selamat datang di kantor Detektif Cilik! Ada tiga misi menantimu hari ini.',
+    narrateId: 'introDetektif',
     onStart: ({ tier }) => startAgency(root, app, tier),
   });
 }

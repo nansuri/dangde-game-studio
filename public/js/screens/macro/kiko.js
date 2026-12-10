@@ -56,6 +56,7 @@ export function renderKiko(root, _params, app) {
       );
     },
     narrate: 'Ayo adopsi hewan peliharaan! Rawat dia dengan makan, mandi, bermain, dan istirahat.',
+    narrateId: 'introKiko',
     onStart: ({ tier, extra }) => startPet(root, app, tier, extra.pet),
   });
 }

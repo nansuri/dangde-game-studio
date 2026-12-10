@@ -33,6 +33,7 @@ export function run(root, { tier, mode }) {
     stage: h('div', { class: 'pattern-track' }, ...pattern.items.map((item) => h('span', { class: item === '❓' ? 'pattern-empty' : '', text: item }))),
     prompt: 'Bentuk apa yang melengkapi pola ini?',
     speakText: 'Perhatikan polanya. Bentuk apa yang paling tepat untuk mengisi tanda tanya?',
+    speakId: 'promptPolaBentuk',
     options: shuffle([pattern.answer, ...all.slice(0, mode === 'ladder' ? 3 : 2)]).map((x) => ({ label: x, correct: x === pattern.answer })),
     correctText: 'Pola lengkap! Kamu detektif pola yang hebat!',
   });

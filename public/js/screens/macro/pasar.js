@@ -41,6 +41,7 @@ export function renderPasar(root, _params, app) {
     subtitle: 'Belanja sesuai daftar, jawab tantangan, dan jadi pembelanja tercepat!',
     min: 2, max: 4, tier: 'TK B',
     narrate: 'Pasar Raya Ceria! Lengkapi daftar belanjamu dan jangan lupa mampir ke Bank Mini ya.',
+    narrateId: 'introPasar',
     renderExtra: (st) => {
       if (!st.extra.listSize) st.extra.listSize = LIST_SIZE;
       return h('p', { class: 'hint', text: `Setiap pemain dapat ${LIST_SIZE} barang di daftar belanja. Uang awal ${rp(START_MONEY)}.` });

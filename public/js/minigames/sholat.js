@@ -37,7 +37,8 @@ function identify(root) {
       ),
     ),
     prompt: 'Gerakan sholat apa ini?',
-    speakText: `Gerakan sholat apa ini? ${correct.desc}`,
+    speakText: 'Gerakan sholat apa ini? Perhatikan gambarnya baik-baik.',
+    speakId: 'promptSholat',
     options,
     correctText: `Benar! ${correct.name}. 🎉`,
   });
@@ -49,6 +50,7 @@ function sequenceChallenge(root, count) {
   return orderChallenge(root, {
     prompt: 'Urutkan gerakan sholat berikut!',
     speakText: 'Urutkan gerakan sholat dengan benar.',
+    speakId: 'promptSholatUrut',
     items,
     maxVisible: count,
     hint: 'Contoh urutan: Takbiratul Ihram, lalu Rukuk, I\'tidal, dan Sujud.',

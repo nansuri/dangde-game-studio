@@ -32,6 +32,7 @@ export function run(root, { tier, mode }) {
     stage: h('div', { class: 'visual-stage' }, h('div', { class: 'enclosure lunchbox' }, h('div', { style: { fontSize: '4rem' }, text: '🍱' }), h('div', { class: 'label', text: 'Bekal sehat' }))),
     prompt: 'Pilih makanan yang baik untuk bekal sehat!',
     speakText: 'Pilih makanan yang baik untuk bekal sehat!',
+    speakId: 'promptTubuhSehatMakanan',
     options: options.map((x) => ({ label: x.name, emoji: x.emoji, correct: x === item })),
     correctText: 'Pilihan sehat! Tubuhmu senang.',
   });

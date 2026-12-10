@@ -26,6 +26,7 @@ export function renderKebunAjaib(root, _params, app) {
     min: 1, max: 4, tier: 'TK A',
     startLabel: '🌱 Masuk Kebun',
     narrate: 'Selamat datang di Kebun Ajaib! Sentuh tempat yang menyala, lalu rawat bersama-sama.',
+    narrateId: 'introKebunAjaib',
     onStart: ({ players }) => startGarden(root, app, players),
   });
 }

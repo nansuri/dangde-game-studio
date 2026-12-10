@@ -18,6 +18,7 @@ export function run(root, { tier, mode }) {
       stage: h('div', { class: 'visual-stage' }, h('div', { class: 'enclosure postcard' }, h('div', { style: { fontSize: '4rem' }, text: askFlag ? '🇮🇩' : '🎋' }), h('div', { class: 'label', text: askFlag ? 'Bendera Indonesia' : 'Alat musik tradisional' }))),
       prompt: askFlag ? 'Apa warna bendera Indonesia?' : 'Gambar ini adalah alat musik apa?',
       speakText: askFlag ? 'Apa warna bendera Indonesia?' : 'Gambar ini adalah alat musik apa?',
+      speakId: askFlag ? 'promptNusantaraBendera' : 'promptNusantaraAlat',
       options: askFlag
         ? shuffle([{ label: 'Merah dan putih', correct: true }, { label: 'Biru dan putih', correct: false }, { label: 'Hijau dan kuning', correct: false }])
         : shuffle([{ label: 'Angklung', correct: true }, { label: 'Gitar', correct: false }, { label: 'Drum', correct: false }]),

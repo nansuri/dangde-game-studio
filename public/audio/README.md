@@ -22,8 +22,15 @@ npm run sw                                  # precache the new files for offline
 | `--provider` | Cost | Offline | Output | Notes |
 | --- | --- | --- | --- | --- |
 | `gtts` (default) | free | no (build-time) | `.mp3` | Unofficial Google Translate TTS endpoint; no key |
-| `say` | free | yes | `.m4a` | macOS only; Indonesian voice `Damayanti` (`--voice=...` to change) |
+| `say` | free | yes | `.m4a` | macOS only; per-language voice (`id`→`Damayanti`, `ar`→`Majed`); `--voice=...` forces one |
 | `elevenlabs` | paid | no | `.mp3` | Needs `ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID`; add `--sounds` for SFX |
+
+## Languages
+
+Lines may be Indonesian or Arabic. Arabic ids start with `doa` and are sourced from
+[`public/js/data/doa.js`](../../public/js/data/doa.js) (shared with the mini-game, so the
+text never drifts). They are read by an **Arabic** voice — `gtts` uses `tl=ar`, `say` uses
+`Majed` — so the recitation is correct instead of being read by the Indonesian voice.
 
 ## Sound effects
 
@@ -38,3 +45,7 @@ their ids to `SOUND_ASSETS` in the generated manifest.
 Add the text to `VOICE_LINES` in [`scripts/generate-audio-assets.mjs`](../../scripts/generate-audio-assets.mjs),
 call `audio.narrate('<id>', '<fallback text>')` at the call site, then regenerate and run
 `npm run sw`. Never hand-edit the generated manifest.
+
+For Arabic, add the entry to [`public/js/data/doa.js`](../../public/js/data/doa.js) and it is
+picked up automatically (`id` + `arabic`); pass `speakId`/`narrateId` from the call site so
+the recorded recitation plays, with the latin reading as the fallback.

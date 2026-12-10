@@ -44,6 +44,7 @@ export function playerSetup(root, opts) {
     renderExtra = null,
     startLabel = '▶ Mulai Bermain',
     narrate = null,
+    narrateId = null,
     onStart,
   } = opts;
 
@@ -121,7 +122,7 @@ export function playerSetup(root, opts) {
       }),
     ));
 
-    if (narrate) audio.speak(narrate);
+    if (narrate) audio.narrate(narrateId, narrate);
   }
 }
 

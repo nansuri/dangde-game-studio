@@ -17,6 +17,7 @@ export function run(root, { tier }) {
   return orderChallenge(root, {
     prompt: 'Susun urutan wudhu yang benar!',
     speakText: 'Susun langkah-langkah wudhu dengan urutan yang benar. Mulai dari niat sampai membasuh kaki.',
+    speakId: 'promptWudhu',
     items: STEPS,
     maxVisible: count,
     hint: 'Ingat: basuh muka dulu, baru tangan sampai siku, lalu usap kepala, terakhir kaki.',

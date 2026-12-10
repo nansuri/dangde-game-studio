@@ -147,6 +147,11 @@ Mini-game *rendering* always happens on the active player's device; only the **o
   Providers: `gtts` (default, free, no key, any OS → `.mp3`), `say` (free, offline, macOS → `.m4a`),
   `elevenlabs` (paid key; `-- --sounds` also makes SFX). Review, then `npm run sw`. No key ever reaches
   the browser.
+- Lines can be **Indonesian or Arabic**. Arabic doa ids (`doa*`) come from the shared pure-data module
+  `public/js/data/doa.js` and are read by an Arabic voice (`gtts` `tl=ar`, `say` `Majed`); the mini-game
+  uses `narrate(correct.id, correct.latin)` so the recitation is correct and the latin text is the fallback.
+- Fixed prompts pass a stable id through `choice`/`orderChallenge` (`speakId`) or `playerSetup` (`narrateId`);
+  strings with dynamic bits (numbers, names) intentionally stay on device TTS.
 - Device TTS fallback: `audio.js` picks the best Indonesian voice (`id` → Indonesian name → Malay `ms` →
   broadly-available fallback) and `speak()` chunks long text into short phrases for mobile/Safari clarity.
 - `unlockAudio()` (first `pointerdown`) resumes the audio context and preloads assets; the mute toggle

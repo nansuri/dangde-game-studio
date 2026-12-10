@@ -1,5 +1,5 @@
 /**
- * Generate the local Indonesian narration (and, optionally, sound effects).
+ * Generate the local narration (and, optionally, sound effects).
  *
  * This is a build-time task. It never runs in the browser and never ships a
  * provider key to children. Review generated files before committing them.
@@ -8,6 +8,9 @@
  *   gtts        (default) free, no key, any OS  -> public/audio/voice/<id>.mp3
  *   say         free, offline, macOS only       -> public/audio/voice/<id>.m4a
  *   elevenlabs  paid, needs a key               -> public/audio/voice/<id>.mp3
+ *
+ * Lines may be Indonesian or Arabic. Arabic lines (the doa) are read by an
+ * Arabic voice so the recitation is correct; per-provider voice mapping below.
  *
  * Usage:
  *   npm run audio:generate                     # free (Google Translate TTS)
@@ -24,6 +27,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { DOA } from '../public/js/data/doa.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
@@ -40,7 +44,7 @@ const flag = (name, dflt = null) => {
 };
 
 const PROVIDER = String(flag('provider', 'gtts')).toLowerCase();
-const SAY_VOICE = String(flag('voice', 'Damayanti'));
+const VOICE_OVERRIDE = flag('voice', null); // --voice forces one voice for every language
 const SLOW = Boolean(flag('slow', false));
 const WITH_SOUNDS = Boolean(flag('sounds', false));
 const EXT = { gtts: 'mp3', say: 'm4a', elevenlabs: 'mp3' }[PROVIDER];
@@ -49,8 +53,12 @@ if (!EXT) {
   process.exit(1);
 }
 
-/** Fixed narration ids used across the game (see audio.narrate). */
+/** Per-language voice for the offline macOS provider. */
+const SAY_VOICES = { id: 'Damayanti', ar: 'Majed' };
+
+/** Fixed Indonesian narration ids used across the game (see audio.narrate). */
 const VOICE_LINES = {
+  // shared feedback / outcomes
   correct: 'Hebat! Jawabanmu benar!',
   tryAgain: 'Hampir benar. Coba lagi ya!',
   greatJob: 'Bagus sekali! Kamu pintar!',
@@ -61,7 +69,36 @@ const VOICE_LINES = {
   mazeWin: 'Hore! Kelinci menemukan wortelnya!',
   colorWin: 'Hebat! Gambarmu sudah selesai dan cantik!',
   wordWin: 'Hebat! Kamu berhasil menyusun katanya!',
+  // fixed mini-game prompts
+  promptTebakSuara: 'Dengarkan suara ini, lalu pilih gambar yang tepat.',
+  promptTubuhSehatMakanan: 'Pilih makanan yang baik untuk bekal sehat!',
+  promptPolaBentuk: 'Perhatikan polanya. Bentuk apa yang paling tepat untuk mengisi tanda tanya?',
+  promptJamWaktu: 'Lihat jamnya baik-baik. Jarum jam menunjukkan pukul berapa?',
+  promptKebunBanding: 'Kandang mana yang lebih banyak hewannya?',
+  promptNusantaraBendera: 'Apa warna bendera Indonesia?',
+  promptNusantaraAlat: 'Gambar ini adalah alat musik apa?',
+  promptSholat: 'Gerakan sholat apa ini? Perhatikan gambarnya baik-baik.',
+  promptSholatUrut: 'Urutkan gerakan sholat dengan benar.',
+  promptWudhu: 'Susun langkah-langkah wudhu dengan urutan yang benar. Mulai dari niat sampai membasuh kaki.',
+  promptPahlawanSampah: 'Jadilah pahlawan sampah. Pilih barang, lalu pilih tempat sampah yang tepat.',
+  promptLabirin: 'Bantu kelinci menemukan wortel. Gunakan tombol arah atas, bawah, kiri, atau kanan.',
+  // screen greetings
+  greetHome: 'Halo, teman Dangde. Pilih usia pemain atau tekan mulai petualangan untuk bermain ular tangga edukasi.',
+  greetHomeListen: 'Halo, teman Dangde! Pilih permainan yang kamu suka, lalu mari bermain sambil belajar.',
+  greetMenu: 'Halo teman Dangde! Pilih mulai permainan untuk memulai petualanganmu.',
+  greetSandbox: 'Mari siapkan petualanganmu. Pilih cara bermain, pemain, lalu ukuran papan yang kamu suka.',
+  // macro-game introductions
+  introKiko: 'Ayo adopsi hewan peliharaan! Rawat dia dengan makan, mandi, bermain, dan istirahat.',
+  introDetektif: 'Selamat datang di kantor Detektif Cilik! Ada tiga misi menantimu hari ini.',
+  introPulauBintang: 'Selamat datang, penjelajah cilik! Kembalikan bintang cahaya ke enam pulau.',
+  introKereta: 'Petualangan Kereta Nusantara! Pilih mode dan panjang rute, lalu tekan gas!',
+  introKebunAjaib: 'Selamat datang di Kebun Ajaib! Sentuh tempat yang menyala, lalu rawat bersama-sama.',
+  introPasar: 'Pasar Raya Ceria! Lengkapi daftar belanjamu dan jangan lupa mampir ke Bank Mini ya.',
+  introBenteng: 'Benteng Juara! Jawab kuis cepat untuk merebut wilayah dari lawan.',
 };
+
+/** Arabic recitation lines — sourced from the shared doa data so it never drifts. */
+const ARABIC_LINES = Object.fromEntries(DOA.map((d) => [d.id, d.arabic]));
 
 /** Real-world sound ids (tebakSuara) — only produced by the ElevenLabs provider. */
 const SOUND_PROMPTS = {
@@ -72,6 +109,11 @@ const SOUND_PROMPTS = {
   angklung: 'A short bright Indonesian angklung musical phrase, clean isolated instrument, no music bed.',
   guitar: 'A short warm acoustic guitar strum, clean isolated instrument, no music bed.',
 };
+
+const LINES = [
+  ...Object.entries(VOICE_LINES).map(([id, text]) => ({ id, text, lang: 'id' })),
+  ...Object.entries(ARABIC_LINES).map(([id, text]) => ({ id, text, lang: 'ar' })),
+];
 
 // ---------------------------------------------------------------- providers
 
@@ -88,11 +130,11 @@ function chunk(text, max = 190) {
 }
 
 /** Free, no key, any OS. Unofficial Google Translate TTS endpoint. */
-async function gtts(text) {
+async function gtts(text, lang) {
   const buffers = [];
   for (const part of chunk(text)) {
-    const url = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=id'
-      + `&ttsspeed=${SLOW ? 0.7 : 1}&q=${encodeURIComponent(part)}`;
+    const url = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob'
+      + `&tl=${lang}&ttsspeed=${SLOW ? 0.7 : 1}&q=${encodeURIComponent(part)}`;
     const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Dangde Games Studio build script)' } });
     if (!res.ok) throw new Error(`gTTS ${res.status} ${res.statusText}`);
     buffers.push(Buffer.from(await res.arrayBuffer()));
@@ -100,12 +142,13 @@ async function gtts(text) {
   return Buffer.concat(buffers);
 }
 
-/** Free, offline, macOS only. Uses the built-in Indonesian voice. */
-function sayToFile(text, outFile) {
+/** Free, offline, macOS only. Uses the built-in per-language voice. */
+function sayToFile(text, outFile, lang) {
   if (process.platform !== 'darwin') throw new Error('--provider=say requires macOS');
+  const voice = VOICE_OVERRIDE || SAY_VOICES[lang] || SAY_VOICES.id;
   const tmp = path.join(os.tmpdir(), `dangde-tts-${process.pid}-${Date.now()}.aiff`);
   try {
-    execFileSync('say', ['-v', SAY_VOICE, '-o', tmp, text], { stdio: 'inherit' });
+    execFileSync('say', ['-v', voice, '-o', tmp, text], { stdio: 'inherit' });
     execFileSync('afconvert', ['-f', 'm4af', '-d', 'aac', '-b', '64000', tmp, outFile], { stdio: 'inherit' });
   } finally {
     fs.rmSync(tmp, { force: true });
@@ -134,19 +177,19 @@ if (PROVIDER === 'elevenlabs' && (!process.env.ELEVENLABS_API_KEY || !process.en
 fs.mkdirSync(VOICE_DIR, { recursive: true });
 fs.mkdirSync(SOUND_DIR, { recursive: true });
 
-console.log(`Generating narration with provider "${PROVIDER}"${PROVIDER === 'say' ? ` (voice: ${SAY_VOICE})` : ''}…`);
+console.log(`Generating ${LINES.length} narration lines with provider "${PROVIDER}"…`);
 
 const voiceAssets = {};
-for (const [id, text] of Object.entries(VOICE_LINES)) {
+for (const { id, text, lang } of LINES) {
   const out = path.join(VOICE_DIR, `${id}.${EXT}`);
-  if (PROVIDER === 'gtts') fs.writeFileSync(out, await gtts(text));
-  else if (PROVIDER === 'say') sayToFile(text, out);
+  if (PROVIDER === 'gtts') fs.writeFileSync(out, await gtts(text, lang));
+  else if (PROVIDER === 'say') sayToFile(text, out, lang);
   else fs.writeFileSync(out, await elevenlabs(
     `https://api.elevenlabs.io/v1/text-to-speech/${process.env.ELEVENLABS_VOICE_ID}?output_format=mp3_44100_128`,
-    { text, model_id: 'eleven_multilingual_v2', language_code: 'id', voice_settings: { stability: 0.6, similarity_boost: 0.75, style: 0.25, use_speaker_boost: true } },
+    { text, model_id: 'eleven_multilingual_v2', language_code: lang, voice_settings: { stability: 0.6, similarity_boost: 0.75, style: 0.25, use_speaker_boost: true } },
   ));
   voiceAssets[id] = `/audio/voice/${id}.${EXT}`;
-  console.log(`✔ voice: ${id}`);
+  console.log(`✔ ${lang} voice: ${id}`);
 }
 
 const soundAssets = {};

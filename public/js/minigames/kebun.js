@@ -65,6 +65,7 @@ function compareQuestion(root) {
       stage,
       prompt: 'Kandang mana yang lebih banyak?',
       speakText: 'Kandang mana yang lebih banyak hewannya?',
+      speakId: 'promptKebunBanding',
       options: [
         { label: 'Kandang A', correct: correct === 'Kandang A' },
         { label: 'Kandang B', correct: correct === 'Kandang B' },

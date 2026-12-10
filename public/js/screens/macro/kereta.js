@@ -52,6 +52,7 @@ export function renderKereta(root, _params, app) {
       );
     },
     narrate: 'Petualangan Kereta Nusantara! Pilih mode dan panjang rute, lalu tekan gas!',
+    narrateId: 'introKereta',
     onStart: ({ players, mode, extra }) => startGame(root, app, players, mode, extra.stations || SHORT),
   });
 }

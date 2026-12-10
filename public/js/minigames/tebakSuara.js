@@ -33,6 +33,7 @@ export function run(root, { tier, mode }) {
     stage,
     prompt: 'Suara apakah itu?',
     speakText: 'Dengarkan suara ini, lalu pilih gambar yang tepat.',
+    speakId: 'promptTebakSuara',
     options: options.map((x) => ({ label: x.name, emoji: x.emoji, correct: x === item })),
     allowRetry: level === 0,
     correctText: `Benar! Itu suara ${item.name.toLowerCase()}!`,

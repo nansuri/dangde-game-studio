@@ -135,7 +135,7 @@ export function renderHome(root, _params, app) {
       h('p', { text: 'Pilih permainan, ajak keluarga, lalu kumpulkan bintang sebanyak-banyaknya!' }),
       h('div', { class: 'hero-actions' },
         h('button', { class: 'btn primary big', text: '🚀 Mulai Petualangan', onclick: () => app.go('sandbox', { gameId: 'trick-or-answer' }) }),
-        h('button', { class: 'btn ghost', text: '🔊 Dengarkan sapaan', onclick: () => audio.speak('Halo, teman Dangde! Pilih permainan yang kamu suka, lalu mari bermain sambil belajar.') }),
+        h('button', { class: 'btn ghost', text: '🔊 Dengarkan sapaan', onclick: () => audio.narrate('greetHomeListen', 'Halo, teman Dangde! Pilih permainan yang kamu suka, lalu mari bermain sambil belajar.') }),
       ),
     ),
     h('div', { class: 'hero-mascots', 'aria-hidden': 'true' },
@@ -174,7 +174,7 @@ export function renderHome(root, _params, app) {
     h('section', { class: 'age-picker' }, sectionTitle('⭐ Siapa yang akan bermain?'), h('p', { class: 'muted', text: 'Pilih usia untuk menemukan permainan yang cocok.' }), ageBar),
     h('section', { class: 'dashboard-tip' }, h('span', { text: '💡' }), h('div', null, h('strong', { text: 'Tip untuk orang tua' }), h('p', { text: 'Main bersama membuat waktu belajar terasa lebih seru.' }))),
   );
-  audio.speak('Halo, teman Dangde. Pilih usia pemain atau tekan mulai petualangan untuk bermain ular tangga edukasi.');
+  audio.narrate('greetHome', 'Halo, teman Dangde. Pilih usia pemain atau tekan mulai petualangan untuk bermain ular tangga edukasi.');
 }
 
 function sectionTitle(text) {

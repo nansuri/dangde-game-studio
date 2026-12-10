@@ -51,7 +51,7 @@ export function renderSandbox(root, params, app) {
   renderConfig();
   renderStart();
 
-  audio.speak('Mari siapkan petualanganmu. Pilih cara bermain, pemain, lalu ukuran papan yang kamu suka.');
+  audio.narrate('greetSandbox', 'Mari siapkan petualanganmu. Pilih cara bermain, pemain, lalu ukuran papan yang kamu suka.');
 
   // ----- helpers -----
   function rerender() {

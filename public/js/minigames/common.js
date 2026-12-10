@@ -2,13 +2,13 @@
 import { h, clear, shuffle } from '../ui.js';
 import * as audio from '../audio.js';
 
-/** A "Ulangi Suara" narration bar. */
-export function narrateBar(speakText) {
+/** A "Ulangi Suara" narration bar. Uses the recorded asset for `speakId` when present. */
+export function narrateBar(speakText, speakId = null) {
   if (!speakText) return null;
   return h('div', { class: 'row', style: { justifyContent: 'center', marginBottom: '4px' } },
     h('button', {
       class: 'btn ghost', text: '🔊 Ulangi Suara',
-      onclick: () => audio.speak(speakText),
+      onclick: () => audio.narrate(speakId, speakText),
     }),
   );
 }
@@ -21,6 +21,7 @@ export function choice(root, {
   stage = null,
   prompt,
   speakText = prompt,
+  speakId = null,
   options,
   allowRetry = false,
   correctText = 'Hebat! Benar! 🎉',
@@ -28,7 +29,7 @@ export function choice(root, {
 } = {}) {
   return new Promise((resolve) => {
     clear(root);
-    if (speakText) { audio.sfx.question(); audio.speak(speakText); }
+    if (speakText) { audio.sfx.question(); audio.narrate(speakId, speakText); }
 
     const buttons = [];
     const grid = h('div', { class: 'options' });
@@ -84,7 +85,7 @@ export function choice(root, {
     root.append(h('div', { class: 'mini-game-shell choice-game' },
       h('div', { class: 'mini-game-topline' }, h('span', { text: '✨ Tantangan Pintar' }), h('span', { text: 'Pilih jawaban terbaik' })),
       stage ? h('div', { class: 'game-stage' }, stage) : null,
-      narrateBar(speakText),
+      narrateBar(speakText, speakId),
       h('div', { class: 'prompt', text: prompt }),
       grid,
       feedback,
@@ -100,13 +101,14 @@ export function choice(root, {
 export function orderChallenge(root, {
   prompt,
   speakText = prompt,
+  speakId = null,
   items,
   maxVisible = items.length,
   hint = '',
 } = {}) {
   return new Promise((resolve) => {
     clear(root);
-    if (speakText) { audio.sfx.question(); audio.speak(speakText); }
+    if (speakText) { audio.sfx.question(); audio.narrate(speakId, speakText); }
 
     const order = items.slice(0, maxVisible);
     const tray = shuffle(order);
@@ -202,7 +204,7 @@ export function orderChallenge(root, {
     renderTray();
     root.append(h('div', { class: 'mini-game-shell order-game' },
       h('div', { class: 'mini-game-topline' }, h('span', { text: '🧩 Susun dengan Urut' }), h('span', { text: `${order.length} langkah` })),
-      narrateBar(speakText), h('div', { class: 'prompt', text: prompt }), slots, trayEl, h('div', { class: 'footer-actions' }, checkBtn), feedback,
+      narrateBar(speakText, speakId), h('div', { class: 'prompt', text: prompt }), slots, trayEl, h('div', { class: 'footer-actions' }, checkBtn), feedback,
     ));
   });
 }
