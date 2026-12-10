@@ -21,11 +21,16 @@ non-negotiables, then this file. The original product requirements are in `plan/
 | --- | --- |
 | Run locally (no Docker) | `./run-local.sh` (or `PORT=3000 ./run-local.sh`) |
 | Auto-reload dev | `./run-local.sh dev` |
-| Docker (server) | `./deploy.sh up` |
+| Docker (server) | `./deploy.sh up` (auto-picks a free host port) |
+| Preview deploy port | `./deploy.sh port` |
 | Plain node | `npm start` |
 | Health check | `GET /healthz` → `ok` |
 
 Environment: `PORT` (default `8080`), `HOST` (default `0.0.0.0`).
+
+`deploy.sh` resolves a **free host port automatically** (`HOST_PORT` preferred, bumped up to
+`PORT_SCAN_LIMIT` times when busy; `AUTO_PORT=false` to fail instead). `health`/`status`/`logs`
+follow the running container's published port. `HOST_BIND=127.0.0.1` binds localhost only.
 
 ---
 

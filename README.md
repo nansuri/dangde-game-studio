@@ -97,11 +97,21 @@ chmod +x deploy.sh
 
 Lalu buka `http://<IP-server-kamu>:8080`.
 
-### Ganti port
+### Port otomatis (tidak bentrok)
+
+`deploy.sh` mencari **port host yang bebas** secara otomatis. Kalau port yang diminta
+(default `8080`) sedang dipakai server lain, script akan memilih port berikutnya yang kosong
+(mis. `8081`) dan menampilkannya di ringkasan deploy — jadi tidak pernah gagal karena
+"port already allocated".
 
 ```bash
-HOST_PORT=80 ./deploy.sh up      # akses lewat port 80
+./deploy.sh port              # lihat saja port bebas yang akan dipakai (tanpa deploy)
+./deploy.sh up                # pakai 8080, atau port bebas berikutnya
+HOST_PORT=80 ./deploy.sh up   # mulai dari port 80
+AUTO_PORT=false ./deploy.sh up   # jangan auto-ganti: gagal jika port terpakai
 ```
+
+Perintah `health`/`status`/`logs` otomatis tahu port yang sedang dipakai container.
 
 ### Perintah lain
 
@@ -113,6 +123,7 @@ HOST_PORT=80 ./deploy.sh up      # akses lewat port 80
 ./deploy.sh logs      # lihat log (tail)
 ./deploy.sh status    # status container + health
 ./deploy.sh health    # cek endpoint /healthz
+./deploy.sh port      # tampilkan port host yang akan dipakai
 ./deploy.sh shell     # masuk ke dalam container
 ./deploy.sh clean     # hapus container + image
 ```
@@ -121,7 +132,10 @@ HOST_PORT=80 ./deploy.sh up      # akses lewat port 80
 
 | Variabel | Default | Keterangan |
 | --- | --- | --- |
-| `HOST_PORT` | `8080` | Port yang dibuka di server |
+| `HOST_PORT` | `8080` | Port host yang diinginkan (auto-ganti jika terpakai) |
+| `AUTO_PORT` | `true` | `true`: cari port bebas berikutnya; `false`: gagal jika terpakai |
+| `PORT_SCAN_LIMIT` | `50` | Berapa port yang dicoba saat auto-ganti |
+| `HOST_BIND` | *(kosong = semua interface)* | Mis. `127.0.0.1` untuk hanya localhost |
 | `CONTAINER_PORT` | `8080` | Port aplikasi di dalam container |
 | `IMAGE_NAME` | `dangde-games-studio` | Nama image |
 | `IMAGE_TAG` | `latest` | Tag image |
@@ -134,7 +148,11 @@ Contoh:
 
 ```bash
 ENV_FILE=.env HOST_PORT=3000 RESTART_POLICY=always ./deploy.sh up
+HOST_BIND=127.0.0.1 ./deploy.sh up   # hanya bisa diakses dari localhost
 ```
+
+> Catatan: expose ke publik tetap disarankan lewat reverse proxy (Nginx/Caddy) dengan HTTPS,
+> bukan langsung membuka port aplikasi ke internet.
 
 ### Alternatif: Docker Compose
 

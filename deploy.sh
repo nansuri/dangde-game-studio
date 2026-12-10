@@ -6,13 +6,14 @@
 #   ./deploy.sh [command]
 #
 # Commands:
-#   up        Build the image and (re)start the container  [default]
+#   up        Build the image and (re)start the container   [default]
 #   rebuild   Force a clean rebuild (no cache) and restart
 #   down      Stop and remove the container
 #   restart   Restart the running container
 #   logs      Tail the container logs
 #   status    Show container + health status
 #   health    Curl the /healthz endpoint
+#   port      Print the host port that would be used (no deploy)
 #   shell     Open a shell inside the container
 #   clean     Remove container AND image
 #
@@ -20,16 +21,21 @@
 #   IMAGE_NAME        default: dangde-games-studio
 #   IMAGE_TAG         default: latest
 #   CONTAINER_NAME    default: dangde-games-studio
-#   HOST_PORT         default: 8080      (port exposed on the host/server)
-#   CONTAINER_PORT    default: 8080      (port the app listens on inside the container)
+#   HOST_PORT         default: 8080   (preferred host port; auto-bumps if busy)
+#   CONTAINER_PORT    default: 8080   (port the app listens on inside the container)
+#   AUTO_PORT         default: true   (if HOST_PORT is busy, pick the next free port)
+#   PORT_SCAN_LIMIT   default: 50     (how many ports to try when auto-bumping)
+#   HOST_BIND         default: (all)  e.g. 127.0.0.1 to bind localhost only
 #   RESTART_POLICY    default: unless-stopped
 #   ENV_FILE          optional path to an env file passed with --env-file
 #   DOCKER_NETWORK    optional existing docker network to attach
 #
 # Examples:
+#   ./deploy.sh up                                  # tries 8080, else next free port
 #   HOST_PORT=80 ./deploy.sh up
-#   ./deploy.sh logs
-#   ENV_FILE=.env HOST_PORT=3000 ./deploy.sh up
+#   AUTO_PORT=false HOST_PORT=80 ./deploy.sh up     # fail fast if 80 is taken
+#   HOST_BIND=127.0.0.1 ./deploy.sh up              # bind to localhost only
+#   ./deploy.sh port                                # just print the chosen port
 #
 set -euo pipefail
 
@@ -42,9 +48,15 @@ IMAGE="${IMAGE_NAME}:${IMAGE_TAG}"
 CONTAINER_NAME="${CONTAINER_NAME:-dangde-games-studio}"
 HOST_PORT="${HOST_PORT:-8080}"
 CONTAINER_PORT="${CONTAINER_PORT:-8080}"
+AUTO_PORT="${AUTO_PORT:-true}"
+PORT_SCAN_LIMIT="${PORT_SCAN_LIMIT:-50}"
+HOST_BIND="${HOST_BIND:-}"
 RESTART_POLICY="${RESTART_POLICY:-unless-stopped}"
 ENV_FILE="${ENV_FILE:-}"
 DOCKER_NETWORK="${DOCKER_NETWORK:-}"
+
+# Resolved at runtime (may differ from HOST_PORT when auto-bumping).
+EFFECTIVE_HOST_PORT=""
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
@@ -65,7 +77,7 @@ err()  { printf "${C_RED}✘${C_RESET} %s\n" "$*" >&2; }
 dim()  { printf "${C_DIM}%s${C_RESET}\n" "$*"; }
 
 # ---------------------------------------------------------------------------
-# Helpers
+# Docker helpers
 # ---------------------------------------------------------------------------
 require_docker() {
   if ! command -v docker >/dev/null 2>&1; then
@@ -89,6 +101,83 @@ remove_container() {
   fi
 }
 
+# Host port published by our own running container (empty if not running).
+container_host_port() {
+  docker port "$CONTAINER_NAME" "$CONTAINER_PORT" 2>/dev/null | head -1 | sed -E 's/.*:([0-9]+)$/\1/'
+}
+
+# ---------------------------------------------------------------------------
+# Port detection
+# ---------------------------------------------------------------------------
+
+# True (0) if something is listening on the host port.
+host_port_listening() {
+  local port="$1"
+  if command -v ss >/dev/null 2>&1; then
+    ss -ltn 2>/dev/null | awk 'NR>1 {print $4}' | grep -qE "[:.]${port}$" && return 0
+    return 1
+  fi
+  if command -v lsof >/dev/null 2>&1; then
+    lsof -nP -iTCP:"${port}" -sTCP:LISTEN >/dev/null 2>&1 && return 0
+    return 1
+  fi
+  if command -v netstat >/dev/null 2>&1; then
+    netstat -ltn 2>/dev/null | awk '{print $4}' | grep -qE "[:.]${port}$" && return 0
+    return 1
+  fi
+  if command -v nc >/dev/null 2>&1; then
+    nc -z 127.0.0.1 "${port}" >/dev/null 2>&1 && return 0
+    return 1
+  fi
+  return 1 # cannot determine; assume free
+}
+
+# Combined check: host listener OR a Docker container already publishing the port.
+port_in_use() {
+  local port="$1"
+  if host_port_listening "$port"; then return 0; fi
+  if docker ps --format '{{.Ports}}' 2>/dev/null | grep -qE "(^|[^0-9])${port}->"; then return 0; fi
+  return 1
+}
+
+# Echo a usable host port on stdout (all human logs go to stderr).
+resolve_host_port() {
+  local preferred="${1:-$HOST_PORT}"
+
+  if ! [[ "$preferred" =~ ^[0-9]+$ ]] || [ "$preferred" -lt 1 ] || [ "$preferred" -gt 65535 ]; then
+    printf "${C_YELLOW}⚠${C_RESET} HOST_PORT='%s' tidak valid; memakai 8080 sebagai awal.\n" "$preferred" >&2
+    preferred=8080
+  fi
+
+  if ! port_in_use "$preferred"; then
+    echo "$preferred"
+    return 0
+  fi
+
+  if [ "$AUTO_PORT" != "true" ]; then
+    printf "${C_RED}✘${C_RESET} Port %s sudah dipakai (AUTO_PORT=false).\n" "$preferred" >&2
+    return 1
+  fi
+
+  printf "${C_YELLOW}⚠${C_RESET} Port %s sudah dipakai. Mencari port bebas…\n" "$preferred" >&2
+  local p=$((preferred + 1))
+  local end=$((preferred + PORT_SCAN_LIMIT))
+  while [ "$p" -le "$end" ] && [ "$p" -le 65535 ]; do
+    if ! port_in_use "$p"; then
+      printf "${C_GREEN}✔${C_RESET} Port bebas ditemukan: %s\n" "$p" >&2
+      echo "$p"
+      return 0
+    fi
+    p=$((p + 1))
+  done
+
+  printf "${C_RED}✘${C_RESET} Tidak ada port bebas antara %s–%s. Setel HOST_PORT manual.\n" "$preferred" "$end" >&2
+  return 1
+}
+
+# ---------------------------------------------------------------------------
+# Build / run
+# ---------------------------------------------------------------------------
 build_image() {
   local cache_args=()
   [ "${1:-}" = "no-cache" ] && cache_args=(--no-cache)
@@ -103,11 +192,14 @@ run_container() {
   [ -n "$DOCKER_NETWORK" ] && net_args=(--network "$DOCKER_NETWORK")
   [ -n "$ENV_FILE" ] && [ -f "$ENV_FILE" ] && env_args=(--env-file "$ENV_FILE")
 
-  log "Menjalankan container '$CONTAINER_NAME' di port host ${HOST_PORT} → ${CONTAINER_PORT}…"
+  local publish="${EFFECTIVE_HOST_PORT}:${CONTAINER_PORT}"
+  [ -n "$HOST_BIND" ] && publish="${HOST_BIND}:${EFFECTIVE_HOST_PORT}:${CONTAINER_PORT}"
+
+  log "Menjalankan container '$CONTAINER_NAME' di ${HOST_BIND:+${HOST_BIND}:}${EFFECTIVE_HOST_PORT} → ${CONTAINER_PORT}…"
   docker run -d \
     --name "$CONTAINER_NAME" \
     --restart "$RESTART_POLICY" \
-    -p "${HOST_PORT}:${CONTAINER_PORT}" \
+    -p "$publish" \
     -e "PORT=${CONTAINER_PORT}" \
     -e "HOST=0.0.0.0" \
     ${net_args[@]+"${net_args[@]}"} \
@@ -117,11 +209,12 @@ run_container() {
 }
 
 wait_for_health() {
-  log "Menunggu aplikasi siap…"
+  local port="${1:-${EFFECTIVE_HOST_PORT:-$HOST_PORT}}"
+  log "Menunggu aplikasi siap di port ${port}…"
   local tries=0 max=30
   while [ "$tries" -lt "$max" ]; do
     if command -v curl >/dev/null 2>&1; then
-      if curl -fsS "http://127.0.0.1:${HOST_PORT}/healthz" >/dev/null 2>&1; then
+      if curl -fsS "http://127.0.0.1:${port}/healthz" >/dev/null 2>&1; then
         ok "Aplikasi sehat & siap menerima koneksi."
         return 0
       fi
@@ -138,6 +231,7 @@ wait_for_health() {
 }
 
 print_summary() {
+  local port="${1:-${EFFECTIVE_HOST_PORT:-$HOST_PORT}}"
   local host_ip
   host_ip="$(hostname -I 2>/dev/null | awk '{print $1}')" || host_ip=""
   echo
@@ -145,8 +239,9 @@ print_summary() {
   echo
   dim "  Container : ${CONTAINER_NAME}"
   dim "  Image     : ${IMAGE}"
-  dim "  Lokal     : http://localhost:${HOST_PORT}"
-  [ -n "$host_ip" ] && dim "  Jaringan  : http://${host_ip}:${HOST_PORT}"
+  dim "  Port host : ${port} → container ${CONTAINER_PORT}"
+  dim "  Lokal     : http://localhost:${port}"
+  [ -n "$host_ip" ] && dim "  Jaringan  : http://${host_ip}:${port}"
   echo
   dim "  Log   : ./deploy.sh logs"
   dim "  Stop  : ./deploy.sh down"
@@ -160,18 +255,20 @@ cmd_up() {
   require_docker
   build_image
   remove_container
+  EFFECTIVE_HOST_PORT="$(resolve_host_port "$HOST_PORT")" || exit 1
   run_container
-  wait_for_health
-  print_summary
+  wait_for_health "$EFFECTIVE_HOST_PORT"
+  print_summary "$EFFECTIVE_HOST_PORT"
 }
 
 cmd_rebuild() {
   require_docker
   build_image no-cache
   remove_container
+  EFFECTIVE_HOST_PORT="$(resolve_host_port "$HOST_PORT")" || exit 1
   run_container
-  wait_for_health
-  print_summary
+  wait_for_health "$EFFECTIVE_HOST_PORT"
+  print_summary "$EFFECTIVE_HOST_PORT"
 }
 
 cmd_down() {
@@ -189,8 +286,10 @@ cmd_restart() {
   fi
   log "Me-restart '$CONTAINER_NAME'…"
   docker restart "$CONTAINER_NAME" >/dev/null
-  wait_for_health
-  ok "Container di-restart."
+  local port; port="$(container_host_port || true)"
+  [ -z "$port" ] && port="$HOST_PORT"
+  wait_for_health "$port"
+  ok "Container di-restart. Port: ${port}"
 }
 
 cmd_logs() {
@@ -212,7 +311,14 @@ cmd_status() {
 cmd_health() {
   require_docker
   command -v curl >/dev/null 2>&1 || { err "curl tidak tersedia."; exit 1; }
-  curl -fsS "http://127.0.0.1:${HOST_PORT}/healthz" && echo " ✔ sehat" || { err "Tidak sehat."; exit 1; }
+  local port; port="$(container_host_port || true)"
+  [ -z "$port" ] && port="$HOST_PORT"
+  curl -fsS "http://127.0.0.1:${port}/healthz" && echo " ✔ sehat" || { err "Tidak sehat."; exit 1; }
+}
+
+# Preview the host port that would be used (no deploy). Works without a daemon.
+cmd_port() {
+  resolve_host_port "$HOST_PORT" || exit 1
 }
 
 cmd_shell() {
@@ -232,7 +338,7 @@ cmd_clean() {
 }
 
 usage() {
-  sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,44p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 # ---------------------------------------------------------------------------
@@ -246,6 +352,7 @@ case "${1:-up}" in
   logs)    cmd_logs ;;
   status)  cmd_status ;;
   health)  cmd_health ;;
+  port)    cmd_port ;;
   shell)   cmd_shell ;;
   clean)   cmd_clean ;;
   help|-h|--help) usage ;;
