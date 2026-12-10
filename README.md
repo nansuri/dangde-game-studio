@@ -21,7 +21,7 @@ Dibangun dengan **stack sederhana tanpa build step**: Node.js (static server + W
   - Kondisi menang: mencapai kotak akhir. Layar akhir dengan podium 1–3 dan lencana spesial.
 - **15 Mini-Game**: Kebun Binatang Pintar, Kasir Cilik, Petualangan Doa, Ayo Berwudhu, Belajar Sholat, Aku Anak Baik, Labirin Pintar, Susun Kata, Studio Mewarnai, Jam & Waktu Ceria, Pahlawan Sampah, Kenali Nusantara, Detektif Pola & Bentuk, Tubuhku Sehat, Tebak Suara & Alat Musik.
 - **4 Game Katalog V2 (sudah bisa dimainkan)**: **Petualangan Kereta Nusantara** (jelajah peta stasiun, pilih Jalur Aman/Ekspres), **Pasar Raya Ceria** (belanja sesuai daftar + Bank Mini), **Kebun Ajaib Dangde** (rawat kebun bersama, tanpa kalah, untuk 1–3 tahun), dan **Benteng Juara** (rebut wilayah heksagon lewat duel kuis cepat). Semuanya memakai ulang 15 mini-game di atas.
-- **Audio & Aksesibilitas**: narasi otomatis Bahasa Indonesia (Web Speech API), tombol *Ulangi Suara*, efek suara lembut (tanpa buzzer keras), toggle suara.
+- **Audio & Aksesibilitas**: narasi otomatis Bahasa Indonesia — memakai aset MP3 lokal bila tersedia, jika tidak memakai TTS perangkat (Web Speech API) — tombol *Ulangi Suara*, efek suara lembut (tanpa buzzer keras), toggle suara.
 - **Online multi-perangkat**: server otoritatif untuk giliran, dadu, dan papan; mini-game dijalankan di perangkat pemain aktif.
 - **Bisa dimainkan offline (PWA)**: setelah dibuka sekali, mode *Main Bersama* berjalan tanpa internet.
 - **Privasi**: tanpa pelacak iklan pihak ketiga, tanpa akun, tanpa data pribadi (mode tamu/lokal).
@@ -227,19 +227,23 @@ public/
   manifest.webmanifest     # Metadata PWA (nama, ikon, standalone)
   sw.js                    # Service worker offline (di-generate: npm run sw)
   icons/                   # Ikon PWA / apple-touch-icon (PNG)
+  audio/                   # Narasi & SFX lokal (MP3); lihat audio/README.md
   css/styles.css
   css/macro-games.css      # Gaya untuk layar macro-game (V2)
   js/
     app.js                # Router & shell aplikasi (peta SCREENS)
     engine.js             # Game engine bersama (dipakai browser & server)
     ui.js                 # Helper DOM, modal, toast
-    audio.js              # Narasi TTS (id-ID) + SFX WebAudio
+    audio.js              # Narasi (aset lokal -> TTS id-ID) + SFX WebAudio
+    audioAssets.js        # Pemutar aset MP3 lokal (voice & sfx)
+    audioAssetManifest.js # Peta id -> /audio/*.mp3 (di-generate: npm run audio:generate)
     net.js                # Klien WebSocket
     data/minigames.js     # Registry 15 mini-game
     minigames/            # Implementasi 15 mini-game + common helper
     screens/              # home, sandbox, board, end + macro/ (4 game katalog baru)
 scripts/
   generate-icons.mjs      # Generator ikon PWA (tanpa dependency)
+  generate-audio-assets.mjs  # Generator narasi/SFX lokal (ElevenLabs; npm run audio:generate)
   generate-sw.mjs         # Generator precache service worker (offline)
   smoke.mjs               # Uji asap DOM dengan jsdom (dev)
 docs/
@@ -293,6 +297,10 @@ npm install --no-save jsdom && node scripts/smoke.mjs
 # Regenerasi ikon PWA
 npm run icons
 
+# Regenerasi narasi/SFX lokal (butuh ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID)
+# hasilkan MP3 + peta id, lalu: npm run sw
+npm run audio:generate
+
 # Regenerasi daftar cache service worker (offline)
 npm run sw
 ```
@@ -301,6 +309,6 @@ npm run sw
 
 ## 📝 Catatan / Batasan MVP
 
-- Audio narasi memakai **Web Speech API** bawaan browser. Ketersediaan suara Bahasa Indonesia bergantung pada perangkat/OS; jika tidak ada, teks tetap dibacakan dengan suara default.
+- Audio narasi bersifat **hibrida**: aplikasi memakai aset MP3 narasi lokal (`public/audio/`) bila ada, dan otomatis **jatuh ke Web Speech API** bawaan browser bila belum ada. Ketersediaan suara Bahasa Indonesia bergantung pada perangkat/OS; jika tidak ada, teks tetap dibacakan dengan suara default. Untuk menambah narasi terekam: jalankan `npm run audio:generate` (butuh `ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID`), tinjau hasilnya, lalu `npm run sw`.
 - Room online disimpan **in-memory** (hilang saat container restart) dan belum ada fitur reconnect. Untuk produksi multi-instance, tambahkan sticky session atau store eksternal.
 - Empat game katalog V2 kini **playable** (lihat daftar fitur di atas). Tiga kartu lain (Kebun Binatang Pintar, Susun Kata, Studio Mewarnai) masih "segera hadir" — kontennya sudah ada sebagai mini-game di dalam *Trick or Answer*.

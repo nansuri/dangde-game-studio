@@ -104,7 +104,7 @@ export function run(root, { tier }) {
   return new Promise((resolve) => {
     clear(root);
     const feedback = h('div', { class: 'feedback' });
-    audio.speak('Instruksi untuk anak.');
+    audio.speak('Instruksi untuk anak.');   // dynamic text (device TTS); for a fixed line use audio.narrate(id, text)
     // ...build UI, attach tap handlers...
     function onCorrect() {
       feedback.textContent = 'Benar! 🎉'; feedback.className = 'feedback correct';
@@ -126,7 +126,8 @@ export function run(root, { tier }) {
 - `choice(root, opts)` — multiple-choice with correct/wrong feedback, retries, narration.
 - `orderChallenge(root, opts)` — tap-to-order sequence (used by Wudhu/Sholat).
 - `narrateBar(text)` — a "🔊 Ulangi Suara" replay button.
-- `audio.speak(text)`, `audio.sfx.correct() / wrong() / star() / click() / hop()`.
+- `audio.narrate(id, fallback)` — plays a recorded line if available, else device TTS; `audio.speak(text)` — device TTS for dynamic text.
+- `audio.sound(id, fallback)` — recorded SFX if available, else the `fallback`; `audio.sfx.correct() / wrong() / star() / click() / hop()`.
 - `levelOfTier(tier)` from `engine.js`.
 - CSS classes to inherit the iPad look: `.prompt`, `.options`/`.option`, `.visual-stage`,
   `.enclosure`, `.feedback`, `.money`, `.phrase-card`, `.slots`/`.slot`, `.tray`/`.tray-card`,
@@ -136,7 +137,8 @@ export function run(root, { tier }) {
 
 - No new dependencies, no build step, no frameworks.
 - Tap only (no drag) — iPad/touch first. Big tap targets.
-- Always narrate (`audio.speak`) and re-offer a replay button for longer prompts.
+- Always narrate: `audio.narrate(id, fallback)` for fixed lines or `audio.speak(text)` for dynamic text, and re-offer a replay button for longer prompts.
+- Recorded narration ids live in `VOICE_LINES` (SFX prompts in `SOUND_PROMPTS`) in `scripts/generate-audio-assets.mjs`; add new ids there, then `npm run audio:generate`.
 - Wrong answers: explain the right one gently; never harsh. 2 tries for TK, 1 for SD.
 - Keep one mini-game = one file; put content arrays at the top of the file.
 - Don't edit `engine.js` unless the spec truly needs a new mechanic — prefer staying in the game module.

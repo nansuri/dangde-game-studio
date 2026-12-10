@@ -49,13 +49,16 @@ public/
   manifest.webmanifest        # PWA metadata
   sw.js                       # GENERATED offline service worker (npm run sw)
   icons/                      # PWA icons (regenerate: node scripts/generate-icons.mjs)
+  audio/                      # local narration (voice/) + recorded sfx; see audio/README.md
   css/styles.css              # all styles, incl. iPad/touch layer at the bottom
   css/macro-games.css         # styles for the V2 macro-game screens
   js/
     app.js                    # router + shell; SCREENS map; app.go(name, params); topbar + ☰ main menu
     engine.js                 # SHARED, DOM-FREE game engine (browser + node)
     ui.js                     # DOM helpers: h, clear, openModal, toast, shuffle, randInt, pick, AVATARS
-    audio.js                  # narration (speak: id voice + phrase chunking) + sfx (WebAudio)
+    audio.js                  # narration + sfx; narrate()/sound() prefer local assets, else Web Speech/WebAudio
+    audioAssets.js            # plays local MP3 assets; preload/stop; reads the manifest
+    audioAssetManifest.js     # GENERATED id -> /audio/*.mp3 map (npm run audio:generate)
     net.js                    # WebSocket client (OnlineSession)
     data/minigames.js         # registry of all 15 mini-games
     minigames/
@@ -75,6 +78,7 @@ public/
         benteng.js            # Benteng Juara (screen: 'benteng')
 scripts/
   generate-icons.mjs          # PWA icon generator (no deps)
+  generate-audio-assets.mjs   # build-time narration/SFX generator (ElevenLabs; npm run audio:generate)
   generate-sw.mjs             # offline service-worker precache generator
   smoke.mjs                   # jsdom DOM smoke test (dev only)
 docs/
@@ -127,12 +131,21 @@ Mini-game *rendering* always happens on the active player's device; only the **o
   (`body.modal-open`). The new modal header pattern is `.menu-head` + an ✕ button.
 
 ### Narration & sound
-- `audio.js` picks the best available Indonesian voice: `id` → a voice with an Indonesian name →
-  Malay (`ms`) → a broadly available fallback.
-- `speak()` uses child-friendly pacing and chunks long text so mobile/Safari playback stays clear.
-- Every mini-game narrates its prompt or ships a replay control; nothing is downloaded (Web Speech + WebAudio).
-- Shared SFX: `click`, `select`, `question`, `hop`, `dice`, `correct`, `wrong`, `star`, `ladder`,
-  `trick`, `celebrate`, `clock`, `recycle`, `culture`, `listen`. Never add a harsh failure sound.
+- **Hybrid narration.** `narrate(id, fallbackText)` plays a reviewed local MP3
+  (`public/audio/voice/<id>.mp3`) when the manifest has it, otherwise falls back to on-device TTS
+  (`speak`). `sound(id, fallback)` does the same for recorded SFX (`public/audio/sfx/<id>.mp3`).
+- The id → file map is **generated**: `public/js/audioAssetManifest.js` (`VOICE_ASSETS`, `SOUND_ASSETS`).
+  It is intentionally empty until assets exist, so the app ships and works (TTS-only) with no binaries.
+- Assets are produced **at build time** by `scripts/generate-audio-assets.mjs` (`npm run audio:generate`),
+  which calls ElevenLabs (`ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID`; add `-- --sounds` for SFX), writes
+  the MP3s + manifest. Review them, then `npm run sw`. No provider key ever reaches the browser.
+- Device TTS fallback: `audio.js` picks the best Indonesian voice (`id` → Indonesian name → Malay `ms` →
+  broadly-available fallback) and `speak()` chunks long text into short phrases for mobile/Safari clarity.
+- `unlockAudio()` (first `pointerdown`) resumes the audio context and preloads assets; the mute toggle
+  (`setAudioEnabled`) and `stopSpeaking()` also stop local playback.
+- Every mini-game narrates its prompt or ships a replay control. Shared SFX: `click`, `select`, `question`,
+  `hop`, `dice`, `correct`, `wrong`, `star`, `ladder`, `trick`, `celebrate`, `clock`, `recycle`, `culture`,
+  `listen`. Never add a harsh failure sound.
 
 ### Offline (service worker) & caching
 - `public/sw.js` is **generated** by `scripts/generate-sw.mjs` (`npm run sw`). Never hand-edit it.
@@ -167,7 +180,8 @@ export function run(root, { tier, mode }) -> Promise<boolean>
 
 Rules:
 - Render only inside `root`. Use the shared helpers, don't touch the page shell.
-- Narrate the prompt with `audio.speak(...)`. Use `audio.sfx.correct()/wrong()/star()`.
+- Narrate with `audio.narrate(id, fallbackText)` for fixed lines (asset-first, TTS fallback) or `audio.speak(text)` for dynamic text. Use `audio.sfx.*()`.
+- New fixed narration ids live in `VOICE_LINES` (and recorded SFX in `SOUND_PROMPTS`) in `scripts/generate-audio-assets.mjs`; add there, then `npm run audio:generate`.
 - Never harsh buzzers; wrong answers explain the right one gently.
 - Tap-based interactions only (no drag) for iPad/touch.
 - Prefer `choice(...)` / `orderChallenge(...)` from `common.js`; write custom DOM only when needed.
@@ -202,12 +216,12 @@ Per-game reference docs live in `docs/mini-games/trick-or-answer/`.
 | Document a game (reference doc) | Add `docs/mini-games/trick-or-answer/<id>.md` or `docs/catalog-games/<id>.md`, matching the existing files. |
 | Change the home hero / dashboard | `renderHome()` + `CATALOG` in `screens/home.js`. |
 | Change the topbar or ☰ main menu | `renderTopbar()` / `openMainMenu()` in `app.js`. |
-| Improve narration / Indonesian voice | `audio.js` (`speak`, `loadVoices`, `friendlyText`). |
+| Improve narration / Indonesian voice | `audio.js` (`narrate`/`sound`, `speak`, `loadVoices`, `friendlyText`); record reviewed assets via `scripts/generate-audio-assets.mjs`. |
 | Change board size/tile mix | `createBoard()` in `engine.js`; presets in `GRID_PRESETS`. |
 | Add a trick card | `TRICKS` array in `engine.js` (then handle any new `effect` in `applyTrick`). |
 | Change scoring/win rules | `Game` methods in `engine.js`. |
 | Add stickers/badges | `BADGES` in `screens/end.js`. |
-| Add SFX | `audio.js` (`sfx`). |
+| Add SFX | WebAudio: `audio.js` (`sfx`). Recorded: add to `SOUND_PROMPTS` in `scripts/generate-audio-assets.mjs` and call `audio.sound(id, fallback)`. |
 | Change offline caching / PWA | `scripts/generate-sw.mjs` → `npm run sw` (never edit `public/sw.js`). |
 | Tune tablet layout/touch | the "iPad / tablet & touch optimizations" block in `styles.css`. |
 | Add an online server message | `server.js` `wsc.on('message')` switch + a handler in `screens/board.js`. |
@@ -273,13 +287,15 @@ To test offline, use `http://localhost` or HTTPS (service workers don't run over
   Benteng Juara) are fully playable. The **15** mini-games are shared modules reused by all of them.
   Three catalog cards (Kebun Binatang Pintar, Susun Kata, Studio Mewarnai) remain "coming soon"
   placeholders. The macro-games are **pass-and-play only** — no online rooms.
-- Narration uses the browser Web Speech API (Indonesian voice depends on the device). `audio.js` picks
-  the best `id`/`ms`/multilingual voice and speaks in short phrases for clearer playback.
+- Narration is **hybrid**: reviewed local MP3s when present (`public/audio/`), else on-device Web Speech.
+  Device TTS quality depends on the tablet's Indonesian voice. The recorded-asset path is wired but the
+  manifest ships empty, so today it runs on TTS — run `npm run audio:generate` to add the reviewed voice.
 - `scripts/smoke.mjs` covers the refreshed home (`.quick-start-card`, `.browse-card`, `.age-chip`),
   renders all 15 mini-games, the four macro-game screens, the shared helpers and the engine; it passes
   end-to-end (`npm install --no-save jsdom && node scripts/smoke.mjs` → ✅ SMOKE PASSED).
 - The design doc `docs/mvp-plan.md` still says "9 mini-games" — that is the original PRD; the shipped
   game has 15 (see `docs/mini-games/trick-or-answer/`). Draft plans for additional modules exist but are
   not implemented.
-- Ideas: a parental gate for settings, difficulty auto-scaling, sticker album, sound assets instead of
-  TTS, score persistence, Cloudflare cache-purge in `deploy.sh` (plus a Cache Rule that bypasses `/sw.js`).
+- Ideas: a parental gate for settings, difficulty auto-scaling, sticker album, generating + committing the
+  reviewed narration/SFX MP3s, score persistence, Cloudflare cache-purge in `deploy.sh` (plus a Cache Rule
+  that bypasses `/sw.js`).

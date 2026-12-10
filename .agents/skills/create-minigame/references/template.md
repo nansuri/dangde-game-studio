@@ -33,6 +33,7 @@
 - Kalimat yang dibacakan ke anak: `TENTUKAN`
 - Saat jawaban benar: `mis. "Hebat! Benar!"`
 - Saat jawaban salah (harus lembut, tanpa suara keras): `mis. "Hampir! Coba lagi ya"`
+- Opsional: kalau ingin narasi terekam, tentukan id-nya (mis. `correct`, `tryAgain`) — ditambahkan ke `VOICE_LINES` di `scripts/generate-audio-assets.mjs`, lalu `npm run audio:generate`.
 
 ## 6. Contoh isi (3 soal)
 
