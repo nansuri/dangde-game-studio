@@ -27,18 +27,21 @@ export function run(root, { tier, mode }) {
     const binsEl = h('div', { class: 'recycle-bins' });
     function renderItem() {
       const item = items[index];
-      if (!item) { audio.sfx.correct(); feedback.textContent = 'Bumi jadi bersih! Kamu pahlawan sampah! ♻️'; feedback.className = 'feedback correct'; setTimeout(() => resolve(true), 1100); return; }
+      if (!item) { audio.sfx.recycle(); audio.narrate('cleanEarth', 'Bumi jadi bersih! Kamu pahlawan sampah!'); feedback.textContent = 'Bumi jadi bersih! Kamu pahlawan sampah! ♻️'; feedback.className = 'feedback correct'; setTimeout(() => resolve(true), 1100); return; }
       itemEl.replaceChildren(h('span', { text: item.emoji }), h('strong', { text: item.name }), h('small', { text: `Barang ${index + 1} dari ${items.length}` }));
       clear(binsEl);
       bins.forEach((bin) => binsEl.append(h('button', { class: `recycle-bin ${bin}`, onclick: () => choose(bin) }, h('span', { text: BINS[bin].emoji }), h('strong', { text: BINS[bin].label }))));
     }
     function choose(bin) {
       const item = items[index];
-      if (bin === item.bin) { audio.sfx.star(); feedback.textContent = 'Tepat! Lanjutkan ya!'; feedback.className = 'feedback correct'; index += 1; setTimeout(renderItem, 420); return; }
+      if (bin === item.bin) { audio.sfx.recycle(); feedback.textContent = 'Tepat! Lanjutkan ya!'; feedback.className = 'feedback correct'; index += 1; setTimeout(renderItem, 420); return; }
       wrong += 1; audio.sfx.wrong(); feedback.textContent = `Hampir! ${item.name} masuk ${BINS[item.bin].label}.`; feedback.className = 'feedback wrong';
       if (wrong >= (level === 0 ? 2 : 1)) setTimeout(() => resolve(false), 1400);
     }
     audio.speak(speakText); renderItem();
-    root.append(narrateBar(speakText), h('div', { class: 'prompt', text: 'Pilah sampah ke tempat yang tepat!' }), itemEl, binsEl, feedback);
+    root.append(h('div', { class: 'mini-game-shell recycle-game' },
+      h('div', { class: 'mini-game-topline' }, h('span', { text: '♻️ Misi Hijau' }), h('span', { text: 'Jaga bumi' })),
+      narrateBar(speakText), h('div', { class: 'prompt', text: 'Pilah sampah ke tempat yang tepat!' }), itemEl, binsEl, feedback,
+    ));
   });
 }

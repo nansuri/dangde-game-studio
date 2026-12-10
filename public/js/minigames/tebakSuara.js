@@ -5,12 +5,12 @@ import { levelOfTier } from '../engine.js';
 import { choice } from './common.js';
 
 const SOUNDS = [
-  { name: 'Kucing', emoji: '🐱', sound: 'Miaw, miaw!' },
-  { name: 'Kereta api', emoji: '🚂', sound: 'Tuut, tuut! Cak cak cak!' },
-  { name: 'Katak', emoji: '🐸', sound: 'Krok, krok, krok!' },
-  { name: 'Hujan', emoji: '🌧️', sound: 'Syuusss... tik tik tik.' },
-  { name: 'Angklung', emoji: '🎋', sound: 'Ting, tung, ting! Ini suara angklung.' },
-  { name: 'Gitar', emoji: '🎸', sound: 'Jreng, jreng! Ini suara gitar.' },
+  { name: 'Kucing', emoji: '🐱', asset: 'cat', sound: 'Miaw, miaw!' },
+  { name: 'Kereta api', emoji: '🚂', asset: 'train', sound: 'Tuut, tuut! Cak cak cak!' },
+  { name: 'Katak', emoji: '🐸', asset: 'frog', sound: 'Krok, krok, krok!' },
+  { name: 'Hujan', emoji: '🌧️', asset: 'rain', sound: 'Syuusss... tik tik tik.' },
+  { name: 'Angklung', emoji: '🎋', asset: 'angklung', sound: 'Ting, tung, ting! Ini suara angklung.' },
+  { name: 'Gitar', emoji: '🎸', asset: 'guitar', sound: 'Jreng, jreng! Ini suara gitar.' },
 ];
 
 export function run(root, { tier, mode }) {
@@ -20,10 +20,10 @@ export function run(root, { tier, mode }) {
   const count = mode === 'ladder' ? 4 : level === 0 ? 3 : 3;
   const options = shuffle([item, ...shuffle(pool.filter((x) => x !== item)).slice(0, count - 1)]);
   const listen = () => {
-    audio.sfx.click();
-    audio.speak(item.sound, { rate: 0.8, pitch: item.name === 'Katak' ? 0.85 : 1.1 });
+    audio.sfx.listen();
+    audio.sound(item.asset, () => audio.speak(item.sound, { rate: 0.8, pitch: item.name === 'Katak' ? 0.85 : 1.1 }));
   };
-  const stage = h('div', { class: 'visual-stage' },
+  const stage = h('div', { class: 'visual-stage sound-stage' },
     h('button', { class: 'listen-button', title: 'Dengarkan suara lagi', onclick: listen },
       h('span', { text: '🔊' }), h('strong', { text: 'Dengarkan Suara' }), h('small', { text: 'Tekan untuk mengulang' }),
     ),

@@ -95,8 +95,8 @@ function scramble(root, level) {
         locked = true;
         feedback.textContent = `Benar! ${word.w} ${word.emoji} 🎉`;
         feedback.className = 'feedback correct';
-        audio.sfx.correct();
-        audio.speak(syllables(word.w));
+        audio.sfx.celebrate();
+        audio.narrate('wordWin', `Hebat! Kata ${word.w} berhasil disusun. ${syllables(word.w)}.`);
         setTimeout(() => resolve(true), 1300);
         return;
       }
@@ -120,19 +120,22 @@ function scramble(root, level) {
       onclick: () => { if (locked || !placed.length) return; placed.pop(); renderSlots(); renderLetters(); },
     });
 
-    audio.speak(`Susun kata. Kata ini adalah ${word.w}.`);
+    const speakText = `Susun kata. Kata ini adalah ${word.w}.`;
+    audio.sfx.question();
+    audio.speak(speakText);
     renderSlots();
     renderLetters();
-    root.append(
+    root.append(h('div', { class: 'mini-game-shell word-game' },
+      h('div', { class: 'mini-game-topline' }, h('span', { text: '🔤 Susun Kata' }), h('span', { text: `${answer.length} huruf` })),
       h('div', { class: 'row', style: { justifyContent: 'center', marginBottom: '4px' } },
-        h('button', { class: 'btn ghost', text: '🔊 Ulangi Suara', onclick: () => audio.speak(`Susun kata ${word.w}`) }),
+        h('button', { class: 'btn ghost', text: '🔊 Ulangi Suara', onclick: () => audio.speak(speakText) }),
       ),
       h('div', { class: 'prompt' }, `${word.emoji} Susun kata ini!`),
       slotsEl,
       lettersEl,
       h('div', { class: 'footer-actions' }, undo),
       feedback,
-    );
+    ));
   });
 }
 

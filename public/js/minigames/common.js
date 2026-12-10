@@ -28,7 +28,7 @@ export function choice(root, {
 } = {}) {
   return new Promise((resolve) => {
     clear(root);
-    if (speakText) audio.speak(speakText);
+    if (speakText) { audio.sfx.question(); audio.speak(speakText); }
 
     const buttons = [];
     const grid = h('div', { class: 'options' });
@@ -49,13 +49,14 @@ export function choice(root, {
       );
       btn.addEventListener('click', () => {
         if (btn.disabled) return;
+        audio.sfx.select();
         if (opt.correct) {
           disableAll();
           btn.classList.add('correct');
           feedback.textContent = correctText;
           feedback.className = 'feedback correct';
-          audio.sfx.correct();
-          if (opt.speak) setTimeout(() => audio.speak(opt.speak), 250);
+          audio.sfx.celebrate();
+          setTimeout(() => audio.narrate('correct', opt.speak || 'Hebat! Jawabanmu benar!'), 220);
           setTimeout(() => resolve(true), 1200);
         } else {
           tries += 1;
@@ -68,7 +69,7 @@ export function choice(root, {
             feedback.textContent = wrongText;
             feedback.className = 'feedback wrong';
             const right = options.find((o) => o.correct);
-            if (right?.speak) setTimeout(() => audio.speak(right.speak), 300);
+            setTimeout(() => audio.narrate('tryAgain', right?.speak || wrongText), 260);
             setTimeout(() => resolve(false), 1800);
           } else {
             feedback.textContent = 'Hampir! Coba sekali lagi ya 🙂';
@@ -80,13 +81,14 @@ export function choice(root, {
       grid.append(btn);
     });
 
-    root.append(
-      stage || null,
+    root.append(h('div', { class: 'mini-game-shell choice-game' },
+      h('div', { class: 'mini-game-topline' }, h('span', { text: '✨ Tantangan Pintar' }), h('span', { text: 'Pilih jawaban terbaik' })),
+      stage ? h('div', { class: 'game-stage' }, stage) : null,
       narrateBar(speakText),
       h('div', { class: 'prompt', text: prompt }),
       grid,
       feedback,
-    );
+    ));
   });
 }
 
@@ -104,7 +106,7 @@ export function orderChallenge(root, {
 } = {}) {
   return new Promise((resolve) => {
     clear(root);
-    if (speakText) audio.speak(speakText);
+    if (speakText) { audio.sfx.question(); audio.speak(speakText); }
 
     const order = items.slice(0, maxVisible);
     const tray = shuffle(order);
@@ -140,7 +142,8 @@ export function orderChallenge(root, {
         );
         btn.addEventListener('click', () => {
           if (locked || used || placed.length >= order.length) return;
-          audio.speak(item.label);
+          audio.sfx.select();
+          audio.speak(item.label, { rate: 0.82, pitch: 1.08 });
           placed.push(item);
           renderSlots();
           renderTray();
@@ -166,9 +169,10 @@ export function orderChallenge(root, {
       const ok = placed.every((item, i) => item === order[i]);
       locked = true;
       if (ok) {
-        audio.sfx.correct();
+        audio.sfx.celebrate();
         feedback.textContent = 'Urutan benar! 🎉';
         feedback.className = 'feedback correct';
+        setTimeout(() => audio.narrate('greatJob', 'Bagus sekali! Urutannya benar!'), 220);
         checkBtn.disabled = true;
         setTimeout(() => resolve(true), 1100);
         return;
@@ -177,6 +181,7 @@ export function orderChallenge(root, {
       if (attempts >= maxAttempts) {
         feedback.textContent = hint || 'Belum tepat, ini urutan yang benar ya!';
         feedback.className = 'feedback wrong';
+        setTimeout(() => audio.narrate('tryAgain', hint || 'Belum tepat, ini urutan yang benar ya.'), 220);
         revealOrder();
         setTimeout(() => resolve(false), 1900);
         return;
@@ -195,6 +200,9 @@ export function orderChallenge(root, {
 
     renderSlots();
     renderTray();
-    root.append(narrateBar(speakText), h('div', { class: 'prompt', text: prompt }), slots, trayEl, h('div', { class: 'footer-actions' }, checkBtn), feedback);
+    root.append(h('div', { class: 'mini-game-shell order-game' },
+      h('div', { class: 'mini-game-topline' }, h('span', { text: '🧩 Susun dengan Urut' }), h('span', { text: `${order.length} langkah` })),
+      narrateBar(speakText), h('div', { class: 'prompt', text: prompt }), slots, trayEl, h('div', { class: 'footer-actions' }, checkBtn), feedback,
+    ));
   });
 }

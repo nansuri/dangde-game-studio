@@ -315,7 +315,7 @@ export function renderBoard(root, params, app) {
             timerEl.textContent = `⏱️ ${remaining}s`;
             if (remaining <= 0) {
               clearInterval(timerIv);
-              if (!settled) { settled = true; audio.speak('Waktu habis'); modalApi.close(); resolve(false); }
+              if (!settled) { settled = true; audio.narrate('timeUp', 'Waktunya habis. Tidak apa-apa, coba lagi nanti ya.'); modalApi.close(); resolve(false); }
             }
           }, 1000);
         }

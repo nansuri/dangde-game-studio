@@ -56,7 +56,8 @@ export function run(root, { tier }) {
       feedback.textContent = '';
       render();
       if (pos.r === goal.r && pos.c === goal.c) {
-        audio.sfx.correct();
+        audio.sfx.celebrate();
+        audio.narrate('mazeWin', 'Hore! Kelinci menemukan wortelnya!');
         feedback.textContent = 'Hore! Kelinci menemukan wortel! 🥕🎉';
         feedback.className = 'feedback correct';
         setTimeout(() => resolve(true), 1000);
@@ -90,9 +91,12 @@ export function run(root, { tier }) {
       },
     });
 
-    audio.speak('Bantu kelinci menemukan wortel. Gunakan tombol arah atas, bawah, kiri, atau kanan.');
+    const speakText = 'Bantu kelinci menemukan wortel. Gunakan tombol arah atas, bawah, kiri, atau kanan.';
+    audio.sfx.question();
+    audio.speak(speakText);
     render();
-    root.append(
+    root.append(h('div', { class: 'mini-game-shell maze-game' },
+      h('div', { class: 'mini-game-topline' }, h('span', { text: '🐰 Petualangan Labirin' }), h('span', { text: 'Temukan wortel' })),
       h('div', { class: 'prompt', text: 'Bantu 🐰 menemukan 🥕!' }),
       narrate(),
       gridEl,
@@ -100,7 +104,7 @@ export function run(root, { tier }) {
       h('div', { class: 'footer-actions' }, resetBtn),
       info,
       feedback,
-    );
+    ));
   });
 
   function narrate() {

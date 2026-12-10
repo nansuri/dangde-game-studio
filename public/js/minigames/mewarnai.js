@@ -90,7 +90,8 @@ export function run(root, { tier }) {
         audio.sfx.click();
         if (updateProgress()) {
           done = true;
-          audio.sfx.correct();
+          audio.sfx.celebrate();
+          audio.narrate('colorWin', 'Hebat! Gambarmu sudah selesai dan cantik!');
           feedback.textContent = 'Hebat! Gambar selesai dan rapi! 🎉🎨';
           feedback.className = 'feedback correct';
           setTimeout(() => resolve(true), 1100);
@@ -114,9 +115,11 @@ export function run(root, { tier }) {
       palette.append(sw);
     });
 
+    audio.sfx.question();
     audio.speak(promptText);
     updateProgress();
-    root.append(
+    root.append(h('div', { class: 'mini-game-shell coloring-game' },
+      h('div', { class: 'mini-game-topline' }, h('span', { text: '🎨 Studio Warna' }), h('span', { text: 'Pilih warna, lalu sentuh gambar' })),
       h('div', { class: 'row', style: { justifyContent: 'center', marginBottom: '4px' } },
         h('button', { class: 'btn ghost', text: '🔊 Ulangi Perintah', onclick: () => audio.speak(promptText) }),
       ),
@@ -125,7 +128,7 @@ export function run(root, { tier }) {
       palette,
       progress,
       feedback,
-    );
+    ));
   });
 }
 
