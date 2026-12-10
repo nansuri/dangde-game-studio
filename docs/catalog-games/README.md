@@ -10,8 +10,14 @@ Cards with `playable: true` open their Sandbox; cards with `playable: false` sho
 | [Kebun Binatang Pintar](./coming-kebun.md) | Berhitung & Bandingkan | 🦁 | 1–3, 4–6 | 1–4 | 5–10 menit | 🚧 Coming soon |
 | [Susun Kata](./coming-kata.md) | Belajar Suku Kata | 🔤 | 4–6, 7–13 | 1–4 | 5–10 menit | 🚧 Coming soon |
 | [Studio Mewarnai](./coming-warna.md) | Kenali Warna | 🎨 | 1–3, 4–6 | 1–6 | 5–15 menit | 🚧 Coming soon |
+| [Petualangan Kereta Nusantara](./kereta-nusantara.md) | Jelajah Rel Nusantara | 🚂 | 4–6, 7–13 | 2–6 | 15–25 menit | 🚧 Coming soon |
+| [Pasar Raya Ceria](./pasar-raya-ceria.md) | Belanja & Berhitung | 🛒 | 4–6, 7–13 | 2–4 | 10–20 menit | 🚧 Coming soon |
+| [Kebun Ajaib Dangde](./kebun-ajaib.md) | Rawat Hewan & Tanaman | 🌻 | 1–3, 4–6 | 1–4 | 5–10 menit | 🚧 Coming soon |
+| [Benteng Juara](./benteng-juara.md) | Kuis Rebut Wilayah | 🏰 | 7–13, 14+ | 2–6 | 15–25 menit | 🚧 Coming soon |
 
-> **Note:** the three *coming soon* cards are stand-alone plans. Versions of *Kebun Binatang Pintar*, *Susun Kata*, and *Studio Mewarnai* already exist as mini-games **inside** *Trick or Answer* — see [`../mini-games/trick-or-answer/`](../mini-games/trick-or-answer/README.md).
+> **Note:** the three *coming soon* cards above (Kebun Binatang Pintar, Susun Kata, Studio Mewarnai) are stand-alone plans; versions of them already exist as mini-games **inside** *Trick or Answer* — see [`../mini-games/trick-or-answer/`](../mini-games/trick-or-answer/README.md).
+>
+> The four V2 titles below are specified together in [`new-games.md`](./new-games.md) — each wraps the same mini-game library in a new multiplayer mechanic.
 
 ## Adding a catalog card
 
