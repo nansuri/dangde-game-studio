@@ -1,0 +1,251 @@
+# 🎲 Dangde Games Studio
+
+Portal game anak & keluarga Indonesia (web). Game unggulan MVP: **Trick or Answer** (*Ular Tangga Edukasi*) — ular tangga edukatif 2–6 pemain dalam Bahasa Indonesia, dengan 9 mini-game pembelajaran TK–2 SD.
+
+Dibangun dengan **stack sederhana tanpa build step**: Node.js (static server + WebSocket) dan JavaScript vanilla (ES Modules) di browser.
+
+---
+
+## ✨ Fitur (sesuai PRD MVP)
+
+- **Home Lobby & Katalog** — filter usia (`1–3`, `4–6`, `7–13`, `14+ / Dewasa`, `Semua Umur`) dan kartu game dengan badge usia, jumlah pemain, dan durasi.
+- **Host Sandbox** — pilih mode:
+  - *Main Bersama (Pass-and-Play)* di satu perangkat.
+  - *Ruang Online* via kode ruangan 4 huruf (mis. `ABCD`).
+  - Setup 2–6 pemain (nama, avatar, dan **Difficulty Tier** per pemain: `TK A`, `TK B`, `1 SD`, `2 SD`).
+  - Konfigurasi papan: ukuran `5×5`, `8×8`, `10×10`; toggle mini-game; timer `Off / 30s / 60s`.
+- **Papan Trick or Answer**
+  - Sistem koordinat sesuai PRD: kolom angka `1..N` dari kiri, baris huruf `A..` dari bawah, start `A1` (kiri-bawah) dengan lintasan zig-zag (*boustrophedon*).
+  - 4 jenis kotak: **Kotak Tantangan** (~60%), **Tangga Pintar** (~15%), **Kotak Kejutan** (~15%), **Kotak Istirahat** (~10%).
+  - Lempar dadu, animasi langkah, +1 bintang saat benar, mundur 1 kotak saat salah, tangga butuh 2 soal beruntun, kartu kejutan (maju/mundur/tukar posisi/lempar lagi).
+  - Kondisi menang: mencapai kotak akhir. Layar akhir dengan podium 1–3 dan lencana spesial.
+- **9 Mini-Game**: Kebun Binatang Pintar, Kasir Cilik, Petualangan Doa, Ayo Berwudhu, Belajar Sholat, Aku Anak Baik, Labirin Pintar, Susun Kata, Studio Mewarnai.
+- **Audio & Aksesibilitas**: narasi otomatis Bahasa Indonesia (Web Speech API), tombol *Ulangi Suara*, efek suara lembut (tanpa buzzer keras), toggle suara.
+- **Online multi-perangkat**: server otoritatif untuk giliran, dadu, dan papan; mini-game dijalankan di perangkat pemain aktif.
+- **Privasi**: tanpa pelacak iklan pihak ketiga, tanpa akun, tanpa data pribadi (mode tamu/lokal).
+
+---
+
+## 🚀 Menjalankan lokal (dev)
+
+Butuh **Node.js ≥ 18**.
+
+Cara tercepat dengan skrip:
+
+```bash
+chmod +x run-local.sh
+./run-local.sh          # pasang dependency (bila perlu) + jalankan server
+# buka http://localhost:8080
+```
+
+Atau manual:
+
+```bash
+npm install
+npm start
+# buka http://localhost:8080
+```
+
+### Perintah `run-local.sh`
+
+```bash
+./run-local.sh start    # pasang deps + jalankan server        [default]
+./run-local.sh dev      # mode auto-reload (node --watch)
+./run-local.sh install  # hanya pasang dependencies
+./run-local.sh stop     # hentikan server di port tersebut
+./run-local.sh help     # bantuan
+```
+
+Ganti port / bind address:
+
+```bash
+PORT=3000 ./run-local.sh
+HOST=127.0.0.1 PORT=8080 ./run-local.sh start
+```
+
+---
+
+## 📱 Optimasi iPad & Tablet
+
+Platform dioptimalkan untuk dimainkan di iPad (dan tablet/HP pada umumnya):
+
+- **Layout papan 2 kolom** di layar lebar (tablet landscape / desktop): papan besar di kiri, panel kontrol + skor di kanan — semuanya terlihat tanpa menggeser layar.
+- **Papan selalu persegi & pas layar**: ukuran dibatasi tinggi viewport (`svh`) sehingga tidak terpotong atau gepeng di orientasi mana pun.
+- **Target sentuh besar** (min. 48–64px) mengikuti panduan aksesibilitas anak (PRD: min `64x64px`).
+- **Perilaku sentuh native**: `touch-action: manipulation` (tanpa zoom dobel-ketuk), tanpa seleksi teks / menu long-press, dan *hover* dimatikan di perangkat sentuh agar tidak "nyangkut".
+- **Safe-area aware**: padding mengikuti `env(safe-area-inset-*)` untuk iPad berponi/rounded corner.
+- **Modal** mengisi layar dan scroll di dalamnya tanpa menggeser halaman; latar belakang dikunci saat modal terbuka.
+- **Bisa dipasang (PWA)**: buka di Safari → **Bagikan → Tambahkan ke Layar Utama**. Aplikasi berjalan *full-screen* dengan ikon sendiri.
+- Menghormati preferensi **Reduce Motion** pengguna.
+
+Ikon PWA dapat dibuat ulang dengan:
+
+```bash
+node scripts/generate-icons.mjs   # menulis public/icons/*.png
+```
+
+---
+
+## 🐳 Deploy dengan Docker (server kamu)
+
+Cara termudah — cukup jalankan `deploy.sh`:
+
+```bash
+chmod +x deploy.sh
+./deploy.sh           # build image + jalankan container (default port 8080)
+```
+
+Lalu buka `http://<IP-server-kamu>:8080`.
+
+### Ganti port
+
+```bash
+HOST_PORT=80 ./deploy.sh up      # akses lewat port 80
+```
+
+### Perintah lain
+
+```bash
+./deploy.sh up        # build & (re)start container        [default]
+./deploy.sh rebuild   # build ulang tanpa cache & restart
+./deploy.sh down      # hentikan & hapus container
+./deploy.sh restart   # restart container
+./deploy.sh logs      # lihat log (tail)
+./deploy.sh status    # status container + health
+./deploy.sh health    # cek endpoint /healthz
+./deploy.sh shell     # masuk ke dalam container
+./deploy.sh clean     # hapus container + image
+```
+
+### Variabel konfigurasi
+
+| Variabel | Default | Keterangan |
+| --- | --- | --- |
+| `HOST_PORT` | `8080` | Port yang dibuka di server |
+| `CONTAINER_PORT` | `8080` | Port aplikasi di dalam container |
+| `IMAGE_NAME` | `dangde-games-studio` | Nama image |
+| `IMAGE_TAG` | `latest` | Tag image |
+| `CONTAINER_NAME` | `dangde-games-studio` | Nama container |
+| `RESTART_POLICY` | `unless-stopped` | Kebijakan restart Docker |
+| `ENV_FILE` | *(kosong)* | Path file env opsional (`--env-file`) |
+| `DOCKER_NETWORK` | *(kosong)* | Attach ke network Docker yang sudah ada |
+
+Contoh:
+
+```bash
+ENV_FILE=.env HOST_PORT=3000 RESTART_POLICY=always ./deploy.sh up
+```
+
+### Alternatif: Docker Compose
+
+```bash
+HOST_PORT=8080 docker compose up -d --build
+docker compose logs -f
+docker compose down
+```
+
+### Setelah deploy (reverse proxy / HTTPS)
+
+Aplikasi berjalan sebagai HTTP biasa di `HOST_PORT`. Untuk produksi, letakkan di belakang reverse proxy seperti **Nginx** atau **Caddy** dan aktifkan HTTPS.
+
+- Penting: WebSocket (mode *Ruang Online*) harus di-proxy. Contoh Nginx:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+```
+
+- Caddy (otomatis HTTPS + WebSocket):
+
+```
+gamestudio.contoh.com {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+---
+
+## 🧱 Struktur Proyek
+
+```
+server.js                 # Static server + WebSocket rooms (Node)
+Dockerfile                # Image produksi (node:20-alpine, non-root)
+docker-compose.yml        # Jalankan via compose
+deploy.sh                 # Skrip deploy Docker satu-perintah
+run-local.sh              # Jalankan lokal tanpa Docker
+public/
+  index.html
+  manifest.webmanifest     # Metadata PWA (nama, ikon, standalone)
+  icons/                   # Ikon PWA / apple-touch-icon (PNG)
+  css/styles.css
+  js/
+    app.js                # Router & shell aplikasi
+    engine.js             # Game engine bersama (dipakai browser & server)
+    ui.js                 # Helper DOM, modal, toast
+    audio.js              # Narasi TTS (id-ID) + SFX WebAudio
+    net.js                # Klien WebSocket
+    data/minigames.js     # Registry 9 mini-game
+    minigames/            # Implementasi 9 mini-game + common helper
+    screens/              # home, sandbox, board, end
+scripts/
+  generate-icons.mjs      # Generator ikon PWA (tanpa dependency)
+```
+
+### Arsitektur singkat
+
+- `engine.js` bebas DOM sehingga dipakai **dua-duanya**: di browser untuk *pass-and-play*, dan di Node.js untuk mode online (server memegang aturan giliran/dadu/papan).
+- Di mode online, server mengirim *snapshot* (`view()`) via WebSocket; setiap klien mencerminkan state dan hanya pemain aktif yang menjalankan mini-game lalu mengirim hasil.
+
+---
+
+## 🔌 Environment Variables
+
+| Variabel | Default | Keterangan |
+| --- | --- | --- |
+| `PORT` | `8080` | Port aplikasi |
+| `HOST` | `0.0.0.0` | Bind address |
+
+Endpoint health: `GET /healthz` → `ok`.
+
+---
+
+## 🧑💻 Untuk pengembang & agent
+
+Handover lengkap ada di **`.agents/`** dan aturan singkat di **`AGENTS.md`** (root).
+
+- **`.agents/README.md`** — cara pakai & workflow skill.
+- **`.agents/HANDOVER.md`** — arsitektur, peta file, cara memperluas & verifikasi.
+- **`AGENTS.md`** — aturan wajib (tanpa build step, 1 dependency, konten Bahasa Indonesia, iPad-first).
+
+Ada 2 skill bawaan untuk menambah konten dengan mudah (isi template → agent yang kerjakan):
+
+| Skill | Panggil | Fungsi |
+| --- | --- | --- |
+| Create Mini-Game | `@create-minigame` | Tambah mini-game pembelajaran (kotak tantangan) |
+| Create Catalog Game | `@create-catalog-game` | Tambah kartu game di katalog beranda |
+
+Alur: panggil skill → dibuatkan template di `plan/` → kamu isi → panggil lagi → agent mengimplementasikan.
+
+Untuk developer:
+
+```bash
+# Uji asap (render semua layar + mini-game)
+npm install --no-save jsdom && node scripts/smoke.mjs
+
+# Regenerasi ikon PWA
+node scripts/generate-icons.mjs
+```
+
+---
+
+## 📝 Catatan / Batasan MVP
+
+- Audio narasi memakai **Web Speech API** bawaan browser. Ketersediaan suara Bahasa Indonesia bergantung pada perangkat/OS; jika tidak ada, teks tetap dibacakan dengan suara default.
+- Room online disimpan **in-memory** (hilang saat container restart) dan belum ada fitur reconnect. Untuk produksi multi-instance, tambahkan sticky session atau store eksternal.
+- Fokus MVP adalah mini-game *Trick or Answer*; katalog menampilkan game lain sebagai "segera hadir".
