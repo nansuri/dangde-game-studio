@@ -1,0 +1,96 @@
+Here are **6 additional mini-game modules** (Modules 5.19 – 5.24) covering **Professions, Transportation, Weather/Nature, Emotions, Healthy Habits, and Indonesian Folktales**, expanding *Trick or Answer* to **24 mini-games** while continuing to reuse your 4 core engines.
+
+---
+
+## New Mini-Game Additions (Modules 5.19 – 5.24)
+
+### 5.19 Cita-Citaku & Profesi (Professions & Community Helpers)
+
+* **Curriculum Subject:** Social Studies / PPKn (*Mengenal Profesi & Lingkungan Sekitar*)
+* **Engine Reused:** Engine 1 (Multiple Choice) & Engine 2 (Tool-to-Character Drag-and-Drop)
+* **Learning Goal:** Recognizing community helpers (*dokter*, *pemadam kebakaran*, *guru*, *petani*, *nelayan*, *polisi*, *pilot*), their workplaces, and the tools they use.
+* **Gameplay Mechanics & Rules:**
+1. **Mode A — Tebak Profesi (TK–1 SD):** Shows a friendly character in uniform or describes a job via voiceover (*"Siapa yang bertugas menanam padi di sawah?"* → *Petani*). Player taps the matching character card.
+2. **Mode B — Pasangkan Alat Kerja (1–2 SD):** Displays 3 community helpers on the left and 3 tools on the right (*stetoskop*, *selang air*, *papan tulis*). Player drags each tool to the right worker.
+3. **Win/Loss Rule:** Matching all professions or tools triggers a proud salute animation and passes the tile.
+
+
+
+### 5.20 Kendaraan & Rambu Lalu Lintas (Vehicles & Traffic Safety)
+
+* **Curriculum Subject:** General Knowledge & Civic Safety (*Alat Transportasi & Keselamatan Jalan*)
+* **Engine Reused:** Engine 1 (Multiple Choice) & Engine 2 (Zone Sorting)
+* **Learning Goal:** Categorizing land, sea, and air transportation (*transportasi darat, laut, udara*) and recognizing basic pedestrian safety signs (*lampu lalu lintas*, *zebra cross*).
+* **Gameplay Mechanics & Rules:**
+1. **Mode A — Jalur Transportasi (TK–1 SD):** Displays three background zones: sky/clouds (**Udara**), highway (**Darat**), and ocean (**Laut**). Player drags vehicles (*pesawat*, *kereta api*, *kapal layar*, *delman*) into their matching travel zone.
+2. **Mode B — Lampu Lalu Lintas (1–2 SD):** Shows a street crossing scene with a traffic light glowing Red, Yellow, or Green. Voiceover asks: *"Lampu menyala merah, apa yang harus dilakukan pengendara?"* → *Berhenti di belakang garis*.
+3. **Win/Loss Rule:** Sorting all vehicles or choosing the safe traffic action plays a horn/chime animation and passes the tile.
+
+
+
+### 5.21 Cuaca & Alam Sekitar (Weather & Nature Explorer)
+
+* **Curriculum Subject:** Science / IPAS (*Mengenal Cuaca, Musim & Alam*)
+* **Engine Reused:** Engine 1 (Scenario Match) & Engine 2 (Outfit/Item Packing)
+* **Learning Goal:** Identifying weather conditions (*cerah*, *mendung*, *hujan*, *berangin*), Indonesia's two seasons (*musim kemarau* & *musim hujan*), and preparing appropriate gear.
+* **Gameplay Mechanics & Rules:**
+1. **Mode A — Siapkan Perlengkapan (TK–1 SD):** Shows a character looking outside at dark rain clouds or bright sunshine. Player drags the right items into the character's backpack (*payung* & *jas hujan* for rain; *topi* & *botol minum* for sunny weather).
+2. **Mode B — Siklus Alam (2 SD):** Simple 3-step visual ordering or question (*"Setelah hujan reda dan matahari muncul, lengkungan warna-warni apa yang sering terlihat di langit?"* → *Pelangi*).
+3. **Win/Loss Rule:** Preparing the right weather gear passes the tile.
+
+
+
+### 5.22 Ekspresi & Perasaanku (Emotions & Empathy Explorer)
+
+* **Curriculum Subject:** Social-Emotional Learning / Budi Pekerti (*Mengenal Emosi & Empati*)
+* **Engine Reused:** Engine 1 (Visual Face/Scenario Match)
+* **Learning Goal:** Identifying basic emotions (*senang*, *sedih*, *marah*, *takut*, *kaget*, *malu*) from facial expressions and learning healthy ways to calm down or comfort friends.
+* **Gameplay Mechanics & Rules:**
+1. **Mode A — Tebak Ekspresi (TK):** Voiceover describes a feeling or plays a laugh/sigh sound; player taps the character face showing that emotion (*"Mana wajah yang sedang tersenyum senang?"*).
+2. **Mode B — Teman yang Peduli (1–2 SD):** Shows a friend crying because their ice cream fell or looking nervous on their first day of school. Player chooses the supportive action (*"Menghibur dan mengajak bermain bersama"*).
+3. **Win/Loss Rule:** Identifying the emotion or kind action awards a warm star burst and passes the tile.
+
+
+
+### 5.23 Dongeng & Fabel Nusantara (Indonesian Folktales & Fables)
+
+* **Curriculum Subject:** Bahasa Indonesia & Literature (*Cerita Rakyat & Pesan Moral*)
+* **Engine Reused:** Engine 1 (Story Comprehension) & Engine 2 (3-Panel Story Order)
+* **Learning Goal:** Listening comprehension, story sequencing, and extracting moral lessons (*amanat cerita*) from classic Indonesian fables (*Si Kancil dan Buaya*, *Malin Kundang*, *Timun Mas*, *Bawang Merah Bawang Putih*).
+* **Gameplay Mechanics & Rules:**
+1. Plays a short, 10-second illustrated mini-story with lively Bahasa Indonesia narration (e.g., *Si Kancil counting crocodiles to cross the river*).
+2. **Tier Scaling:**
+* *TK–1 SD:* Comprehension check (*"Hewan apa yang membantu Si Kancil menyeberangi sungai?"* → *Buaya*).
+* *2 SD:* Order 3 comic panels (`Awal → Tengah → Akhir`) or pick the moral lesson (*"Kita harus menggunakan kecerdikan untuk hal yang baik"*).
+
+
+3. **Win/Loss Rule:** Answering or ordering the story passes the tile.
+
+
+
+### 5.24 Kebersihan & Merawat Diri (Personal Hygiene & Daily Routines)
+
+* **Curriculum Subject:** PJOK & Health (*Hidup Bersih dan Sehat / PHBS*)
+* **Engine Reused:** Engine 2 (Drag-and-Drop / Sequence)
+* **Learning Goal:** Building daily self-care habits—brushing teeth, washing hands with soap (*cuci tangan pakai sabun*), bathing, and trimming nails.
+* **Gameplay Mechanics & Rules:**
+1. **Mode A — Perlengkapan Mandi & Bersih (TK):** Shows a character after playing in the mud or before bedtime. Player drags the right hygiene item (*sikat gigi & pasta gigi*, *sabun*, *sampo*, *handuk*) to help them clean up.
+2. **Mode B — Urutan Cuci Tangan (1–2 SD):** Arrange 3–4 steps of proper handwashing (`Basahi tangan → Pakai sabun & gosok → Bilas air bersih → Keringkan dengan handuk`).
+3. **Win/Loss Rule:** Completing the routine plays a bubbly sparkle animation and passes the tile.
+
+
+
+---
+
+## Complete Curriculum Matrix (24 Mini-Games Total)
+
+With **24 mini-games**, every subject filter in the **Host Sandbox** now has rich variety so players rarely see the exact same challenge twice in a match:
+
+| Subject Filter (Kategori) | Included Mini-Games (24 Total) |
+| --- | --- |
+| **Matematika & Logika (5)** | 1. *Kebun Binatang Pintar* • 2. *Kasir Cilik* • 3. *Labirin Pintar* • 4. *Jam & Waktu Ceria* • 5. *Detektif Pola & Bentuk* |
+| **Agama & Budi Pekerti (5)** | 6. *Petualangan Doa* • 7. *Ayo Berwudhu* • 8. *Belajar Sholat* • 9. *Aku Anak Baik* • 10. *Ekspresi & Perasaanku* |
+| **Keluarga & Lingkungan Sosial (5)** | 11. *Pohon Keluarga Bahagia* • 12. *Gotong Royong di Rumah* • 13. *Cerita & Kenangan Keluarga* • 14. *Cita-Citaku & Profesi* • 15. *Kendaraan & Rambu Lalu Lintas* |
+| **Bahasa & Literasi (2)** | 16. *Susun Kata* • 17. *Dongeng & Fabel Nusantara* |
+| **Sains, Alam & Kesehatan (4)** | 18. *Pahlawan Sampah* • 19. *Tubuhku Sehat* • 20. *Cuaca & Alam Sekitar* • 21. *Kebersihan & Merawat Diri* |
+| **Seni & Budaya Nusantara (3)** | 22. *Studio Mewarnai* • 23. *Kenali Nusantara* • 24. *Tebak Suara & Alat Musik* |
