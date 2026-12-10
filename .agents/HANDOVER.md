@@ -50,8 +50,9 @@ public/
   sw.js                       # GENERATED offline service worker (npm run sw)
   icons/                      # PWA icons (regenerate: node scripts/generate-icons.mjs)
   css/styles.css              # all styles, incl. iPad/touch layer at the bottom
+  css/macro-games.css         # styles for the V2 macro-game screens
   js/
-    app.js                    # router + shell; app.go(name, params); topbar + ☰ main menu
+    app.js                    # router + shell; SCREENS map; app.go(name, params); topbar + ☰ main menu
     engine.js                 # SHARED, DOM-FREE game engine (browser + node)
     ui.js                     # DOM helpers: h, clear, openModal, toast, shuffle, randInt, pick, AVATARS
     audio.js                  # narration (speak: id voice + phrase chunking) + sfx (WebAudio)
@@ -66,6 +67,12 @@ public/
       sandbox.js              # guided match setup (players, board, play mode, online lobby)
       board.js                # the board game screen (the core)
       end.js                  # podium + badges
+      macro/                  # V2 macro-games: own screens that wrap the mini-game library
+        common.js             # playerSetup(), runChallenge(), pickGame(), toEnd()
+        kereta.js             # Petualangan Kereta Nusantara (screen: 'kereta')
+        pasar.js              # Pasar Raya Ceria (screen: 'pasar')
+        kebunAjaib.js         # Kebun Ajaib Dangde (screen: 'kebun-ajaib')
+        benteng.js            # Benteng Juara (screen: 'benteng')
 scripts/
   generate-icons.mjs          # PWA icon generator (no deps)
   generate-sw.mjs             # offline service-worker precache generator
@@ -111,6 +118,11 @@ Mini-game *rendering* always happens on the active player's device; only the **o
   shown in a modal** opened by `openCatalog(app, state)` — `CATALOG` items become `.game-card`s there,
   not on the home page itself.
 - **Sandbox** (`screens/sandbox.js`): guided 3-step setup (Pemain → Papan → Main!) with choice sections.
+- **Macro-games** (`screens/macro/`): the four V2 catalog titles. Each is its own board screen that
+  *wraps* the mini-game library instead of using the engine. A `CATALOG` card routes to one via its
+  `screen` field (`app.go(game.screen, { gameId })`); the shared `common.js` supplies the player-setup
+  panel, `runChallenge()` (runs any mini-game in a modal), `pickGame()` and `toEnd()`. They are
+  pass-and-play only (no online rooms).
 - Modals use `openModal(render, { dismissible })` from `ui.js`, which also locks background scroll
   (`body.modal-open`). The new modal header pattern is `.menu-head` + an ✕ button.
 
@@ -181,6 +193,7 @@ Per-game reference docs live in `docs/mini-games/trick-or-answer/`.
 | --- | --- |
 | Add a learning mini-game | Use skill `@create-minigame` (or follow §5). |
 | Add a home-catalog card | Use skill `@create-catalog-game` (edit `CATALOG` in `screens/home.js`; items render in the catalog modal via `openCatalog`). |
+| Add a **playable** catalog game | Use skill `@create-catalog-game`: add the card with `playable: true` + a `screen` name, create `screens/macro/<name>.js` (reuse `common.js`), register it in `SCREENS` in `app.js`, add styles to `macro-games.css`, and extend `scripts/smoke.mjs`. |
 | Document a game (reference doc) | Add `docs/mini-games/trick-or-answer/<id>.md` or `docs/catalog-games/<id>.md`, matching the existing files. |
 | Change the home hero / dashboard | `renderHome()` + `CATALOG` in `screens/home.js`. |
 | Change the topbar or ☰ main menu | `renderTopbar()` / `openMainMenu()` in `app.js`. |
@@ -251,13 +264,15 @@ To test offline, use `http://localhost` or HTTPS (service workers don't run over
 - `Ruang Online` uses polling-free WebSocket only; no NAT/relay concerns for LAN/one-server deploys.
 - Offline caching covers **pass-and-play only**; online rooms need the server. Service workers require
   HTTPS (or localhost), so the plain-HTTP Docker deploy needs a TLS reverse proxy to be offline-capable.
-- Only *Trick or Answer* is fully playable; its **15** mini-games are shared modules, but the catalog's
-  other titles are "coming soon" placeholders.
+- *Trick or Answer* plus the four V2 macro-games (Kereta Nusantara, Pasar Raya Ceria, Kebun Ajaib,
+  Benteng Juara) are fully playable. The **15** mini-games are shared modules reused by all of them.
+  Three catalog cards (Kebun Binatang Pintar, Susun Kata, Studio Mewarnai) remain "coming soon"
+  placeholders. The macro-games are **pass-and-play only** — no online rooms.
 - Narration uses the browser Web Speech API (Indonesian voice depends on the device). `audio.js` picks
   the best `id`/`ms`/multilingual voice and speaks in short phrases for clearer playback.
-- `scripts/smoke.mjs` covers the refreshed home (`.quick-start-card`, `.browse-card`, `.age-chip`) and
-  renders all 15 mini-games, the shared helpers and the engine; it passes end-to-end
-  (`npm install --no-save jsdom && node scripts/smoke.mjs` → ✅ SMOKE PASSED).
+- `scripts/smoke.mjs` covers the refreshed home (`.quick-start-card`, `.browse-card`, `.age-chip`),
+  renders all 15 mini-games, the four macro-game screens, the shared helpers and the engine; it passes
+  end-to-end (`npm install --no-save jsdom && node scripts/smoke.mjs` → ✅ SMOKE PASSED).
 - The design doc `docs/mvp-plan.md` still says "9 mini-games" — that is the original PRD; the shipped
   game has 15 (see `docs/mini-games/trick-or-answer/`). Draft plans for additional modules exist but are
   not implemented.

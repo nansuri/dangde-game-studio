@@ -1,0 +1,168 @@
+/* macro-games.css — styles for the V2 macro-game screens
+   (Petualangan Kereta Nusantara, Pasar Raya Ceria, Kebun Ajaib Dangde,
+   Benteng Juara). Loaded after styles.css; only adds new classes. */
+
+/* ---------- shared shell ---------- */
+.macro { display: flex; flex-direction: column; gap: 14px; }
+
+.macro-hero {
+  display: flex; align-items: center; gap: 16px;
+  padding: 20px 22px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.macro-hero-emoji { font-size: 3.2rem; line-height: 1; }
+.macro-hero-copy h2 { margin: 0 0 4px; font-size: 1.55rem; }
+.macro-hero-copy p { margin: 0; }
+
+.macro-topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px;
+}
+.macro-scores { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.macro-actions {
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+  margin-top: 4px;
+}
+
+.players-list { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- Petualangan Kereta Nusantara ---------- */
+.train-scroll { overflow-x: auto; padding: 6px 4px 14px; -webkit-overflow-scrolling: touch; }
+.train-track { display: flex; align-items: stretch; gap: 12px; min-width: max-content; }
+
+.station {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  min-width: 112px; padding: 12px 10px;
+  background: var(--card);
+  border: 2px solid #ece9ff;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  transition: transform .15s ease, border-color .15s ease;
+}
+.station.start { border-color: #9ce0c9; }
+.station.finish { border-color: var(--warning); background: #fffaf0; }
+.station.here { border-color: var(--primary); transform: translateY(-4px); }
+.station-emoji { font-size: 2rem; line-height: 1; }
+.station-name { font-size: .78rem; font-weight: 800; text-align: center; color: var(--ink); }
+.station-tokens { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; min-height: 26px; }
+
+.train-token {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  font-size: .95rem; color: #fff;
+  box-shadow: 0 0 0 2px #fff, var(--shadow-sm);
+}
+.train-token.active { animation: tokenBob 1s ease-in-out infinite; }
+
+@keyframes tokenBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* ---------- Pasar Raya Ceria ---------- */
+.market-grid {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+.stall {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 8px;
+  background: var(--card);
+  border: 2px solid #ece9ff;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  transition: transform .15s ease, border-color .15s ease;
+}
+.stall.bank { border-color: #ffe0a3; background: #fffaf0; }
+.stall.here { border-color: var(--primary); transform: translateY(-4px); }
+
+.shop-list { margin-top: 2px; }
+.list-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.list-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border: 2px dashed #d9d4f2; border-radius: var(--radius-sm);
+  background: #fbfaff;
+}
+.list-item.got { border-style: solid; border-color: #9ce0c9; background: #f0fff9; }
+.list-item .station-emoji { font-size: 1.5rem; }
+.list-check { font-size: 1.2rem; }
+
+/* ---------- Kebun Ajaib Dangde ---------- */
+.rainbow-meter { display: flex; flex-direction: column; gap: 6px; }
+.rainbow-label { font-weight: 800; color: var(--primary-dark); }
+.rainbow-track { height: 18px; border-radius: 99px; background: #ece9ff; overflow: hidden; }
+.rainbow-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #ff70a6, #ffb703, #06d6a0, #4cc9f0, #6c5ce7);
+  transition: width .4s ease;
+}
+
+.garden-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.garden-spot {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 18px 12px; min-height: 140px;
+  background: var(--card); color: var(--ink);
+  border: 3px solid #ffe0a3; border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  font-family: inherit; cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.garden-spot:not(:disabled) { animation: spotGlow 1.8s ease-in-out infinite; }
+.garden-spot.filled { border-color: #9ce0c9; background: #f0fff9; animation: none; }
+.spot-emoji { font-size: 2.6rem; line-height: 1; }
+.spot-name { font-weight: 800; text-align: center; }
+.spot-state { font-size: .78rem; color: var(--muted); }
+
+@keyframes spotGlow {
+  0%, 100% { box-shadow: var(--shadow-sm); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 183, 3, .18), var(--shadow-sm); }
+}
+
+.party { text-align: center; padding: 24px 16px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); }
+.party-emoji { font-size: 2.8rem; letter-spacing: .2rem; margin-bottom: 6px; }
+
+/* ---------- Benteng Juara (hex territory) ---------- */
+.hex-board { position: relative; margin: 0 auto; }
+
+.hex {
+  position: absolute;
+  border: 0; padding: 0; margin: 0;
+  background: #f1eefc;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  cursor: default;
+  font-family: inherit;
+  transition: filter .15s ease, transform .12s ease;
+}
+.hex.legal {
+  cursor: pointer;
+  filter: drop-shadow(0 0 6px rgba(108, 92, 231, .85));
+  animation: hexPulse 1.1s ease-in-out infinite;
+}
+.hex.legal:active { transform: scale(.94); }
+.hex.owned { color: #fff; }
+.hex-label {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; font-size: 1.3rem;
+}
+.hex.base .hex-label {
+  width: 60%; height: 60%; margin: 20%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .35);
+  box-shadow: 0 0 0 3px #fff;
+}
+
+@keyframes hexPulse {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(108, 92, 231, .6)); }
+  50% { filter: drop-shadow(0 0 10px rgba(108, 92, 231, 1)); }
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 520px) {
+  .macro-hero { padding: 16px; }
+  .macro-hero-emoji { font-size: 2.6rem; }
+  .station { min-width: 96px; }
+}

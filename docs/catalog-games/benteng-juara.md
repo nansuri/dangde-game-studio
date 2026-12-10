@@ -10,7 +10,7 @@ A planned V2 title — currently **coming soon**.
 | **Ages** | 7–13, 14+ |
 | **Players** | 2–6 Pemain |
 | **Duration** | 15–25 menit |
-| **Status** | 🚧 Coming soon (`playable: false`) |
+| **Status** | ✅ Playable (`screen: 'benteng'`) |
 
 ## Concept
 
@@ -30,6 +30,8 @@ A competitive game-show-style arena for older siblings, classrooms, and family g
 
 ## Implementation notes
 
-- Card is defined in the `CATALOG` array in [`public/js/screens/home.js`](../../public/js/screens/home.js).
-- Tapping a `playable: false` card shows a *"Game ini segera hadir! 🚧"* toast.
-- A playable version needs its own screen module and a real-time duel transport (the sandbox handler is built for *Trick or Answer*).
+- Card is defined in the `CATALOG` array in [`public/js/screens/home.js`](../../public/js/screens/home.js) with `playable: true` and `screen: 'benteng'`.
+- Screen module: [`public/js/screens/macro/benteng.js`](../../public/js/screens/macro/benteng.js), registered in the `SCREENS` map in [`public/js/app.js`](../../public/js/app.js).
+- The hex "duel" is played **sequentially pass-and-play** (challenger answers, then the defender answers the same challenge) rather than over the network — no new transport needed.
+- Reuses the shared macro helpers (`playerSetup`, `runChallenge`, `pickGame`, `toEnd`) in [`public/js/screens/macro/common.js`](../../public/js/screens/macro/common.js).
+- Styles: [`public/css/macro-games.css`](../../public/css/macro-games.css).

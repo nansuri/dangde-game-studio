@@ -10,7 +10,7 @@ A planned V2 title — currently **coming soon**.
 | **Ages** | 1–3, 4–6 |
 | **Players** | 1–4 Pemain |
 | **Duration** | 5–10 menit |
-| **Status** | 🚧 Coming soon (`playable: false`) |
+| **Status** | ✅ Playable (`screen: 'kebun-ajaib'`) |
 
 ## Concept
 
@@ -30,6 +30,7 @@ A zero-stress, co-op sensory sandbox for the youngest players (`1–3` and `4–
 
 ## Implementation notes
 
-- Card is defined in the `CATALOG` array in [`public/js/screens/home.js`](../../public/js/screens/home.js).
-- Tapping a `playable: false` card shows a *"Game ini segera hadir! 🚧"* toast.
-- A playable version needs its own screen module (the sandbox handler is built for *Trick or Answer*).
+- Card is defined in the `CATALOG` array in [`public/js/screens/home.js`](../../public/js/screens/home.js) with `playable: true` and `screen: 'kebun-ajaib'`.
+- Screen module: [`public/js/screens/macro/kebunAjaib.js`](../../public/js/screens/macro/kebunAjaib.js), registered in the `SCREENS` map in [`public/js/app.js`](../../public/js/app.js).
+- Reuses the shared macro helpers (`playerSetup`, `runChallenge`) in [`public/js/screens/macro/common.js`](../../public/js/screens/macro/common.js). Deliberately no timer and unlimited gentle retries.
+- Styles: [`public/css/macro-games.css`](../../public/css/macro-games.css).

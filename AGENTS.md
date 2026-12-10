@@ -31,8 +31,8 @@ Port is set with `PORT` (default 8080 for `npm start`/`run-local.sh`; the Docker
 
 - `server.js` — static file server + WebSocket rooms (online play). Imports the shared engine.
 - `public/js/engine.js` — **shared, DOM-free game engine** (board generation, tiles, turns, dice, win/podium). Used by both the browser (pass-and-play) and the Node server (online). Keep it DOM-free.
-- `public/js/app.js` — router/shell (`app.go('home'|'sandbox'|'board'|'end')`).
-- `public/js/screens/` — `home`, `sandbox`, `board`, `end`.
+- `public/js/app.js` — router/shell. `SCREENS` maps a route name → renderer; `app.go(name, params)`.
+- `public/js/screens/` — `home`, `sandbox`, `board`, `end`, plus `macro/` (the four V2 catalog games).
 - `public/js/data/minigames.js` — the registry of all 15 mini-games (id/title/emoji/subject/color).
 - `public/js/minigames/` — one module per mini-game + `common.js` helpers (`choice`, `orderChallenge`, `narrateBar`).
 - `public/js/ui.js` — DOM helpers (`h`, `clear`, `openModal`, `toast`, `shuffle`, `randInt`, `pick`, `AVATARS`).

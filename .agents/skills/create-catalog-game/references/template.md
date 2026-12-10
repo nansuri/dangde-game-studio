@@ -29,6 +29,10 @@
 - [ ] **Sudah bisa dimainkan** → jelaskan singkat cara membukanya (mis. "buka Sandbox" / "layar sendiri")
 - [ ] **Segera hadir** (coming soon)
 
+> Kalau memilih **"Sudah bisa dimainkan"**, agent akan membuat layar game-nya
+> sendiri (board, giliran, tantangan) di `public/js/screens/macro/` dan
+> menambah rutenya. Kalau **"Segera hadir"**, cukup kartunya saja.
+
 ## 5. Deskripsi singkat
 
 `TENTUKAN (1–2 kalimat)`

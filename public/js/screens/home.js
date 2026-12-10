@@ -53,7 +53,8 @@ const CATALOG = [
     ages: ['4-6', '7-13'],
     players: '2–6 Pemain',
     duration: '15–25 menit',
-    playable: false,
+    playable: true,
+    screen: 'kereta',
   },
   {
     id: 'pasar-raya-ceria',
@@ -63,7 +64,8 @@ const CATALOG = [
     ages: ['4-6', '7-13'],
     players: '2–4 Pemain',
     duration: '10–20 menit',
-    playable: false,
+    playable: true,
+    screen: 'pasar',
   },
   {
     id: 'kebun-ajaib',
@@ -73,7 +75,8 @@ const CATALOG = [
     ages: ['1-3', '4-6'],
     players: '1–4 Pemain',
     duration: '5–10 menit',
-    playable: false,
+    playable: true,
+    screen: 'kebun-ajaib',
   },
   {
     id: 'benteng-juara',
@@ -83,7 +86,8 @@ const CATALOG = [
     ages: ['7-13', '14+'],
     players: '2–6 Pemain',
     duration: '15–25 menit',
-    playable: false,
+    playable: true,
+    screen: 'benteng',
   },
 ];
 
@@ -156,7 +160,7 @@ function gameCard(game, app) {
     onclick: () => {
       audio.sfx.click();
       if (game.playable) {
-        app.go('sandbox', { gameId: game.id });
+        app.go(game.screen || 'sandbox', { gameId: game.id });
       } else {
         import('../ui.js').then(({ toast }) => toast('Game ini segera hadir! 🚧'));
       }

@@ -55,7 +55,12 @@ export function renderEnd(root, params, app) {
       h('p', { class: 'muted', text: 'Selamat untuk semua pemain!' }),
       podiumEl,
       h('div', { class: 'row', style: { justifyContent: 'center' } },
-        h('button', { class: 'btn primary big', text: '🔁 Main Lagi', onclick: () => { audio.sfx.click(); app.go('sandbox', {}); } }),
+        h('button', { class: 'btn primary big', text: '🔁 Main Lagi', onclick: () => {
+          audio.sfx.click();
+          const replay = params.replay;
+          if (replay) app.go(replay.name, replay.params || {});
+          else app.go('sandbox', {});
+        } }),
         h('button', { class: 'btn ghost big', text: '🏠 Kembali ke Beranda', onclick: () => { audio.sfx.click(); app.go('home'); } }),
       ),
     ),

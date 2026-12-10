@@ -10,7 +10,7 @@ A planned V2 title — currently **coming soon**.
 | **Ages** | 4–6, 7–13 |
 | **Players** | 2–6 Pemain |
 | **Duration** | 15–25 menit |
-| **Status** | 🚧 Coming soon (`playable: false`) |
+| **Status** | ✅ Playable (`screen: 'kereta'`) |
 
 ## Concept
 
@@ -30,6 +30,7 @@ Players ride a colourful wooden train across an illustrated map of the archipela
 
 ## Implementation notes
 
-- Card is defined in the `CATALOG` array in [`public/js/screens/home.js`](../../public/js/screens/home.js).
-- Tapping a `playable: false` card shows a *"Game ini segera hadir! 🚧"* toast.
-- A playable version needs its own screen module (the sandbox handler is built for *Trick or Answer*).
+- Card is defined in the `CATALOG` array in [`public/js/screens/home.js`](../../public/js/screens/home.js) with `playable: true` and `screen: 'kereta'`.
+- Screen module: [`public/js/screens/macro/kereta.js`](../../public/js/screens/macro/kereta.js), registered in the `SCREENS` map in [`public/js/app.js`](../../public/js/app.js).
+- Reuses the shared macro helpers (`playerSetup`, `runChallenge`, `pickGame`, `toEnd`) in [`public/js/screens/macro/common.js`](../../public/js/screens/macro/common.js) to launch the mini-games in a modal.
+- Styles: [`public/css/macro-games.css`](../../public/css/macro-games.css).

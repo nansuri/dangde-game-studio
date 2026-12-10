@@ -89,6 +89,28 @@ for (const mg of MINIGAMES) {
   check(`${mg.id} renders`, !threw && r.childNodes.length > 0);
 }
 
+console.log('\n— macro-games —');
+const { renderKereta } = await import('../public/js/screens/macro/kereta.js');
+const { renderPasar } = await import('../public/js/screens/macro/pasar.js');
+const { renderKebunAjaib } = await import('../public/js/screens/macro/kebunAjaib.js');
+const { renderBenteng } = await import('../public/js/screens/macro/benteng.js');
+const macroCases = [
+  { name: 'kereta', render: renderKereta, board: '.train-track', count: 12 },
+  { name: 'pasar', render: renderPasar, board: '.market-grid', count: 16 },
+  { name: 'kebun-ajaib', render: renderKebunAjaib, board: '.garden-grid', count: 6 },
+  { name: 'benteng', render: renderBenteng, board: '.hex-board', count: 19 },
+];
+for (const mc of macroCases) {
+  const r = newRoot();
+  let threw = false;
+  try { mc.render(r, {}, app); } catch (e) { threw = true; console.log('   ', e.message); }
+  const startBtn = r.querySelector('.macro-actions .btn');
+  check(`${mc.name} setup renders`, !threw && !!startBtn);
+  if (startBtn) startBtn.click();
+  const els = r.querySelector(`${mc.board}`)?.querySelectorAll(mc.name === 'kereta' ? '.station' : mc.name === 'pasar' ? '.stall' : mc.name === 'kebun-ajaib' ? '.garden-spot' : '.hex');
+  check(`${mc.name} board renders`, (els?.length || 0) >= mc.count);
+}
+
 console.log('\n— helpers —');
 const { choice, orderChallenge } = await import('../public/js/minigames/common.js');
 const c1 = newRoot();

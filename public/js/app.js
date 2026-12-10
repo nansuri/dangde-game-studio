@@ -6,6 +6,22 @@ import { renderHome } from './screens/home.js';
 import { renderSandbox } from './screens/sandbox.js';
 import { renderBoard } from './screens/board.js';
 import { renderEnd } from './screens/end.js';
+import { renderKereta } from './screens/macro/kereta.js';
+import { renderPasar } from './screens/macro/pasar.js';
+import { renderKebunAjaib } from './screens/macro/kebunAjaib.js';
+import { renderBenteng } from './screens/macro/benteng.js';
+
+// Screen registry. Catalog cards route here via their `screen` field.
+const SCREENS = {
+  home: renderHome,
+  sandbox: renderSandbox,
+  board: renderBoard,
+  end: renderEnd,
+  kereta: renderKereta,
+  pasar: renderPasar,
+  'kebun-ajaib': renderKebunAjaib,
+  benteng: renderBenteng,
+};
 
 export const app = {
   state: {
@@ -36,7 +52,7 @@ export const app = {
     renderTopbar(this.root, name, this);
     this.root.append(this.host);
 
-    const screen = { home: renderHome, sandbox: renderSandbox, board: renderBoard, end: renderEnd }[name];
+    const screen = SCREENS[name];
     if (!screen) { this.go('home'); return; }
     this._cleanup = screen(this.host, params, this) || null;
   },
