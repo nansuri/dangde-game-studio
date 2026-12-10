@@ -111,6 +111,26 @@ for (const mc of macroCases) {
   check(`${mc.name} board renders`, (els?.length || 0) >= mc.count);
 }
 
+console.log('\n— solo (main sendiri) games —');
+const { renderKiko } = await import('../public/js/screens/macro/kiko.js');
+const { renderPulauBintang } = await import('../public/js/screens/macro/pulauBintang.js');
+const { renderDetektif } = await import('../public/js/screens/macro/detektif.js');
+const soloCases = [
+  { name: 'kiko', render: renderKiko, board: '.pet-needs', child: '.pet-need', count: 4 },
+  { name: 'pulau-bintang', render: renderPulauBintang, board: '.island-grid', child: '.island-card', count: 6 },
+  { name: 'detektif', render: renderDetektif, board: '.mission-list', child: '.mission-card', count: 3 },
+];
+for (const sc of soloCases) {
+  const r = newRoot();
+  let threw = false;
+  try { sc.render(r, {}, app); } catch (e) { threw = true; console.log('   ', e.message); }
+  const startBtn = r.querySelector('.macro-actions .btn');
+  check(`${sc.name} setup renders`, !threw && !!startBtn);
+  if (startBtn) startBtn.click();
+  const els = r.querySelector(sc.board)?.querySelectorAll(sc.child);
+  check(`${sc.name} board renders`, (els?.length || 0) >= sc.count);
+}
+
 console.log('\n— helpers —');
 const { choice, orderChallenge } = await import('../public/js/minigames/common.js');
 const c1 = newRoot();

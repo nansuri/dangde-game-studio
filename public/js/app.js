@@ -10,6 +10,9 @@ import { renderKereta } from './screens/macro/kereta.js';
 import { renderPasar } from './screens/macro/pasar.js';
 import { renderKebunAjaib } from './screens/macro/kebunAjaib.js';
 import { renderBenteng } from './screens/macro/benteng.js';
+import { renderKiko } from './screens/macro/kiko.js';
+import { renderPulauBintang } from './screens/macro/pulauBintang.js';
+import { renderDetektif } from './screens/macro/detektif.js';
 
 // Screen registry. Catalog cards route here via their `screen` field.
 const SCREENS = {
@@ -21,6 +24,9 @@ const SCREENS = {
   pasar: renderPasar,
   'kebun-ajaib': renderKebunAjaib,
   benteng: renderBenteng,
+  kiko: renderKiko,
+  'pulau-bintang': renderPulauBintang,
+  detektif: renderDetektif,
 };
 
 export const app = {

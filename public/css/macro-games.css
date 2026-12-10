@@ -166,3 +166,136 @@
   .macro-hero-emoji { font-size: 2.6rem; }
   .station { min-width: 96px; }
 }
+
+/* =====================================================================
+   Main Sendiri (single-player) titles:
+   Teman Kiko · Petualangan Pulau Bintang · Misi Harian Detektif Cilik
+   ===================================================================== */
+
+/* shared */
+.btn.small { min-height: 40px; padding: 8px 14px; font-size: .9rem; }
+.coin-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 999px;
+  background: #fff5d6; color: #8a5a00; font-weight: 900;
+  box-shadow: var(--shadow-sm);
+}
+.star-row { display: inline-flex; gap: 2px; font-size: 1.05rem; line-height: 1; }
+.star-row .star { filter: grayscale(1); opacity: .35; }
+.star-row .star.on { filter: none; opacity: 1; }
+.result-panel, .sticker-scene {
+  text-align: center; padding: 22px 16px;
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.result-panel h2 { margin: 4px 0 6px; }
+.result-panel .macro-actions { margin-top: 14px; }
+
+/* --- Teman Kiko (virtual pet) --- */
+.pet-scene {
+  position: relative; text-align: center;
+  padding: 30px 16px 20px;
+  background: linear-gradient(160deg, #eef7ff, #fff7e8);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.pet-avatar { font-size: 5.6rem; line-height: 1; }
+.pet-avatar.happy { animation: petBounce 1s ease-in-out infinite; }
+.pet-mood { margin-top: 8px; font-weight: 800; color: var(--primary-dark); }
+.pet-accessories { position: absolute; inset: 8px 8px auto; display: flex; gap: 6px; justify-content: center; }
+.pet-accessory {
+  font-size: 1.4rem; width: 40px; height: 40px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #fff; border-radius: 50%; box-shadow: var(--shadow-sm);
+}
+@keyframes petBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+.pet-needs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.pet-need {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 16px 10px;
+  background: var(--card); color: var(--ink);
+  border: 3px solid #ffe0a3; border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); font-family: inherit; cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.pet-need:not(:disabled):active { transform: scale(.97); }
+.pet-need:not(:disabled):not(.done) { animation: spotGlow 1.8s ease-in-out infinite; }
+.pet-need.done { border-color: #9ce0c9; background: #f0fff9; animation: none; }
+.need-emoji { font-size: 2.2rem; line-height: 1; }
+.need-label { font-weight: 900; }
+.need-state { font-size: .76rem; color: var(--muted); }
+
+/* --- Petualangan Pulau Bintang (adventure map) --- */
+.island-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.island-card {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  padding: 18px 12px;
+  background: var(--card); color: var(--ink);
+  border: 3px solid #ece9ff; border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); font-family: inherit; cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.island-card:not(.locked):active { transform: scale(.97); }
+.island-card.locked { opacity: .55; cursor: not-allowed; }
+.island-card.badged { background: #fffaf0; }
+.island-emoji { font-size: 2.6rem; line-height: 1; }
+.island-stars { font-weight: 800; color: var(--primary-dark); }
+.island-badge { font-size: .8rem; font-weight: 800; color: #b8860b; }
+.puzzle-progress { display: flex; align-items: center; gap: 12px; }
+.level-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.level-node {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 16px 10px;
+  background: var(--card); color: var(--ink);
+  border: 3px solid #ece9ff; border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); font-family: inherit; cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.level-node:not(.locked):active { transform: scale(.97); }
+.level-node.locked { opacity: .5; cursor: not-allowed; }
+.level-node.cleared { border-color: #9ce0c9; background: #f0fff9; }
+.level-node.boss { border-color: var(--warning); background: #fffaf0; }
+.level-emoji { font-size: 1.9rem; line-height: 1; }
+.level-name { font-weight: 900; }
+.level-sub { font-size: .76rem; color: var(--muted); }
+
+/* --- Misi Harian Detektif Cilik (missions + sticker book) --- */
+.solo-tabs, .theme-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 14px; border: 2px solid #ece9ff; border-radius: 999px;
+  background: var(--card); color: var(--ink); font-family: inherit; font-weight: 800; cursor: pointer;
+}
+.tab-chip.active { border-color: var(--primary); background: #f0ebff; color: var(--primary-dark); }
+.mission-list { display: flex; flex-direction: column; gap: 10px; }
+.mission-card {
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  padding: 14px 16px;
+  background: var(--card); color: var(--ink);
+  border: 2px solid #ece9ff; border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm); font-family: inherit; cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.mission-card:not(:disabled):active { transform: scale(.99); }
+.mission-card.done { border-color: #9ce0c9; background: #f0fff9; }
+.mission-emoji { font-size: 2rem; }
+.mission-copy { display: flex; flex-direction: column; flex: 1; }
+.mission-game { color: var(--primary-dark); font-weight: 800; }
+.mission-state { font-size: 1.4rem; font-weight: 900; }
+
+.sticker-book { display: flex; flex-direction: column; gap: 12px; }
+.sticker-scene { position: relative; min-height: 160px; overflow: hidden; }
+.scene-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 7rem; opacity: .14; }
+.scene-items { position: relative; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; min-height: 110px; }
+.scene-sticker {
+  font-size: 2rem; width: 56px; height: 56px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #fff; border: 0; border-radius: 16px; cursor: pointer; box-shadow: var(--shadow-sm);
+}
+.sticker-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+.sticker {
+  font-size: 2rem; aspect-ratio: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #fff; border: 2px dashed #d9d4f2; border-radius: 16px; box-shadow: var(--shadow-sm);
+}
+button.sticker { font-family: inherit; cursor: pointer; }
+
