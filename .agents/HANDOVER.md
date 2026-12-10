@@ -51,7 +51,7 @@ public/
   icons/                      # PWA icons (regenerate: node scripts/generate-icons.mjs)
   audio/                      # local narration (voice/) + recorded sfx; see audio/README.md
   css/styles.css              # all styles, incl. iPad/touch layer at the bottom
-  css/macro-games.css         # styles for the V2 macro-game screens
+  css/macro-games.css         # styles for the V2 macro-game + Main Sendiri screens
   js/
     app.js                    # router + shell; SCREENS map; app.go(name, params); topbar + ☰ main menu
     engine.js                 # SHARED, DOM-FREE game engine (browser + node)
@@ -70,12 +70,16 @@ public/
       sandbox.js              # guided match setup (players, board, play mode, online lobby)
       board.js                # the board game screen (the core)
       end.js                  # podium + badges
-      macro/                  # V2 macro-games: own screens that wrap the mini-game library
+      macro/                  # catalog titles with their own screens, wrapping the mini-game library
         common.js             # playerSetup(), runChallenge(), pickGame(), toEnd()
         kereta.js             # Petualangan Kereta Nusantara (screen: 'kereta')
         pasar.js              # Pasar Raya Ceria (screen: 'pasar')
         kebunAjaib.js         # Kebun Ajaib Dangde (screen: 'kebun-ajaib')
         benteng.js            # Benteng Juara (screen: 'benteng')
+        solo.js               # shared helpers for the single-player (Main Sendiri) titles
+        kiko.js               # Teman Kiko (screen: 'kiko')
+        pulauBintang.js       # Petualangan Pulau Bintang (screen: 'pulau-bintang')
+        detektif.js           # Misi Harian Detektif Cilik (screen: 'detektif')
 scripts/
   generate-icons.mjs          # PWA icon generator (no deps)
   generate-audio-assets.mjs   # build-time narration/SFX generator (ElevenLabs; npm run audio:generate)
@@ -122,11 +126,14 @@ Mini-game *rendering* always happens on the active player's device; only the **o
   shown in a modal** opened by `openCatalog(app, state)` — `CATALOG` items become `.game-card`s there,
   not on the home page itself.
 - **Sandbox** (`screens/sandbox.js`): guided 3-step setup (Pemain → Papan → Main!) with choice sections.
-- **Macro-games** (`screens/macro/`): the four V2 catalog titles. Each is its own board screen that
+- **Macro-games** (`screens/macro/`): the catalog titles with their own board screens. Each
   *wraps* the mini-game library instead of using the engine. A `CATALOG` card routes to one via its
   `screen` field (`app.go(game.screen, { gameId })`); the shared `common.js` supplies the player-setup
   panel, `runChallenge()` (runs any mini-game in a modal), `pickGame()` and `toEnd()`. They are
   pass-and-play only (no online rooms).
+  - Four multiplayer **V2** titles (`kereta`, `pasar`, `kebun-ajaib`, `benteng`).
+  - Three single-player **Main Sendiri** titles (`kiko`, `pulau-bintang`, `detektif`) built on the
+    shared `solo.js` helpers (age picker, star rows, and a `localStorage` progress store).
 - Modals use `openModal(render, { dismissible })` from `ui.js`, which also locks background scroll
   (`body.modal-open`). The new modal header pattern is `.menu-head` + an ✕ button.
 
@@ -284,15 +291,18 @@ To test offline, use `http://localhost` or HTTPS (service workers don't run over
 - Offline caching covers **pass-and-play only**; online rooms need the server. Service workers require
   HTTPS (or localhost), so the plain-HTTP Docker deploy needs a TLS reverse proxy to be offline-capable.
 - *Trick or Answer* plus the four V2 macro-games (Kereta Nusantara, Pasar Raya Ceria, Kebun Ajaib,
-  Benteng Juara) are fully playable. The **15** mini-games are shared modules reused by all of them.
+  Benteng Juara) and the three Main Sendiri titles (Teman Kiko, Petualangan Pulau Bintang, Misi Harian
+  Detektif Cilik) are fully playable. The **15** mini-games are shared modules reused by all of them.
   Three catalog cards (Kebun Binatang Pintar, Susun Kata, Studio Mewarnai) remain "coming soon"
-  placeholders. The macro-games are **pass-and-play only** — no online rooms.
+  placeholders. The macro-games are **pass-and-play only** — no online rooms; the Main Sendiri titles are
+  single-player with `localStorage` progress.
 - Narration is **hybrid**: reviewed local MP3s when present (`public/audio/`), else on-device Web Speech.
   Device TTS quality depends on the tablet's Indonesian voice. The recorded-asset path is wired but the
   manifest ships empty, so today it runs on TTS — run `npm run audio:generate` to add the reviewed voice.
 - `scripts/smoke.mjs` covers the refreshed home (`.quick-start-card`, `.browse-card`, `.age-chip`),
-  renders all 15 mini-games, the four macro-game screens, the shared helpers and the engine; it passes
-  end-to-end (`npm install --no-save jsdom && node scripts/smoke.mjs` → ✅ SMOKE PASSED).
+  renders all 15 mini-games, the four macro-game screens, the three Main Sendiri screens, the shared
+  helpers and the engine; it passes end-to-end (`npm install --no-save jsdom && node scripts/smoke.mjs`
+  → ✅ SMOKE PASSED).
 - The design doc `docs/mvp-plan.md` still says "9 mini-games" — that is the original PRD; the shipped
   game has 15 (see `docs/mini-games/trick-or-answer/`). Draft plans for additional modules exist but are
   not implemented.
