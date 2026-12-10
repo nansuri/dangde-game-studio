@@ -51,14 +51,19 @@ Key facts:
      title: 'Arena Lawan Kata',
      subtitle: 'Adu cepat antonim',
      emoji: '🔄',
+     theme: ['#ff8fab', '#9b5de5'],       // [from, to] cover gradient
      ages: ['7-13', '14+'],               // ids from AGE_TIERS in data/minigames.js
      players: '2–6 Pemain',
      duration: '10–15 menit',
      playable: true,                      // false = "coming soon" placeholder
      screen: 'arena-lawan-kata',          // route name (playable only)
+     solo: false,                         // true = single-player ("👤 1 Pemain" tag)
      hot: false,                          // optional "🔥 Unggulan" badge
    },
    ```
+
+   The card renders in the dashboard library grid (and the catalog modal) automatically;
+   the age chips filter it in place. `theme` is required for a pleasant cover.
 
 3. **If `playable: false`:** nothing else is needed — tapping the card shows the
    "coming soon" toast. Go to step 6.

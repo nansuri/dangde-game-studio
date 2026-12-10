@@ -66,7 +66,7 @@ public/
       index.js                # RUNNERS map id -> run(root, opts); runMiniGame(id, root, opts)
       <id>.js                 # one module per mini-game
     screens/
-      home.js                 # hero + dashboard + age picker; catalog in a modal (CATALOG array)
+      home.js                 # dashboard: hero + featured row + age-filtered game library (CATALOG array)
       sandbox.js              # guided match setup (players, board, play mode, online lobby)
       board.js                # the board game screen (the core)
       end.js                  # podium + badges
@@ -121,10 +121,12 @@ Mini-game *rendering* always happens on the active player's device; only the **o
 ### UI shell & modals
 - **Topbar** (`app.js`): brand, audio toggle, and a ☰ **main menu** (`openMainMenu`) with quick links
   (Beranda / Mulai permainan / Dengarkan sapaan). Every non-home screen also gets a back button.
-- **Home** (`screens/home.js`) is intentionally a compact launchpad, not a full catalog:
-  hero → featured quick-start → age picker → parent tip. The **full catalog is
-  shown in a modal** opened by `openCatalog(app, state)` — `CATALOG` items become `.game-card`s there,
-  not on the home page itself.
+- **Home dashboard** (`screens/home.js`) is now a **game-library hub**: hero (greeting + trust
+  stats) → featured quick-start row → a live **age-filtered library grid** of `CATALOG` cards →
+  a compact "Segera Hadir" strip → parent tip. The age chips (`selectAge` → `renderLibrary`) filter
+  the grid in place and also seed `openCatalog(app, state)`, which opens the same cards in a modal
+  (reachable from ☰ and the "Jelajahi Semua" card). Each card carries a `theme` gradient + a
+  playable/solo/soon tag.
 - **Sandbox** (`screens/sandbox.js`): guided 3-step setup (Pemain → Papan → Main!) with choice sections.
 - **Macro-games** (`screens/macro/`): the catalog titles with their own board screens. Each
   *wraps* the mini-game library instead of using the engine. A `CATALOG` card routes to one via its
@@ -224,7 +226,7 @@ Per-game reference docs live in `docs/mini-games/trick-or-answer/`.
 | I want to… | Do this |
 | --- | --- |
 | Add a learning mini-game | Use skill `@create-minigame` (or follow §5). |
-| Add a home-catalog card | Use skill `@create-catalog-game` (edit `CATALOG` in `screens/home.js`; items render in the catalog modal via `openCatalog`). |
+| Add a home-catalog card | Use skill `@create-catalog-game` (edit `CATALOG` in `screens/home.js`; items render in the dashboard library grid **and** the catalog modal via `openCatalog`). Add a `theme: [from, to]` gradient for the cover. |
 | Add a **playable** catalog game | Use skill `@create-catalog-game`: add the card with `playable: true` + a `screen` name, create `screens/macro/<name>.js` (reuse `common.js`), register it in `SCREENS` in `app.js`, add styles to `macro-games.css`, and extend `scripts/smoke.mjs`. |
 | Document a game (reference doc) | Add `docs/mini-games/trick-or-answer/<id>.md` or `docs/catalog-games/<id>.md`, matching the existing files. |
 | Change the home hero / dashboard | `renderHome()` + `CATALOG` in `screens/home.js`. |
@@ -254,10 +256,12 @@ Per-game reference docs live in `docs/mini-games/trick-or-answer/`.
   `.slots`/`.slot`, `.tray`/`.tray-card`, `.letter-tiles`/`.letter`, `.color-palette`/`.swatch`,
   `.dpad`, `.money`, `.phrase-card`, `.mini-game-shell`, `.maze-grid`, `.recycle-bins`, `.listen-button`.
   Prefer these so new games inherit the iPad styling.
-- Shell/dashboard classes (in the "Playful dashboard and guided setup refresh" block at the end of
-  `styles.css`): `.hero` / `.hero-copy` / `.hero-mascots` / `.hero-actions`, `.eyebrow`,
-  `.quick-start-card`, `.browse-card`, `.setup-progress` / `.setup-step`, `.choice-section`,
-  `.mode-card`, `.age-chip`, `.game-card`, `.main-menu` / `.menu-link`, `.catalog-drawer`.
+- Shell/dashboard classes (in the "Playful dashboard and guided setup refresh" / "Dashboard refresh"
+  blocks at the end of `styles.css`): `.hero` / `.hero-copy` / `.hero-mascots` / `.hero-actions` /
+  `.hero-stats` / `.stat-chip`, `.eyebrow`, `.quick-start-card` / `.quick-start-cta`, `.browse-card`,
+  `.library-section` / `.library-head` / `.count-pill` / `.dashboard-grid` / `.library-empty`,
+  `.coming-section` / `.coming-grid`, `.game-card` / `.game-card-body` / `.cover-tag`, `.setup-progress` /
+  `.setup-step`, `.choice-section`, `.mode-card`, `.age-chip`, `.main-menu` / `.menu-link`, `.catalog-drawer`.
 - Keep everything in Bahasa Indonesia for the end user.
 
 ---
@@ -305,7 +309,8 @@ To test offline, use `http://localhost` or HTTPS (service workers don't run over
 - Narration is **hybrid**: local clips when present (`public/audio/`), else on-device Web Speech.
   Device TTS quality depends on the tablet's Indonesian voice. Clips are generated **free** with
   `npm run audio:generate` (default `gtts`; `--provider=say` offline on macOS) — no paid provider needed.
-- `scripts/smoke.mjs` covers the refreshed home (`.quick-start-card`, `.browse-card`, `.age-chip`),
+- `scripts/smoke.mjs` covers the dashboard (`.quick-start-card`, `.browse-card`, `.age-chip`, the
+  `.dashboard-grid` library, `.coming-grid`, `.stat-chip` and the age-filter interaction),
   renders all 15 mini-games, the four macro-game screens, the three Main Sendiri screens, the shared
   helpers and the engine; it passes end-to-end (`npm install --no-save jsdom && node scripts/smoke.mjs`
   → ✅ SMOKE PASSED).
