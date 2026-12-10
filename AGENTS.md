@@ -1,0 +1,71 @@
+# AGENTS.md — Dangde Games Studio
+
+Persistent guidance for any agent working in this repository. Keep it short and true.
+
+## What this project is
+
+A web gaming portal for Indonesian kids/families. Flagship title: **Trick or Answer** (ular tangga edukasi) with 9 learning mini-games, in Bahasa Indonesia. iPad-first, child-safe.
+
+## Golden rules
+
+1. **No build step, no bundler.** Vanilla ES Modules + plain CSS. Do **not** add a framework, TypeScript, or a bundler unless the user explicitly asks.
+2. **One runtime dependency only** (`ws`). Prefer the standard library. Get approval before adding a dependency.
+3. **Game content is Bahasa Indonesia.** Code comments/identifiers may be English.
+4. **Child safety:** no third-party trackers, no outbound links without a parental gate, no account/email/personal data collection. Guest/local play only.
+5. **iPad/touch first:** big tap targets, tap (not drag) interactions, narrate actions, positive reinforcement only (never harsh buzzers).
+6. **Verify before claiming done** (see below). Never leave the app in a state that throws at import time.
+
+## Commands
+
+```bash
+./run-local.sh            # install deps if needed + run at http://localhost:8080 (no Docker)
+./run-local.sh dev        # auto-reload
+./deploy.sh up            # Docker build + run (see README)
+npm start                 # plain node server.js
+```
+
+Port is set with `PORT` (default 8080). Health endpoint: `GET /healthz`.
+
+## Architecture in one screen
+
+- `server.js` — static file server + WebSocket rooms (online play). Imports the shared engine.
+- `public/js/engine.js` — **shared, DOM-free game engine** (board generation, tiles, turns, dice, win/podium). Used by both the browser (pass-and-play) and the Node server (online). Keep it DOM-free.
+- `public/js/app.js` — router/shell (`app.go('home'|'sandbox'|'board'|'end')`).
+- `public/js/screens/` — `home`, `sandbox`, `board`, `end`.
+- `public/js/data/minigames.js` — the registry of the 9 mini-games (id/title/emoji/subject).
+- `public/js/minigames/` — one module per mini-game + `common.js` helpers (`choice`, `orderChallenge`, `narrateBar`).
+- `public/js/ui.js` — DOM helpers (`h`, `clear`, `openModal`, `toast`, `shuffle`, `randInt`, `pick`, `AVATARS`).
+- `public/js/audio.js` — narration (`speak`, `sfx`) via Web Speech + WebAudio.
+- `public/js/net.js` — WebSocket client for online rooms.
+
+See **`.agents/HANDOVER.md`** for the full map and extension guide.
+
+## Verify your change
+
+Run all of these (fast):
+
+```bash
+# 1. Every JS module parses
+for f in $(find public/js server.js -name '*.js'); do node --check "$f" || exit 1; done
+# 2. Server boots
+PORT=8123 node server.js & sleep 1; curl -fsS http://127.0.0.1:8123/healthz; kill %1
+# 3. (recommended) DOM smoke test with jsdom
+npm install --no-save jsdom && node scripts/smoke.mjs   # see scripts/ if present
+```
+
+If you add/change a mini-game, also load it in the Sandbox (board → land on a question tile) or run the jsdom smoke test.
+
+## Extending the platform
+
+Two skills are provided (invoke as `@create-minigame` / `@create-catalog-game`):
+
+- **create-minigame** — add a new learning mini-game (answer-tile game).
+- **create-catalog-game** — add a new card to the home catalog.
+
+Workflow: invoke the skill → it drops a fill-in template in `plan/` → you fill it → invoke again → the agent implements it. See `.agents/README.md`.
+
+## Don'ts
+
+- Don't edit `plan/mvp-plan.md` unless asked; it's the source PRD.
+- Don't commit `node_modules/`, `.env`, or secrets.
+- Don't break the shared engine's DOM-free contract.

@@ -1,0 +1,122 @@
+/**
+ * scripts/smoke.mjs — DOM smoke test for the frontend.
+ *
+ * Renders every screen and every mini-game under jsdom and fails (exit 1) on any
+ * render error. This is a DEV tool only; it is not part of the shipped app
+ * (the Docker image copies only package.json, server.js and public/).
+ *
+ * Setup (jsdom is intentionally NOT a project dependency):
+ *   npm install --no-save jsdom
+ * Run:
+ *   node scripts/smoke.mjs
+ */
+import { JSDOM } from 'jsdom';
+
+const dom = new JSDOM(
+  `<!DOCTYPE html><html><body>
+     <div id="app"></div><div id="modal-root"></div><div id="toast-root"></div>
+   </body></html>`,
+  { pretendToBeVisual: true, url: 'http://localhost/' },
+);
+
+const { window } = dom;
+globalThis.window = window;
+globalThis.document = window.document;
+globalThis.Node = window.Node;
+globalThis.HTMLElement = window.HTMLElement;
+globalThis.SVGElement = window.SVGElement;
+try { Object.defineProperty(globalThis, 'navigator', { value: window.navigator, configurable: true }); } catch { /* ignore */ }
+try { Object.defineProperty(globalThis, 'location', { value: window.location, configurable: true }); } catch { /* ignore */ }
+
+const errors = [];
+const origError = console.error;
+console.error = (...a) => { errors.push(a.join(' ')); origError(...a); };
+
+const newRoot = () => window.document.createElement('div');
+const app = { state: { ageFilter: 'all' }, go() {} };
+let failures = 0;
+const check = (name, cond) => { if (cond) { console.log(`  ok   ${name}`); } else { console.log(`  FAIL ${name}`); failures++; } };
+
+console.log('\n— screens —');
+const { Game } = await import('../public/js/engine.js');
+const { renderHome } = await import('../public/js/screens/home.js');
+const { renderSandbox } = await import('../public/js/screens/sandbox.js');
+const { renderBoard } = await import('../public/js/screens/board.js');
+const { renderEnd } = await import('../public/js/screens/end.js');
+
+const homeRoot = newRoot();
+renderHome(homeRoot, {}, app);
+check('home catalog has cards', homeRoot.querySelectorAll('.game-card').length > 0);
+check('home has age filter', homeRoot.querySelectorAll('.age-chip').length > 0);
+
+const sbRoot = newRoot();
+renderSandbox(sbRoot, {}, app);
+check('sandbox has player rows', sbRoot.querySelectorAll('.player-row').length >= 2);
+check('sandbox has play modes', sbRoot.querySelectorAll('.mode-card').length === 2);
+
+const cfg = {
+  gridN: 8, timer: 'off', enabledGames: [],
+  players: [
+    { id: 0, name: 'Ana', avatar: '🐼', tier: 'TK B' },
+    { id: 1, name: 'Budi', avatar: '🐯', tier: '1 SD' },
+  ],
+};
+const game = new Game(cfg, 999);
+const boardRoot = newRoot();
+const cleanup = renderBoard(boardRoot, { mode: 'local', game }, app);
+check('board renders all tiles', boardRoot.querySelectorAll('.tile').length === 64);
+check('board renders pawns', boardRoot.querySelectorAll('.pawn').length === 2);
+check('board has roll control', !!boardRoot.querySelector('.controls .btn'));
+
+const endView = game.view();
+const endRoot = newRoot();
+renderEnd(endRoot, { view: endView }, app);
+check('end shows podium', endRoot.querySelectorAll('.podium .place').length > 0);
+
+cleanup();
+
+console.log('\n— mini-games —');
+const { MINIGAMES } = await import('../public/js/data/minigames.js');
+const { runMiniGame } = await import('../public/js/minigames/index.js');
+for (const mg of MINIGAMES) {
+  const r = newRoot();
+  let threw = false;
+  try {
+    const p = runMiniGame(mg.id, r, { tier: '1 SD', mode: 'normal' });
+    p.catch(() => {});
+  } catch (e) { threw = true; console.log('   ', e.message); }
+  check(`${mg.id} renders`, !threw && r.childNodes.length > 0);
+}
+
+console.log('\n— helpers —');
+const { choice, orderChallenge } = await import('../public/js/minigames/common.js');
+const c1 = newRoot();
+const cp = choice(c1, { prompt: 'x', speakText: '', options: [{ label: 'a', correct: false }, { label: 'b', correct: true }] });
+c1.querySelectorAll('.option')[1].click();
+check('choice resolves true on correct', (await cp) === true);
+
+const c2 = newRoot();
+const cp2 = choice(c2, { prompt: 'x', speakText: '', options: [{ label: 'a', correct: false }, { label: 'b', correct: false }] });
+c2.querySelectorAll('.option')[0].click();
+check('choice resolves false on wrong', (await cp2) === false);
+
+const o1 = newRoot();
+const op = orderChallenge(o1, { prompt: 'x', speakText: '', items: [{ label: 'satu', emoji: '1' }, { label: 'dua', emoji: '2' }] });
+for (const want of ['satu', 'dua']) {
+  const card = [...o1.querySelectorAll('.tray-card')].find((c) => c.textContent.includes(want));
+  card.click();
+}
+o1.querySelector('.btn.primary').click();
+check('orderChallenge resolves true on correct order', (await op) === true);
+
+console.log('\n— engine —');
+const { coordOf, indexOf } = await import('../public/js/engine.js');
+check('A1 maps to index 0', indexOf('A1', 5) === 0);
+check('5x5 finish is E5', coordOf(24, 5) === 'E5');
+check('8x8 finish is H1', coordOf(63, 8) === 'H1');
+check('10x10 finish is J1', coordOf(99, 10) === 'J1');
+
+check('no console.error occurred', errors.length === 0);
+
+console.log(`\n${failures === 0 ? '✅ SMOKE PASSED' : `❌ SMOKE FAILED (${failures})`}\n`);
+process.exit(failures === 0 ? 0 : 1);

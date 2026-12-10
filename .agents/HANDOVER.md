@@ -1,0 +1,176 @@
+# Agent Handover — Dangde Games Studio
+
+Full context for continuing work on this project. Read `AGENTS.md` (root) first for the
+non-negotiables, then this file. The original product requirements are in `plan/mvp-plan.md`.
+
+---
+
+## 1. TL;DR
+
+- **What:** A web portal of kids' learning games, in Bahasa Indonesia, iPad-first.
+- **Flagship:** *Trick or Answer* — an educational Snakes & Ladders for 2–6 players.
+- **Stack:** Node.js (static server + WebSocket) + vanilla ES Modules + plain CSS. **No build step.**
+- **Play modes:** pass-and-play on one device, and online rooms via a 4-letter code.
+- **Extend by:** adding a mini-game (answer-tile game) or a catalog card — see the skills.
+
+---
+
+## 2. Run & deploy
+
+| Goal | Command |
+| --- | --- |
+| Run locally (no Docker) | `./run-local.sh` (or `PORT=3000 ./run-local.sh`) |
+| Auto-reload dev | `./run-local.sh dev` |
+| Docker (server) | `./deploy.sh up` |
+| Plain node | `npm start` |
+| Health check | `GET /healthz` → `ok` |
+
+Environment: `PORT` (default `8080`), `HOST` (default `0.0.0.0`).
+
+---
+
+## 3. File map
+
+```
+server.js                     # HTTP static server + WebSocket "Ruang Online" rooms
+Dockerfile / docker-compose.yml / deploy.sh / run-local.sh
+AGENTS.md                     # short always-on rules
+.agents/                      # this handover kit + skills
+public/
+  index.html                  # app shell + PWA meta
+  manifest.webmanifest        # PWA metadata
+  icons/                      # PWA icons (regenerate: node scripts/generate-icons.mjs)
+  css/styles.css              # all styles, incl. iPad/touch layer at the bottom
+  js/
+    app.js                    # router + shell; app.go(name, params)
+    engine.js                 # SHARED, DOM-FREE game engine (browser + node)
+    ui.js                     # DOM helpers: h, clear, openModal, toast, shuffle, randInt, pick, AVATARS
+    audio.js                  # narration (speak) + sfx (WebAudio)
+    net.js                    # WebSocket client (OnlineSession)
+    data/minigames.js         # registry of the 9 mini-games
+    minigames/
+      common.js               # choice(...), orderChallenge(...), narrateBar(...)
+      index.js                # RUNNERS map id -> run(root, opts); runMiniGame(id, root, opts)
+      <id>.js                 # one module per mini-game
+    screens/
+      home.js                 # catalog + age filter  (CATALOG array lives here)
+      sandbox.js              # match setup (players, board, play mode, online lobby)
+      board.js                # the board game screen (the core)
+      end.js                  # podium + badges
+scripts/
+  generate-icons.mjs          # PWA icon generator (no deps)
+  smoke.mjs                   # jsdom DOM smoke test (dev only)
+```
+
+---
+
+## 4. Data flow
+
+### Pass-and-play (local)
+`home` → `sandbox` (build config) → `new Game(config)` → `board` drives the engine directly:
+`game.roll()` → animate → `game.resolveLanding()` → run mini-game → `game.submitAnswer(ok)` /
+`game.submitLadder(ok)` → next turn. `game.view()` is the single source of truth for rendering.
+
+### Online ("Ruang Online")
+The **server is authoritative**. It holds a `Game` instance per room.
+Flow: client `roll` → server rolls, broadcasts `rolled{roll, view}` → all clients animate →
+active client sends `landed` → server `resolveLanding()`, broadcasts `event{event, view}` →
+active client runs the mini-game and sends `answer`/`ladder` → server broadcasts `result{result, view}`.
+Every message carries an updated `view`. Each client mirrors it with `game.applyView(view)`.
+Mini-game *rendering* always happens on the active player's device; only the **outcome** is sent.
+
+### The engine contract (`public/js/engine.js`)
+- **Must stay DOM-free** so the Node server can import it.
+- Board: `createBoard(n, rng)`; coordinates via `coordOf(index, n)` / `indexOf(coord, n)`.
+  Columns `1..N` left→right, rows `A..` bottom→top, start `A1` (bottom-left), zig-zag path.
+- Tiles: `TILE.ANSWER` (~60%), `TILE.LADDER` (~15%), `TILE.TRICK` (~15%), `TILE.SAFE` (~10%).
+- Turns: `roll()`, `resolveLanding()`, `submitAnswer(correct)`, `submitLadder(correct)`.
+- Win: reaching/passing the last tile (Boustrophedon). Podium ranked by stars → position.
+- `view()` serializes state; `applyView(view)` mirrors it (online).
+
+---
+
+## 5. The mini-game contract
+
+A mini-game is a module `public/js/minigames/<id>.js` exporting:
+
+```js
+export function run(root, { tier, mode }) -> Promise<boolean>
+```
+
+- `root` — a DOM element to render into (the modal body).
+- `tier` — `'TK A' | 'TK B' | '1 SD' | '2 SD'`; use `levelOfTier(tier)` → `0 | 1 | 2`.
+- `mode` — `'normal'` (answer tile) or `'ladder'` (harder; the board runs it twice for a streak).
+- **Resolve `true` = correct, `false` = wrong.** Resolve *after* a short feedback delay (~1s) so the child sees the result.
+
+Rules:
+- Render only inside `root`. Use the shared helpers, don't touch the page shell.
+- Narrate the prompt with `audio.speak(...)`. Use `audio.sfx.correct()/wrong()/star()`.
+- Never harsh buzzers; wrong answers explain the right one gently.
+- Tap-based interactions only (no drag) for iPad/touch.
+- Prefer `choice(...)` / `orderChallenge(...)` from `common.js`; write custom DOM only when needed.
+
+Register in two places:
+1. `public/js/data/minigames.js` → add to `MINIGAMES` (`{ id, title, emoji, subject, color }`).
+2. `public/js/minigames/index.js` → import and add to `RUNNERS`.
+
+---
+
+## 6. Where to add what
+
+| I want to… | Do this |
+| --- | --- |
+| Add a learning mini-game | Use skill `@create-minigame` (or follow §5). |
+| Add a home-catalog card | Use skill `@create-catalog-game` (edit `CATALOG` in `screens/home.js`). |
+| Change board size/tile mix | `createBoard()` in `engine.js`; presets in `GRID_PRESETS`. |
+| Add a trick card | `TRICKS` array in `engine.js` (then handle any new `effect` in `applyTrick`). |
+| Change scoring/win rules | `Game` methods in `engine.js`. |
+| Add stickers/badges | `BADGES` in `screens/end.js`. |
+| Add narration/SFX | `audio.js` (`speak`, `sfx`). |
+| Tune tablet layout/touch | bottom "iPad / tablet & touch optimizations" block in `styles.css`. |
+| Add an online server message | `server.js` `wsc.on('message')` switch + a handler in `screens/board.js`. |
+
+---
+
+## 7. Conventions & style
+
+- ES Modules, 2-space indent, semicolons, single quotes. Match the surrounding file.
+- DOM building uses the `h(tag, props, ...children)` helper. Props: `class`, `text`, `onclick`, `style`, `dataset`.
+- Mini-game modules are small generators; keep content arrays at the top of the file.
+- CSS classes to reuse: `.prompt`, `.options`/`.option`, `.visual-stage`, `.enclosure`, `.feedback`,
+  `.slots`/`.slot`, `.tray`/`.tray-card`, `.letter-tiles`/`.letter`, `.color-palette`/`.swatch`,
+  `.dpad`, `.money`, `.phrase-card`. Prefer these so new games inherit the iPad styling.
+- Keep everything in Bahasa Indonesia for the end user.
+
+---
+
+## 8. Verification checklist (always)
+
+```bash
+# 1. Parse every module
+for f in $(find public/js server.js -name '*.js'); do node --check "$f" || exit 1; done
+
+# 2. Engine sanity (optional quick check)
+node --input-type=module -e "import('./public/js/engine.js').then(m=>{const g=new m.Game({gridN:5,players:[{name:'A'},{name:'B'}]},1);console.log('ok', g.board.total)})"
+
+# 3. Server boots
+PORT=8123 node server.js & sleep 1; curl -fsS http://127.0.0.1:8123/healthz; kill %1
+
+# 4. DOM smoke test (renders every screen + mini-game)
+npm install --no-save jsdom && node scripts/smoke.mjs
+```
+
+For a new mini-game, `scripts/smoke.mjs` automatically covers it once registered.
+Also click through it once in the Sandbox if you can.
+
+---
+
+## 9. Known limitations / good next tasks
+
+- Online rooms are **in-memory** (lost on restart); no reconnect, and a mid-game leaver can stall turns.
+- `Ruang Online` uses polling-free WebSocket only; no NAT/relay concerns for LAN/one-server deploys.
+- Only *Trick or Answer* is fully playable; the 9 mini-games are shared modules, but the catalog's
+  other titles are "coming soon" placeholders.
+- Narration uses the browser Web Speech API (Indonesian voice depends on the device).
+- Ideas: a parental gate for settings, difficulty auto-scaling, sticker album, offline service worker,
+  sound assets instead of TTS, score persistence.
