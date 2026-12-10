@@ -47,10 +47,10 @@ public/
   icons/                      # PWA icons (regenerate: node scripts/generate-icons.mjs)
   css/styles.css              # all styles, incl. iPad/touch layer at the bottom
   js/
-    app.js                    # router + shell; app.go(name, params)
+    app.js                    # router + shell; app.go(name, params); topbar + ☰ main menu
     engine.js                 # SHARED, DOM-FREE game engine (browser + node)
     ui.js                     # DOM helpers: h, clear, openModal, toast, shuffle, randInt, pick, AVATARS
-    audio.js                  # narration (speak) + sfx (WebAudio)
+    audio.js                  # narration (speak: id voice + phrase chunking) + sfx (WebAudio)
     net.js                    # WebSocket client (OnlineSession)
     data/minigames.js         # registry of the 9 mini-games
     minigames/
@@ -58,8 +58,8 @@ public/
       index.js                # RUNNERS map id -> run(root, opts); runMiniGame(id, root, opts)
       <id>.js                 # one module per mini-game
     screens/
-      home.js                 # catalog + age filter  (CATALOG array lives here)
-      sandbox.js              # match setup (players, board, play mode, online lobby)
+      home.js                 # hero + dashboard + age picker; catalog in a modal (CATALOG array)
+      sandbox.js              # guided match setup (players, board, play mode, online lobby)
       board.js                # the board game screen (the core)
       end.js                  # podium + badges
 scripts/
@@ -92,6 +92,17 @@ Mini-game *rendering* always happens on the active player's device; only the **o
 - Turns: `roll()`, `resolveLanding()`, `submitAnswer(correct)`, `submitLadder(correct)`.
 - Win: reaching/passing the last tile (Boustrophedon). Podium ranked by stars → position.
 - `view()` serializes state; `applyView(view)` mirrors it (online).
+
+### UI shell & modals
+- **Topbar** (`app.js`): brand, audio toggle, and a ☰ **main menu** (`openMainMenu`) with quick links
+  (Beranda / Mulai permainan / Dengarkan sapaan). Every non-home screen also gets a back button.
+- **Home** (`screens/home.js`): a playful hero (mascots + "Mulai Petualangan" + "Dengarkan sapaan"),
+  a "Pilihan hari ini" quick-start, a "Jelajahi Game" card, and an age picker. The **full catalog is
+  shown in a modal** opened by `openCatalog(app, state)` — `CATALOG` items become `.game-card`s there,
+  not on the home page itself.
+- **Sandbox** (`screens/sandbox.js`): guided 3-step setup (Pemain → Papan → Main!) with choice sections.
+- Modals use `openModal(render, { dismissible })` from `ui.js`, which also locks background scroll
+  (`body.modal-open`). The new modal header pattern is `.menu-head` + an ✕ button.
 
 ---
 
@@ -126,13 +137,16 @@ Register in two places:
 | I want to… | Do this |
 | --- | --- |
 | Add a learning mini-game | Use skill `@create-minigame` (or follow §5). |
-| Add a home-catalog card | Use skill `@create-catalog-game` (edit `CATALOG` in `screens/home.js`). |
+| Add a home-catalog card | Use skill `@create-catalog-game` (edit `CATALOG` in `screens/home.js`; items render in the catalog modal via `openCatalog`). |
+| Change the home hero / dashboard | `renderHome()` + `CATALOG` in `screens/home.js`. |
+| Change the topbar or ☰ main menu | `renderTopbar()` / `openMainMenu()` in `app.js`. |
+| Improve narration / Indonesian voice | `audio.js` (`speak`, `loadVoices`, `friendlyText`). |
 | Change board size/tile mix | `createBoard()` in `engine.js`; presets in `GRID_PRESETS`. |
 | Add a trick card | `TRICKS` array in `engine.js` (then handle any new `effect` in `applyTrick`). |
 | Change scoring/win rules | `Game` methods in `engine.js`. |
 | Add stickers/badges | `BADGES` in `screens/end.js`. |
-| Add narration/SFX | `audio.js` (`speak`, `sfx`). |
-| Tune tablet layout/touch | bottom "iPad / tablet & touch optimizations" block in `styles.css`. |
+| Add SFX | `audio.js` (`sfx`). |
+| Tune tablet layout/touch | the "iPad / tablet & touch optimizations" block in `styles.css`. |
 | Add an online server message | `server.js` `wsc.on('message')` switch + a handler in `screens/board.js`. |
 
 ---
@@ -145,6 +159,10 @@ Register in two places:
 - CSS classes to reuse: `.prompt`, `.options`/`.option`, `.visual-stage`, `.enclosure`, `.feedback`,
   `.slots`/`.slot`, `.tray`/`.tray-card`, `.letter-tiles`/`.letter`, `.color-palette`/`.swatch`,
   `.dpad`, `.money`, `.phrase-card`. Prefer these so new games inherit the iPad styling.
+- Shell/dashboard classes (in the "Playful dashboard and guided setup refresh" block at the end of
+  `styles.css`): `.hero` / `.hero-copy` / `.hero-mascots` / `.hero-actions`, `.eyebrow`,
+  `.quick-start-card`, `.browse-card`, `.setup-progress` / `.setup-step`, `.choice-section`,
+  `.mode-card`, `.age-chip`, `.game-card`, `.main-menu` / `.menu-link`, `.catalog-drawer`.
 - Keep everything in Bahasa Indonesia for the end user.
 
 ---
@@ -176,6 +194,10 @@ Also click through it once in the Sandbox if you can.
 - `Ruang Online` uses polling-free WebSocket only; no NAT/relay concerns for LAN/one-server deploys.
 - Only *Trick or Answer* is fully playable; the 9 mini-games are shared modules, but the catalog's
   other titles are "coming soon" placeholders.
-- Narration uses the browser Web Speech API (Indonesian voice depends on the device).
+- Narration uses the browser Web Speech API (Indonesian voice depends on the device). `audio.js` picks
+  the best `id`/`ms`/multilingual voice and speaks in short phrases for clearer playback.
+- `scripts/smoke.mjs` still asserts the home screen renders `.game-card`s. After the home refresh the
+  catalog moved into a modal (`openCatalog`), so that single check ("home catalog has cards") needs its
+  selector updated; all other checks pass.
 - Ideas: a parental gate for settings, difficulty auto-scaling, sticker album, offline service worker,
   sound assets instead of TTS, score persistence.
