@@ -58,7 +58,7 @@ public/
     ui.js                     # DOM helpers: h, clear, openModal, toast, shuffle, randInt, pick, AVATARS
     audio.js                  # narration + sfx; narrate()/sound() prefer local assets, else Web Speech/WebAudio
     audioAssets.js            # plays local MP3 assets; preload/stop; reads the manifest
-    audioAssetManifest.js     # GENERATED id -> /audio/*.mp3 map (npm run audio:generate)
+    audioAssetManifest.js     # GENERATED id -> /audio/* map (npm run audio:generate)
     net.js                    # WebSocket client (OnlineSession)
     data/minigames.js         # registry of all 15 mini-games
     minigames/
@@ -82,7 +82,7 @@ public/
         detektif.js           # Misi Harian Detektif Cilik (screen: 'detektif')
 scripts/
   generate-icons.mjs          # PWA icon generator (no deps)
-  generate-audio-assets.mjs   # build-time narration/SFX generator (ElevenLabs; npm run audio:generate)
+  generate-audio-assets.mjs   # build-time narration generator, free by default (npm run audio:generate)
   generate-sw.mjs             # offline service-worker precache generator
   smoke.mjs                   # jsdom DOM smoke test (dev only)
 docs/
@@ -142,10 +142,11 @@ Mini-game *rendering* always happens on the active player's device; only the **o
   (`public/audio/voice/<id>.mp3`) when the manifest has it, otherwise falls back to on-device TTS
   (`speak`). `sound(id, fallback)` does the same for recorded SFX (`public/audio/sfx/<id>.mp3`).
 - The id → file map is **generated**: `public/js/audioAssetManifest.js` (`VOICE_ASSETS`, `SOUND_ASSETS`).
-  It is intentionally empty until assets exist, so the app ships and works (TTS-only) with no binaries.
-- Assets are produced **at build time** by `scripts/generate-audio-assets.mjs` (`npm run audio:generate`),
-  which calls ElevenLabs (`ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID`; add `-- --sounds` for SFX), writes
-  the MP3s + manifest. Review them, then `npm run sw`. No provider key ever reaches the browser.
+  It can ship empty so the app works TTS-only with no binaries; the committed set is filled in.
+- Assets are produced **at build time** by `scripts/generate-audio-assets.mjs` (`npm run audio:generate`).
+  Providers: `gtts` (default, free, no key, any OS → `.mp3`), `say` (free, offline, macOS → `.m4a`),
+  `elevenlabs` (paid key; `-- --sounds` also makes SFX). Review, then `npm run sw`. No key ever reaches
+  the browser.
 - Device TTS fallback: `audio.js` picks the best Indonesian voice (`id` → Indonesian name → Malay `ms` →
   broadly-available fallback) and `speak()` chunks long text into short phrases for mobile/Safari clarity.
 - `unlockAudio()` (first `pointerdown`) resumes the audio context and preloads assets; the mute toggle
@@ -188,7 +189,7 @@ export function run(root, { tier, mode }) -> Promise<boolean>
 Rules:
 - Render only inside `root`. Use the shared helpers, don't touch the page shell.
 - Narrate with `audio.narrate(id, fallbackText)` for fixed lines (asset-first, TTS fallback) or `audio.speak(text)` for dynamic text. Use `audio.sfx.*()`.
-- New fixed narration ids live in `VOICE_LINES` (and recorded SFX in `SOUND_PROMPTS`) in `scripts/generate-audio-assets.mjs`; add there, then `npm run audio:generate`.
+- New fixed narration ids live in `VOICE_LINES` (and optional SFX in `SOUND_PROMPTS`) in `scripts/generate-audio-assets.mjs`; add there, then `npm run audio:generate` and `npm run sw`.
 - Never harsh buzzers; wrong answers explain the right one gently.
 - Tap-based interactions only (no drag) for iPad/touch.
 - Prefer `choice(...)` / `orderChallenge(...)` from `common.js`; write custom DOM only when needed.
@@ -296,9 +297,9 @@ To test offline, use `http://localhost` or HTTPS (service workers don't run over
   Three catalog cards (Kebun Binatang Pintar, Susun Kata, Studio Mewarnai) remain "coming soon"
   placeholders. The macro-games are **pass-and-play only** — no online rooms; the Main Sendiri titles are
   single-player with `localStorage` progress.
-- Narration is **hybrid**: reviewed local MP3s when present (`public/audio/`), else on-device Web Speech.
-  Device TTS quality depends on the tablet's Indonesian voice. The recorded-asset path is wired but the
-  manifest ships empty, so today it runs on TTS — run `npm run audio:generate` to add the reviewed voice.
+- Narration is **hybrid**: local clips when present (`public/audio/`), else on-device Web Speech.
+  Device TTS quality depends on the tablet's Indonesian voice. Clips are generated **free** with
+  `npm run audio:generate` (default `gtts`; `--provider=say` offline on macOS) — no paid provider needed.
 - `scripts/smoke.mjs` covers the refreshed home (`.quick-start-card`, `.browse-card`, `.age-chip`),
   renders all 15 mini-games, the four macro-game screens, the three Main Sendiri screens, the shared
   helpers and the engine; it passes end-to-end (`npm install --no-save jsdom && node scripts/smoke.mjs`

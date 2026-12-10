@@ -240,10 +240,10 @@ public/
     net.js                # Klien WebSocket
     data/minigames.js     # Registry 15 mini-game
     minigames/            # Implementasi 15 mini-game + common helper
-    screens/              # home, sandbox, board, end + macro/ (4 game katalog baru)
+    screens/              # home, sandbox, board, end + macro/ (4 game V2 + 3 game Main Sendiri)
 scripts/
   generate-icons.mjs      # Generator ikon PWA (tanpa dependency)
-  generate-audio-assets.mjs  # Generator narasi/SFX lokal (ElevenLabs; npm run audio:generate)
+  generate-audio-assets.mjs  # Generator narasi lokal (gratis: gTTS/macOS say; ElevenLabs opsional)
   generate-sw.mjs         # Generator precache service worker (offline)
   smoke.mjs               # Uji asap DOM dengan jsdom (dev)
 docs/
@@ -297,9 +297,12 @@ npm install --no-save jsdom && node scripts/smoke.mjs
 # Regenerasi ikon PWA
 npm run icons
 
-# Regenerasi narasi/SFX lokal (butuh ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID)
+# Regenerasi narasi lokal (GRATIS, tanpa kunci API)
+# gtts = Google Translate TTS (default, butuh internet); say = macOS offline
 # hasilkan MP3 + peta id, lalu: npm run sw
 npm run audio:generate
+# npm run audio:generate -- --provider=say          # suara Damayanti, offline (macOS)
+# ELEVENLABS_API_KEY=... ELEVENLABS_VOICE_ID=... npm run audio:generate -- --provider=elevenlabs --sounds
 
 # Regenerasi daftar cache service worker (offline)
 npm run sw
@@ -309,6 +312,6 @@ npm run sw
 
 ## 📝 Catatan / Batasan MVP
 
-- Audio narasi bersifat **hibrida**: aplikasi memakai aset MP3 narasi lokal (`public/audio/`) bila ada, dan otomatis **jatuh ke Web Speech API** bawaan browser bila belum ada. Ketersediaan suara Bahasa Indonesia bergantung pada perangkat/OS; jika tidak ada, teks tetap dibacakan dengan suara default. Untuk menambah narasi terekam: jalankan `npm run audio:generate` (butuh `ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID`), tinjau hasilnya, lalu `npm run sw`.
+- Audio narasi bersifat **hibrida**: aplikasi memakai aset MP3 narasi lokal (`public/audio/`) bila ada, dan otomatis **jatuh ke Web Speech API** bawaan browser bila belum ada. Ketersediaan suara Bahasa Indonesia bergantung pada perangkat/OS; jika tidak ada, teks tetap dibacakan dengan suara default. Narasi terekam dibuat **gratis** dengan `npm run audio:generate` (default: Google Translate TTS tanpa kunci; `-- --provider=say` = suara Indonesia bawaan macOS, offline; ElevenLabs tetap opsional). Tinjau hasilnya, lalu `npm run sw`.
 - Room online disimpan **in-memory** (hilang saat container restart) dan belum ada fitur reconnect. Untuk produksi multi-instance, tambahkan sticky session atau store eksternal.
-- Empat game katalog V2 kini **playable** (lihat daftar fitur di atas). Tiga kartu lain (Kebun Binatang Pintar, Susun Kata, Studio Mewarnai) masih "segera hadir" — kontennya sudah ada sebagai mini-game di dalam *Trick or Answer*.
+- Tujuh game katalog kini **playable**: empat game V2 (Kereta Nusantara, Pasar Raya Ceria, Kebun Ajaib, Benteng Juara) dan tiga game **Main Sendiri** (Teman Kiko, Petualangan Pulau Bintang, Misi Harian Detektif Cilik — progres disimpan lokal). Tiga kartu lain (Kebun Binatang Pintar, Susun Kata, Studio Mewarnai) masih "segera hadir" — kontennya sudah ada sebagai mini-game di dalam *Trick or Answer*.

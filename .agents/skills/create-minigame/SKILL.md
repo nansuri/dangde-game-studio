@@ -138,7 +138,7 @@ export function run(root, { tier }) {
 - No new dependencies, no build step, no frameworks.
 - Tap only (no drag) — iPad/touch first. Big tap targets.
 - Always narrate: `audio.narrate(id, fallback)` for fixed lines or `audio.speak(text)` for dynamic text, and re-offer a replay button for longer prompts.
-- Recorded narration ids live in `VOICE_LINES` (SFX prompts in `SOUND_PROMPTS`) in `scripts/generate-audio-assets.mjs`; add new ids there, then `npm run audio:generate`.
+- Recorded narration ids live in `VOICE_LINES` (optional SFX in `SOUND_PROMPTS`) in `scripts/generate-audio-assets.mjs`; add new ids there, then `npm run audio:generate` (free by default) and `npm run sw`.
 - Wrong answers: explain the right one gently; never harsh. 2 tries for TK, 1 for SD.
 - Keep one mini-game = one file; put content arrays at the top of the file.
 - Don't edit `engine.js` unless the spec truly needs a new mechanic — prefer staying in the game module.

@@ -1,8 +1,40 @@
 # Local audio assets
 
-Voice narration and real-world mini-game sounds are generated locally at build time and
-stored in `voice/` and `sfx/`. They are intentionally absent until a reviewed narrator
-voice is selected.
+Narration is generated **locally at build time** and stored in `voice/` (and, if you
+use it, sound effects in `sfx/`). Nothing is sent to a provider at play time — the app
+always serves these files from its own origin, then falls back to device Web Speech /
+WebAudio when a file is missing.
 
-Run `npm run audio:generate` with `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` set,
-review the resulting MP3s, then run `npm run sw` so the PWA precaches them.
+Generate a fresh set (free, no API key) and register it:
+
+```bash
+npm run audio:generate            # default: Google Translate TTS (needs internet)
+npm run audio:generate -- --provider=say    # free + offline, macOS built-in voice
+npm run audio:generate -- --slow            # gtts: slower, clearer for young kids
+npm run sw                                  # precache the new files for offline play
+```
+
+`npm run audio:generate` writes `public/audio/voice/<id>.mp3`, rewrites
+`public/js/audioAssetManifest.js`, and prints the ids it produced.
+
+## Providers
+
+| `--provider` | Cost | Offline | Output | Notes |
+| --- | --- | --- | --- | --- |
+| `gtts` (default) | free | no (build-time) | `.mp3` | Unofficial Google Translate TTS endpoint; no key |
+| `say` | free | yes | `.m4a` | macOS only; Indonesian voice `Damayanti` (`--voice=...` to change) |
+| `elevenlabs` | paid | no | `.mp3` | Needs `ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID`; add `--sounds` for SFX |
+
+## Sound effects
+
+The six real-world sounds used by *Tebak Suara* (`cat`, `train`, `frog`, `rain`,
+`angklung`, `guitar`) are **optional**. Only the ElevenLabs provider generates them;
+without them the game plays its built-in WebAudio fallbacks, so no files are required.
+To ship free real recordings instead, drop CC0 clips into `public/audio/sfx/` and add
+their ids to `SOUND_ASSETS` in the generated manifest.
+
+## Adding a new narration line
+
+Add the text to `VOICE_LINES` in [`scripts/generate-audio-assets.mjs`](../../scripts/generate-audio-assets.mjs),
+call `audio.narrate('<id>', '<fallback text>')` at the call site, then regenerate and run
+`npm run sw`. Never hand-edit the generated manifest.

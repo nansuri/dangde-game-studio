@@ -36,7 +36,7 @@ Port is set with `PORT` (default 8080 for `npm start`/`run-local.sh`; the Docker
 - `public/js/data/minigames.js` — the registry of all 15 mini-games (id/title/emoji/subject/color).
 - `public/js/minigames/` — one module per mini-game + `common.js` helpers (`choice`, `orderChallenge`, `narrateBar`).
 - `public/js/ui.js` — DOM helpers (`h`, `clear`, `openModal`, `toast`, `shuffle`, `randInt`, `pick`, `AVATARS`).
-- `public/js/audio.js` — narration + SFX. `narrate(id, fallback)`/`sound(id, fallback)` play local assets from `public/audio/` when present, else device Web Speech / WebAudio. `audioAssets.js` + the generated `audioAssetManifest.js` back it; record assets with `npm run audio:generate`.
+- `public/js/audio.js` — narration + SFX. `narrate(id, fallback)`/`sound(id, fallback)` play local assets from `public/audio/` when present, else device Web Speech / WebAudio. `audioAssets.js` + the generated `audioAssetManifest.js` back it; generate assets (free) with `npm run audio:generate` (`--provider=gtts` default, `--provider=say` offline on macOS, `elevenlabs` optional).
 - `public/js/net.js` — WebSocket client for online rooms.
 - `public/sw.js` — **generated** offline service worker (PWA). Edit `scripts/generate-sw.mjs`, then run `npm run sw`. Never hand-edit `sw.js`.
 - `docs/` — product docs: `mvp-plan.md` (PRD), `mini-games/trick-or-answer/` (one `.md` per mini-game + `README.md` index), `catalog-games/` (one `.md` per catalog card + `README.md` index).
