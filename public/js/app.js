@@ -1,5 +1,5 @@
 // app.js — application shell, router, and shared state.
-import { h, clear, toast } from './ui.js';
+import { h, clear, toast, openModal } from './ui.js';
 import * as audio from './audio.js';
 import { OnlineSession } from './net.js';
 import { renderHome } from './screens/home.js';
@@ -68,7 +68,11 @@ function renderTopbar(root, screenName, appRef) {
     },
   });
 
-  const actions = h('div', { class: 'topbar-actions' }, audioBtn);
+  const menuBtn = h('button', {
+    class: 'btn icon menu-button', title: 'Buka menu', 'aria-label': 'Buka menu', text: '☰',
+    onclick: () => openMainMenu(appRef),
+  });
+  const actions = h('div', { class: 'topbar-actions' }, audioBtn, menuBtn);
   if (screenName !== 'home') {
     actions.prepend(h('button', {
       class: 'btn ghost',
@@ -78,6 +82,28 @@ function renderTopbar(root, screenName, appRef) {
   }
 
   root.append(h('div', { class: 'topbar' }, brand, actions));
+}
+
+function openMainMenu(appRef) {
+  openModal((modal) => h('nav', { class: 'main-menu', 'aria-label': 'Menu utama' },
+    h('div', { class: 'menu-head' },
+      h('div', null, h('span', { class: 'eyebrow', text: '🎲 MENU DANGDE' }), h('h2', { text: 'Mau ke mana, teman?' })),
+      h('button', { class: 'btn icon ghost', text: '✕', title: 'Tutup menu', onclick: () => modal.close() }),
+    ),
+    menuLink('🏠', 'Beranda', 'Lihat permainan pilihan', () => appRef.go('home'), modal),
+    menuLink('🚀', 'Mulai permainan', 'Atur pemain dan papan', () => appRef.go('sandbox', { gameId: 'trick-or-answer' }), modal),
+    menuLink('🔊', 'Dengarkan sapaan', 'Nyalakan narasi singkat', () => audio.speak('Halo teman Dangde! Pilih mulai permainan untuk memulai petualanganmu.'), modal, false),
+    h('div', { class: 'menu-note', text: '🌟 Bermain bersama, belajar bersama.' }),
+  ), { dismissible: true });
+}
+
+function menuLink(emoji, title, sub, action, modal, close = true) {
+  return h('button', {
+    class: 'menu-link',
+    onclick: () => { if (close) modal.close(); action(); },
+  }, h('span', { class: 'menu-link-emoji', text: emoji }), h('span', null,
+    h('strong', { text: title }), h('small', { text: sub }),
+  ), h('span', { class: 'menu-arrow', text: '›' }));
 }
 
 // Unlock audio on first interaction (mobile autoplay policy).

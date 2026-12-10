@@ -46,7 +46,8 @@ const { renderEnd } = await import('../public/js/screens/end.js');
 
 const homeRoot = newRoot();
 renderHome(homeRoot, {}, app);
-check('home catalog has cards', homeRoot.querySelectorAll('.game-card').length > 0);
+check('home has quick start', !!homeRoot.querySelector('.quick-start-card'));
+check('home has catalog launcher', !!homeRoot.querySelector('.browse-card'));
 check('home has age filter', homeRoot.querySelectorAll('.age-chip').length > 0);
 
 const sbRoot = newRoot();

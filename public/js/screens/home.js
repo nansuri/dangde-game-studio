@@ -1,5 +1,5 @@
 // screens/home.js — Home lobby & game catalog with age filter.
-import { h } from '../ui.js';
+import { h, openModal } from '../ui.js';
 import * as audio from '../audio.js';
 import { MINIGAMES, AGE_TIERS } from '../data/minigames.js';
 
@@ -51,12 +51,23 @@ export function renderHome(root, _params, app) {
   const state = app.state;
 
   const hero = h('div', { class: 'hero' },
-    h('h1', null, 'Selamat datang di ', h('span', { style: { color: 'var(--primary)' }, text: 'Dangde' }), ' 🎉'),
-    h('p', { text: 'Portal game seru untuk anak, keluarga, dan guru. Mulai petualangan belajar hari ini!' }),
+    h('div', { class: 'hero-sparkles', text: '✨ ☁️ ⭐' }),
+    h('div', { class: 'hero-copy' },
+      h('span', { class: 'eyebrow', text: '🎈 Waktunya bermain sambil belajar' }),
+      h('h1', null, 'Halo, teman Dangde! ', h('span', { style: { color: 'var(--primary)' }, text: 'Siap berpetualang?' })),
+      h('p', { text: 'Pilih permainan, ajak keluarga, lalu kumpulkan bintang sebanyak-banyaknya!' }),
+      h('div', { class: 'hero-actions' },
+        h('button', { class: 'btn primary big', text: '🚀 Mulai Petualangan', onclick: () => app.go('sandbox', { gameId: 'trick-or-answer' }) }),
+        h('button', { class: 'btn ghost', text: '🔊 Dengarkan sapaan', onclick: () => audio.speak('Halo, teman Dangde! Pilih permainan yang kamu suka, lalu mari bermain sambil belajar.') }),
+      ),
+    ),
+    h('div', { class: 'hero-mascots', 'aria-hidden': 'true' },
+      h('span', { text: '🦁' }), h('span', { text: '🐸' }), h('span', { text: '🦄' }),
+    ),
   );
 
-  const filters = [{ id: 'all', label: 'Semua Umur', emoji: '🌈' }, ...AGE_TIERS];
-  const ageBar = h('div', { class: 'age-bar' });
+  const filters = [{ id: 'all', label: 'Semua', emoji: '✨' }, ...AGE_TIERS];
+  const ageBar = h('div', { class: 'age-bar dashboard-age-bar' });
   for (const f of filters) {
     ageBar.append(h('button', {
       class: `age-chip ${state.ageFilter === f.id ? 'active' : ''}`,
@@ -64,30 +75,29 @@ export function renderHome(root, _params, app) {
         state.ageFilter = f.id;
         audio.sfx.click();
         for (const c of ageBar.children) c.classList.toggle('active', c.dataset.id === f.id);
-        renderCards();
       },
       dataset: { id: f.id },
     }, h('span', { text: f.emoji }), h('span', { text: f.label })));
   }
 
-  const cardsWrap = h('div', { class: 'grid-cards' });
+  const featured = CATALOG[0];
 
-  function renderCards() {
-    cardsWrap.replaceChildren();
-    const list = CATALOG.filter((g) => state.ageFilter === 'all' || g.ages.includes(state.ageFilter));
-    if (!list.length) {
-      cardsWrap.append(h('p', { class: 'muted center', style: { gridColumn: '1 / -1' }, text: 'Belum ada game untuk kategori ini.' }));
-      return;
-    }
-    for (const game of list) {
-      cardsWrap.append(gameCard(game, app));
-    }
-  }
-
-  renderCards();
-
-  root.append(hero, ageBar, sectionTitle('📚 Katalog Game'), cardsWrap, miniGamesPreview());
-  audio.speak('Selamat datang di Dangde Games Studio');
+  root.append(
+    hero,
+    h('section', { class: 'dashboard-actions', 'aria-label': 'Pilihan utama' },
+      h('div', { class: 'quick-start-card' },
+        h('span', { class: 'quick-start-emoji', text: '🐍🪜' }),
+        h('div', { class: 'quick-start-copy' }, h('span', { class: 'eyebrow', text: 'PILIHAN HARI INI' }), h('h2', { text: featured.title }), h('p', { text: 'Ular tangga edukasi untuk dimainkan bersama.' })),
+        h('button', { class: 'btn primary', text: 'Main Sekarang', onclick: () => app.go('sandbox', { gameId: featured.id }) }),
+      ),
+      h('button', { class: 'browse-card', onclick: () => openCatalog(app, state) },
+        h('span', { text: '🧩' }), h('strong', { text: 'Jelajahi Game' }), h('small', { text: 'Lihat semua pilihan' }),
+      ),
+    ),
+    h('section', { class: 'age-picker' }, sectionTitle('⭐ Siapa yang akan bermain?'), h('p', { class: 'muted', text: 'Pilih usia untuk menemukan permainan yang cocok.' }), ageBar),
+    h('section', { class: 'dashboard-tip' }, h('span', { text: '💡' }), h('div', null, h('strong', { text: 'Tip untuk orang tua' }), h('p', { text: 'Main bersama membuat waktu belajar terasa lebih seru.' }))),
+  );
+  audio.speak('Halo, teman Dangde. Pilih usia pemain atau tekan mulai petualangan untuk bermain ular tangga edukasi.');
 }
 
 function sectionTitle(text) {
@@ -112,26 +122,31 @@ function gameCard(game, app) {
       }
     },
   },
-    h('div', { class: 'cover', text: game.emoji }),
+    h('div', { class: `cover cover-${game.playable ? 'featured' : 'soon'}`, text: game.emoji }),
     h('h3', { text: game.title }),
     h('p', { class: 'muted', style: { margin: 0 }, text: game.subtitle }),
     meta,
-    h('button', { class: `btn ${game.playable ? 'primary' : 'ghost'} block`, text: game.playable ? '▶ Mainkan' : 'Segera Hadir' }),
+    h('button', { class: `btn ${game.playable ? 'primary' : 'ghost'} block`, text: game.playable ? '▶ Yuk, Mainkan!' : 'Segera Hadir' }),
   );
+}
+
+function openCatalog(app, state) {
+  openModal((modal) => {
+    const list = CATALOG.filter((g) => state.ageFilter === 'all' || g.ages.includes(state.ageFilter));
+    return h('div', { class: 'catalog-drawer' },
+      h('div', { class: 'menu-head' },
+        h('div', null, h('span', { class: 'eyebrow', text: '🎮 KATALOG' }), h('h2', { text: 'Pilih permainanmu' })),
+        h('button', { class: 'btn icon ghost', text: '✕', title: 'Tutup katalog', onclick: () => modal.close() }),
+      ),
+      h('p', { class: 'muted', text: state.ageFilter === 'all' ? 'Semua permainan yang tersedia.' : 'Pilihan untuk usia yang kamu pilih.' }),
+      h('div', { class: 'grid-cards catalog-grid' }, list.length
+        ? list.map((game) => gameCard(game, { go: (...args) => { modal.close(); app.go(...args); } }))
+        : h('p', { class: 'muted center', text: 'Belum ada permainan untuk usia ini.' })),
+      h('div', { class: 'catalog-mini-note' }, h('span', { text: '🌟' }), h('span', { text: `${MINIGAMES.length} mini-game pembelajaran tersedia di dalam Trick or Answer.` })),
+    );
+  }, { dismissible: true });
 }
 
 function ageLabel(ages) {
   return ages.map((a) => AGE_TIERS.find((t) => t.id === a)?.label.split(' ')[0] ?? a).join(', ');
-}
-
-function miniGamesPreview() {
-  const wrap = h('div', { class: 'grid-cards' });
-  for (const mg of MINIGAMES) {
-    wrap.append(h('div', { class: 'game-card', style: { cursor: 'default', gap: '8px' } },
-      h('div', { class: 'cover', style: { height: '78px', fontSize: '40px', background: `linear-gradient(140deg, ${mg.color}, #ffffff)` }, text: mg.emoji }),
-      h('h3', { style: { fontSize: '1.05rem' }, text: mg.title }),
-      h('div', { class: 'meta' }, h('span', { class: 'badge', text: mg.subject })),
-    ));
-  }
-  return h('div', null, sectionTitle('🎮 9 Mini-Game Pembelajaran'), wrap);
 }

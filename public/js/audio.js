@@ -2,12 +2,19 @@
 // The PRD requires auto-narration and positive reinforcement; no harsh buzzers.
 
 let enabled = true;
-let voicesLoaded = false;
+let preferredVoice = null;
+let speechTimer = null;
 
 function loadVoices() {
   if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.getVoices();
-  voicesLoaded = true;
+  const voices = window.speechSynthesis.getVoices();
+  // A real Indonesian voice is best, but some tablets expose it only as
+  // "Bahasa Indonesia" or use a regional id-* language tag.
+  preferredVoice = voices.find((v) => /^id([-_]|$)/i.test(v.lang))
+    || voices.find((v) => /bahasa indonesia|indonesia/i.test(`${v.name} ${v.lang}`))
+    || voices.find((v) => /^ms([-_]|$)/i.test(v.lang))
+    || voices.find((v) => /google|microsoft|samantha/i.test(v.name))
+    || null;
 }
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   loadVoices();
@@ -23,26 +30,46 @@ export function isAudioEnabled() {
 }
 
 function pickIndonesianVoice() {
-  const voices = window.speechSynthesis.getVoices();
-  return voices.find((v) => /id[-_]?ID/i.test(v.lang)) || voices.find((v) => /indones/i.test(v.name)) || null;
+  if (!preferredVoice) loadVoices();
+  return preferredVoice;
 }
 
-/** Speak text in Bahasa Indonesia. Cancels any in-flight narration. */
-export function speak(text, { rate = 0.95, pitch = 1.05 } = {}) {
+function friendlyText(text) {
+  return String(text)
+    .replace(/[🎉🎲⭐✨🧩]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Speak kid-friendly Indonesian narration. Cancels any in-flight narration. */
+export function speak(text, { rate = 0.88, pitch = 1.12, volume = 1, delay = 80 } = {}) {
   if (!enabled || !text || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(text));
-    u.lang = 'id-ID';
-    u.rate = rate;
-    u.pitch = pitch;
-    const voice = pickIndonesianVoice();
-    if (voice) u.voice = voice;
-    window.speechSynthesis.speak(u);
+    clearTimeout(speechTimer);
+    const words = friendlyText(text);
+    // Short phrases make browser TTS noticeably clearer for early readers and
+    // avoid the long-utterance cut-off seen in mobile Safari.
+    const phrases = words.match(/[^.!?;:]+[.!?;:]?/g)?.map((p) => p.trim()).filter(Boolean) || [words];
+    let i = 0;
+    const sayNext = () => {
+      if (!enabled || i >= phrases.length) return;
+      const u = new SpeechSynthesisUtterance(phrases[i++]);
+      u.lang = 'id-ID';
+      u.rate = rate;
+      u.pitch = pitch;
+      u.volume = volume;
+      const voice = pickIndonesianVoice();
+      if (voice) { u.voice = voice; u.lang = voice.lang; }
+      u.onend = () => { if (i < phrases.length) speechTimer = setTimeout(sayNext, 100); };
+      window.speechSynthesis.speak(u);
+    };
+    speechTimer = setTimeout(sayNext, delay);
   } catch { /* ignore */ }
 }
 
 export function stopSpeaking() {
+  clearTimeout(speechTimer);
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 }
 

@@ -25,15 +25,22 @@ export function renderSandbox(root, params, app) {
   const startArea = h('div', { class: 'section' });
 
   root.append(
+    h('div', { class: 'setup-progress', 'aria-label': 'Langkah menyiapkan permainan' },
+      h('div', { class: 'setup-step active' }, h('span', { text: '1' }), h('b', { text: 'Pemain' })),
+      h('div', { class: 'setup-line' }),
+      h('div', { class: 'setup-step active' }, h('span', { text: '2' }), h('b', { text: 'Papan' })),
+      h('div', { class: 'setup-line' }),
+      h('div', { class: 'setup-step' }, h('span', { text: '3' }), h('b', { text: 'Main!' })),
+    ),
     h('div', { class: 'panel' },
-      h('h2', null, '🎯 Sandbox Pertandingan'),
-      h('p', { class: 'hint', text: 'Atur mode bermain, pemain, dan papan sebelum bertanding.' }),
+      h('h2', null, '🎯 Siapkan Petualanganmu'),
+      h('p', { class: 'hint', text: 'Pilih cara bermain dan siapa saja yang ikut. Semua pilihan bisa disentuh dengan mudah.' }),
       h('div', { class: 'section-title', text: '🎲 Mode Bermain' }),
       modeArea,
       setupArea,
     ),
     h('div', { class: 'panel' },
-      h('h2', null, '⚙️ Konfigurasi Papan'),
+      h('h2', null, '🧩 Pilih Tantanganmu'),
       configArea,
     ),
     startArea,
@@ -44,7 +51,7 @@ export function renderSandbox(root, params, app) {
   renderConfig();
   renderStart();
 
-  audio.speak('Atur permainanmu di sandbox');
+  audio.speak('Mari siapkan petualanganmu. Pilih cara bermain, pemain, lalu ukuran papan yang kamu suka.');
 
   // ----- helpers -----
   function rerender() {
@@ -56,8 +63,8 @@ export function renderSandbox(root, params, app) {
   function renderMode() {
     clear(modeArea);
     const modes = [
-      { id: 'local', emoji: '🛋️', title: 'Main Bersama', sub: 'Pass-and-play di satu perangkat' },
-      { id: 'online', emoji: '📡', title: 'Ruang Online', sub: 'Bermain lintas perangkat dengan kode' },
+      { id: 'local', emoji: '🛋️', title: 'Main Bersama', sub: 'Bergantian di satu tablet atau komputer' },
+      { id: 'online', emoji: '📡', title: 'Main Online', sub: 'Ajak teman dari perangkat lain dengan kode' },
     ];
     const wrap = h('div', { class: 'mode-toggle' });
     for (const m of modes) {
@@ -306,9 +313,9 @@ export function renderSandbox(root, params, app) {
     );
 
     configArea.append(
-      h('div', { class: 'section' }, h('div', { class: 'section-title', text: '📐 Ukuran Papan' }), gridChips),
-      h('div', { class: 'section' }, h('div', { class: 'section-title', text: '⏱️ Timer' }), timerChips),
-      h('div', { class: 'section' }, h('div', { class: 'section-title', text: '🧩 Mini-Game Aktif' }), gameChips, selectAll),
+      h('div', { class: 'section choice-section' }, h('div', { class: 'section-title', text: '📐 Ukuran Papan' }), h('p', { class: 'choice-help', text: 'Papan kecil untuk bermain cepat, papan besar untuk petualangan panjang.' }), gridChips),
+      h('div', { class: 'section choice-section' }, h('div', { class: 'section-title', text: '⏱️ Waktu Menjawab' }), h('p', { class: 'choice-help', text: 'Pilih santai agar semua orang bisa berpikir pelan-pelan.' }), timerChips),
+      h('div', { class: 'section choice-section' }, h('div', { class: 'section-title', text: '🧩 Mini-Game Aktif' }), h('p', { class: 'choice-help', text: `${st.enabled.size} dari ${MINIGAMES.length} permainan dipilih. Tekan kartu untuk mengubahnya.` }), gameChips, selectAll),
     );
   }
 
