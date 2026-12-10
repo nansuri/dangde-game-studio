@@ -1,6 +1,6 @@
 ---
 name: Create Mini-Game
-description: Add a new interactive learning mini-game (an answer-tile game) to Dangde Games Studio. Use when the user wants to create, add, or design a new mini-game, level, or question type for the board, or mentions a "plan/minigame-*.md" spec. Runs a two-phase workflow: first scaffold an easy fill-in spec into plan/, then implement it into the codebase.
+description: Add a new interactive learning mini-game (an answer-tile game) to Dangde Games Studio. Use when the user wants to create, add, or design a new mini-game, level, or question type for the board, or mentions a "docs/minigame-*.md" spec. Runs a two-phase workflow: first scaffold an easy fill-in spec into docs/, then implement it into the codebase.
 ---
 
 # Create Mini-Game
@@ -19,7 +19,7 @@ Key facts:
 Decide which phase the user wants:
 
 - **Phase 1 (scaffold)** — they want to *start* a new mini-game and there is no filled spec yet.
-- **Phase 2 (implement)** — a filled spec exists (they point to `plan/minigame-*.md`, or say "implement …").
+- **Phase 2 (implement)** — a filled spec exists (they point to `docs/minigame-*.md`, or say "implement …").
 - If unclear, ask: *"Do you want me to write the template for you to fill, or implement an existing spec?"*
 
 ---
@@ -28,10 +28,10 @@ Decide which phase the user wants:
 
 1. Read `.agents/skills/create-minigame/references/template.md`.
 2. Derive a short kebab-case slug from the user's idea (e.g. `warna-bentuk`, `hitung-buah`).
-3. Write the template to **`plan/minigame-<slug>.md`**, replacing the `TENTUKAN`/idea lines with
+3. Write the template to **`docs/minigame-<slug>.md`**, replacing the `TENTUKAN`/idea lines with
    anything the user already told you. Leave the rest as clear prompts to fill.
 4. Reply concisely: the exact file path, a one-line "fill these fields", and:
-   > After you fill it, invoke `@create-minigame` again (or say "implement plan/minigame-<slug>.md").
+   > After you fill it, invoke `@create-minigame` again (or say "implement docs/minigame-<slug>.md").
 5. **Stop. Do not implement yet.**
 
 Keep the template tiny. The user should never need to write code.
@@ -46,7 +46,7 @@ Read these first:
 
 Then:
 
-1. **Read the filled spec** from `plan/`. If a field is blank, choose a sensible, simple default and
+1. **Read the filled spec** from `docs/`. If a field is blank, choose a sensible, simple default and
    state the assumption in your final report.
 2. **Pick the `id`** (kebab-case, unique). Default to the spec's id or the slug.
 3. **Register** in `public/js/data/minigames.js` — add to `MINIGAMES`:
@@ -162,6 +162,6 @@ say explicitly in your report that the DOM smoke test was skipped.
 
 ## References
 
-- `references/template.md` — the fill-in spec written to `plan/` in Phase 1.
+- `references/template.md` — the fill-in spec written to `docs/` in Phase 1.
 - `references/example.md` — a full example spec + its implementation.
 - `../../HANDOVER.md` — architecture and conventions.

@@ -1,6 +1,6 @@
 # Example — "Arena Rumus" catalog card (end to end)
 
-## Phase 1 output → `plan/game-arena-rumus.md` (filled by the user)
+## Phase 1 output → `docs/game-arena-rumus.md` (filled by the user)
 
 ```md
 # 🗂️ Spesifikasi Game Katalog Baru

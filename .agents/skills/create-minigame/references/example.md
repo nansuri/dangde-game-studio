@@ -4,7 +4,7 @@ This shows the exact output of the two-phase workflow.
 
 ---
 
-## Phase 1 output → `plan/minigame-lawan-kata.md` (filled by the user)
+## Phase 1 output → `docs/minigame-lawan-kata.md` (filled by the user)
 
 ```md
 # 🎮 Spesifikasi Mini-Game Baru

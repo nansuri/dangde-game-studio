@@ -70,10 +70,10 @@ Two skills are provided (invoke as `@create-minigame` / `@create-catalog-game`):
 - **create-minigame** — add a new learning mini-game (answer-tile game).
 - **create-catalog-game** — add a new card to the home catalog.
 
-Workflow: invoke the skill → it drops a fill-in template in `plan/` → you fill it → invoke again → the agent implements it. See `.agents/README.md`.
+Workflow: invoke the skill → it drops a fill-in template in `docs/` → you fill it → invoke again → the agent implements it. See `.agents/README.md`.
 
 ## Don'ts
 
-- Don't edit `plan/mvp-plan.md` unless asked; it's the source PRD.
+- Don't edit `docs/mvp-plan.md` unless asked; it's the source PRD.
 - Don't commit `node_modules/`, `.env`, or secrets.
 - Don't break the shared engine's DOM-free contract.

@@ -1,6 +1,6 @@
 ---
 name: Create Catalog Game
-description: Add a new game card to the Dangde Games Studio home catalog. Use when the user wants to add a new game/title to the home lobby or catalog, or mentions a "plan/game-*.md" spec. Runs a two-phase workflow: first scaffold an easy fill-in spec into plan/, then implement the catalog card.
+description: Add a new game card to the Dangde Games Studio home catalog. Use when the user wants to add a new game/title to the home lobby or catalog, or mentions a "docs/game-*.md" spec. Runs a two-phase workflow: first scaffold an easy fill-in spec into docs/, then implement the catalog card.
 ---
 
 # Create Catalog Game
@@ -18,7 +18,7 @@ Key facts:
 ## Phase detection
 
 - **Phase 1 (scaffold)** — user wants to start a new catalog game, no filled spec yet.
-- **Phase 2 (implement)** — a filled spec exists (`plan/game-*.md`), or they say "implement …".
+- **Phase 2 (implement)** — a filled spec exists (`docs/game-*.md`), or they say "implement …".
 - If unclear, ask which phase they want.
 
 ---
@@ -27,7 +27,7 @@ Key facts:
 
 1. Read `.agents/skills/create-catalog-game/references/template.md`.
 2. Derive a kebab-case slug (e.g. `arena-lawan-kata`).
-3. Write it to **`plan/game-<slug>.md`**, pre-filling anything the user already said.
+3. Write it to **`docs/game-<slug>.md`**, pre-filling anything the user already said.
 4. Reply with the path and: *"Fill it in, then invoke `@create-catalog-game` again."*
 5. **Stop. Do not implement yet.**
 
@@ -78,6 +78,6 @@ Key facts:
 
 ## References
 
-- `references/template.md` — the fill-in spec written to `plan/` in Phase 1.
+- `references/template.md` — the fill-in spec written to `docs/` in Phase 1.
 - `references/example.md` — a full worked example.
 - `../../HANDOVER.md` — architecture and conventions.

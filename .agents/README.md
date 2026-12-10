@@ -10,7 +10,7 @@ This folder is the handover kit for anyone (human or AI agent) continuing work o
     ├── create-minigame/       ← skill: add a new learning mini-game
     │   ├── SKILL.md
     │   └── references/
-    │       ├── template.md     (fill-in spec → copied to plan/)
+    │       ├── template.md     (fill-in spec → copied to docs/)
     │       └── example.md      (a fully worked example)
     └── create-catalog-game/   ← skill: add a game card to the home catalog
         ├── SKILL.md
@@ -31,10 +31,10 @@ The skills are designed for a two-step, low-effort flow:
 
 1. **Ask for it.** Invoke the skill, e.g. type `@create-minigame` and describe your idea in one line
    *(or just say: "create a new mini-game about shapes and colors")*.
-2. **The skill scaffolds a template.** It writes a simple, pre-commented fill-in file into `plan/`,
-   e.g. `plan/minigame-warna-bentuk.md`, and tells you exactly what to fill.
+2. **The skill scaffolds a template.** It writes a simple, pre-commented fill-in file into `docs/`,
+   e.g. `docs/minigame-warna-bentuk.md`, and tells you exactly what to fill.
 3. **You fill the template.** Only plain Bahasa Indonesia descriptions — no code required.
-4. **Invoke the skill again** (e.g. "implement `plan/minigame-warna-bentuk.md`").
+4. **Invoke the skill again** (e.g. "implement `docs/minigame-warna-bentuk.md`").
 5. **The agent implements it** by following the codebase conventions in `.agents/HANDOVER.md`,
    registers it, and runs the verification steps.
 
@@ -66,6 +66,6 @@ Start by reading, in order:
 
 1. `AGENTS.md` (root) — the non-negotiables.
 2. `.agents/HANDOVER.md` — architecture, file map, how to extend, how to verify.
-3. `plan/mvp-plan.md` — the original product requirements (PRD).
+3. `docs/mvp-plan.md` — the original product requirements (PRD).
 
 Keep this folder updated when you change architecture or conventions.

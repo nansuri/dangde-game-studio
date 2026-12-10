@@ -275,7 +275,7 @@ Ada 2 skill bawaan untuk menambah konten dengan mudah (isi template → agent ya
 | Create Mini-Game | `@create-minigame` | Tambah mini-game pembelajaran (kotak tantangan) |
 | Create Catalog Game | `@create-catalog-game` | Tambah kartu game di katalog beranda |
 
-Alur: panggil skill → dibuatkan template di `plan/` → kamu isi → panggil lagi → agent mengimplementasikan.
+Alur: panggil skill → dibuatkan template di `docs/` → kamu isi → panggil lagi → agent mengimplementasikan.
 
 Untuk developer:
 

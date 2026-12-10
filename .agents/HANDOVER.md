@@ -1,7 +1,7 @@
 # Agent Handover — Dangde Games Studio
 
 Full context for continuing work on this project. Read `AGENTS.md` (root) first for the
-non-negotiables, then this file. The original product requirements are in `plan/mvp-plan.md`.
+non-negotiables, then this file. The original product requirements are in `docs/mvp-plan.md`.
 
 ---
 

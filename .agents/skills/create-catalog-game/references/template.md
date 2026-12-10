@@ -3,7 +3,7 @@
 > Isi bagian di bawah dengan bahasa sehari-hari. **Tidak perlu menulis kode.**
 > Kalau tidak yakin, tulis "terserah".
 >
-> Setelah selesai, kembali ke chat dan minta agent: **"implement plan/<nama-file-ini>.md"**.
+> Setelah selesai, kembali ke chat dan minta agent: **"implement docs/<nama-file-ini>.md"**.
 
 ## 1. Identitas
 
