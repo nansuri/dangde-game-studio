@@ -2,15 +2,20 @@
 // Regenerate after changing files in public/:  node scripts/generate-sw.mjs
 //
 // Offline strategy for Dangde Games Studio:
-//   - install: precache the whole app shell (HTML, CSS, all JS modules, icons)
+//   - install: precache the whole app shell (HTML, CSS, all JS modules, icons),
+//     fetching with cache:'reload' so a fresh deploy is never seeded from a stale
+//     HTTP cache
 //   - navigation: network-first, fall back to the cached shell when offline
-//   - assets: stale-while-revalidate (instant from cache, refreshed in the
-//     background so edits show up on the next load, and new files get cached)
+//   - assets: network-first too, with a cache fallback when offline. Filenames
+//     are not fingerprinted (no build step), so serving the cached copy first
+//     would hide updates for a whole load — network-first keeps the app fresh.
 //   - /healthz and cross-origin requests are never intercepted
 // Pass-and-play works fully offline; online rooms still need the server.
-const VERSION = '71ae36b6a3';
+const VERSION = 'bfc28038e2';
 const CACHE = 'dangde-' + VERSION;
 const ASSETS = [
+  "/audio/README.md",
+  "/css/macro-games.css",
   "/css/styles.css",
   "/icons/apple-touch-icon.png",
   "/icons/icon-192.png",
@@ -18,6 +23,8 @@ const ASSETS = [
   "/index.html",
   "/js/app.js",
   "/js/audio.js",
+  "/js/audioAssetManifest.js",
+  "/js/audioAssets.js",
   "/js/data/minigames.js",
   "/js/engine.js",
   "/js/minigames/anakBaik.js",
@@ -41,6 +48,15 @@ const ASSETS = [
   "/js/screens/board.js",
   "/js/screens/end.js",
   "/js/screens/home.js",
+  "/js/screens/macro/benteng.js",
+  "/js/screens/macro/common.js",
+  "/js/screens/macro/detektif.js",
+  "/js/screens/macro/kebunAjaib.js",
+  "/js/screens/macro/kereta.js",
+  "/js/screens/macro/kiko.js",
+  "/js/screens/macro/pasar.js",
+  "/js/screens/macro/pulauBintang.js",
+  "/js/screens/macro/solo.js",
   "/js/screens/sandbox.js",
   "/js/ui.js",
   "/manifest.webmanifest"
@@ -49,7 +65,14 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await Promise.all(ASSETS.map((url) => cache.add(url).catch(() => {})));
+    await Promise.all(ASSETS.map(async (url) => {
+      try {
+        const res = await fetch(url, { cache: 'reload' });  // bypass the HTTP cache
+        if (res && res.ok) await cache.put(url, res);
+      } catch {
+        // Ignore: offline install keeps whatever it can, runtime caching fills gaps.
+      }
+    }));
     await self.skipWaiting();
   })());
 });
@@ -89,24 +112,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: stale-while-revalidate.
+  // Static assets: network-first (so a deploy shows up immediately), cache
+  // fallback for offline. Same-origin only (checked above).
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const cached = await cache.match(req, { ignoreSearch: true });
-
-    const revalidate = fetch(req)
-      .then((res) => {
-        if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
-        return res;
-      })
-      .catch(() => null);
-
-    if (cached) {
-      event.waitUntil(revalidate);   // serve instantly, refresh in background
-      return cached;
+    try {
+      const res = await fetch(req);
+      if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
+      return res;
+    } catch {
+      return (await cache.match(req, { ignoreSearch: true })) || Response.error();
     }
-
-    const res = await revalidate;    // first visit (or a newly added file)
-    return res || Response.error();
   })());
 });
