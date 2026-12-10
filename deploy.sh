@@ -21,8 +21,8 @@
 #   IMAGE_NAME        default: dangde-games-studio
 #   IMAGE_TAG         default: latest
 #   CONTAINER_NAME    default: dangde-games-studio
-#   HOST_PORT         default: 8080   (preferred host port; auto-bumps if busy)
-#   CONTAINER_PORT    default: 8080   (port the app listens on inside the container)
+#   HOST_PORT         default: 8090   (preferred host port; auto-bumps if busy)
+#   CONTAINER_PORT    default: 8090   (port the app listens on inside the container)
 #   AUTO_PORT         default: true   (if HOST_PORT is busy, pick the next free port)
 #   PORT_SCAN_LIMIT   default: 50     (how many ports to try when auto-bumping)
 #   HOST_BIND         default: (all)  e.g. 127.0.0.1 to bind localhost only
@@ -31,7 +31,7 @@
 #   DOCKER_NETWORK    optional existing docker network to attach
 #
 # Examples:
-#   ./deploy.sh up                                  # tries 8080, else next free port
+#   ./deploy.sh up                                  # tries 8090, else next free port
 #   HOST_PORT=80 ./deploy.sh up
 #   AUTO_PORT=false HOST_PORT=80 ./deploy.sh up     # fail fast if 80 is taken
 #   HOST_BIND=127.0.0.1 ./deploy.sh up              # bind to localhost only
@@ -46,8 +46,8 @@ IMAGE_NAME="${IMAGE_NAME:-dangde-games-studio}"
 IMAGE_TAG="${IMAGE_TAG:-latest}"
 IMAGE="${IMAGE_NAME}:${IMAGE_TAG}"
 CONTAINER_NAME="${CONTAINER_NAME:-dangde-games-studio}"
-HOST_PORT="${HOST_PORT:-8080}"
-CONTAINER_PORT="${CONTAINER_PORT:-8080}"
+HOST_PORT="${HOST_PORT:-8090}"
+CONTAINER_PORT="${CONTAINER_PORT:-8090}"
 AUTO_PORT="${AUTO_PORT:-true}"
 PORT_SCAN_LIMIT="${PORT_SCAN_LIMIT:-50}"
 HOST_BIND="${HOST_BIND:-}"
@@ -145,8 +145,8 @@ resolve_host_port() {
   local preferred="${1:-$HOST_PORT}"
 
   if ! [[ "$preferred" =~ ^[0-9]+$ ]] || [ "$preferred" -lt 1 ] || [ "$preferred" -gt 65535 ]; then
-    printf "${C_YELLOW}⚠${C_RESET} HOST_PORT='%s' tidak valid; memakai 8080 sebagai awal.\n" "$preferred" >&2
-    preferred=8080
+    printf "${C_YELLOW}⚠${C_RESET} HOST_PORT='%s' tidak valid; memakai 8090 sebagai awal.\n" "$preferred" >&2
+    preferred=8090
   fi
 
   if ! port_in_use "$preferred"; then

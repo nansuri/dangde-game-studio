@@ -114,21 +114,23 @@ Cara termudah — cukup jalankan `deploy.sh`:
 
 ```bash
 chmod +x deploy.sh
-./deploy.sh           # build image + jalankan container (default port 8080)
+./deploy.sh           # build image + jalankan container (default port 8090)
 ```
 
-Lalu buka `http://<IP-server-kamu>:8080`.
+Lalu buka `http://<IP-server-kamu>:8090`.
+
+> Port default Docker adalah **8090** (bukan 8080) supaya tidak bentrok dengan server dev lokal (`npm start` / `run-local.sh`) yang default di `8080`.
 
 ### Port otomatis (tidak bentrok)
 
 `deploy.sh` mencari **port host yang bebas** secara otomatis. Kalau port yang diminta
-(default `8080`) sedang dipakai server lain, script akan memilih port berikutnya yang kosong
-(mis. `8081`) dan menampilkannya di ringkasan deploy — jadi tidak pernah gagal karena
+(default `8090`) sedang dipakai server lain, script akan memilih port berikutnya yang kosong
+(mis. `8091`) dan menampilkannya di ringkasan deploy — jadi tidak pernah gagal karena
 "port already allocated".
 
 ```bash
 ./deploy.sh port              # lihat saja port bebas yang akan dipakai (tanpa deploy)
-./deploy.sh up                # pakai 8080, atau port bebas berikutnya
+./deploy.sh up                # pakai 8090, atau port bebas berikutnya
 HOST_PORT=80 ./deploy.sh up   # mulai dari port 80
 AUTO_PORT=false ./deploy.sh up   # jangan auto-ganti: gagal jika port terpakai
 ```
@@ -154,11 +156,11 @@ Perintah `health`/`status`/`logs` otomatis tahu port yang sedang dipakai contain
 
 | Variabel | Default | Keterangan |
 | --- | --- | --- |
-| `HOST_PORT` | `8080` | Port host yang diinginkan (auto-ganti jika terpakai) |
+| `HOST_PORT` | `8090` | Port host yang diinginkan (auto-ganti jika terpakai) |
 | `AUTO_PORT` | `true` | `true`: cari port bebas berikutnya; `false`: gagal jika terpakai |
 | `PORT_SCAN_LIMIT` | `50` | Berapa port yang dicoba saat auto-ganti |
 | `HOST_BIND` | *(kosong = semua interface)* | Mis. `127.0.0.1` untuk hanya localhost |
-| `CONTAINER_PORT` | `8080` | Port aplikasi di dalam container |
+| `CONTAINER_PORT` | `8090` | Port aplikasi di dalam container |
 | `IMAGE_NAME` | `dangde-games-studio` | Nama image |
 | `IMAGE_TAG` | `latest` | Tag image |
 | `CONTAINER_NAME` | `dangde-games-studio` | Nama container |
@@ -179,7 +181,7 @@ HOST_BIND=127.0.0.1 ./deploy.sh up   # hanya bisa diakses dari localhost
 ### Alternatif: Docker Compose
 
 ```bash
-HOST_PORT=8080 docker compose up -d --build
+HOST_PORT=8090 docker compose up -d --build
 docker compose logs -f
 docker compose down
 ```
@@ -192,7 +194,7 @@ Aplikasi berjalan sebagai HTTP biasa di `HOST_PORT`. Untuk produksi, letakkan di
 
 ```nginx
 location / {
-    proxy_pass http://127.0.0.1:8080;
+    proxy_pass http://127.0.0.1:8090;
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";
@@ -205,7 +207,7 @@ location / {
 
 ```
 gamestudio.contoh.com {
-    reverse_proxy 127.0.0.1:8080
+    reverse_proxy 127.0.0.1:8090
 }
 ```
 
@@ -251,7 +253,7 @@ scripts/
 
 | Variabel | Default | Keterangan |
 | --- | --- | --- |
-| `PORT` | `8080` | Port aplikasi |
+| `PORT` | `8080` | Port aplikasi untuk `npm start` / `run-local.sh` (Docker memakai `8090`) |
 | `HOST` | `0.0.0.0` | Bind address |
 
 Endpoint health: `GET /healthz` → `ok`.

@@ -20,12 +20,12 @@ A web gaming portal for Indonesian kids/families. Flagship title: **Trick or Ans
 ```bash
 ./run-local.sh            # install deps if needed + run at http://localhost:8080 (no Docker)
 ./run-local.sh dev        # auto-reload
-./deploy.sh up            # Docker build + run (see README)
+./deploy.sh up            # Docker build + run (host port 8090; see README)
 npm start                 # plain node server.js
 npm run sw                # regenerate the offline service worker (public/sw.js)
 ```
 
-Port is set with `PORT` (default 8080). Health endpoint: `GET /healthz`.
+Port is set with `PORT` (default 8080 for `npm start`/`run-local.sh`; the Docker deploy defaults to `8090`). Health endpoint: `GET /healthz`.
 
 ## Architecture in one screen
 
