@@ -66,7 +66,7 @@ function scramble(root, level) {
     function renderSlots() {
       clear(slotsEl);
       for (let i = 0; i < answer.length; i++) {
-        slotsEl.append(h('div', { class: `answer-slot ${placed[i] != null ? 'filled' : ''}` }, placed[i] || ''));
+        slotsEl.append(h('div', { class: `answer-slot ${placed[i] ? 'filled' : ''}` }, placed[i] ? placed[i].ch : ''));
       }
     }
 

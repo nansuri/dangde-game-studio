@@ -106,6 +106,17 @@ for (const mg of MINIGAMES) {
   check(`${mg.id} renders`, !threw && r.childNodes.length > 0);
 }
 
+// Regression: Susun Kata must drop the letter into the slot, not stringify its {ch,i} record.
+{
+  const { run: runKata } = await import('../public/js/minigames/kata.js');
+  const r = newRoot();
+  runKata(r, { tier: '7-13', mode: 'ladder' })?.catch(() => {});
+  r.querySelector('.letter')?.click();
+  const slot = r.querySelector('.answer-slot');
+  check('susun kata fills the slot with a letter (no [object Object])',
+    !!slot && slot.textContent.length === 1 && !r.textContent.includes('[object'));
+}
+
 console.log('\n— macro-games —');
 const { renderKereta } = await import('../public/js/screens/macro/kereta.js');
 const { renderPasar } = await import('../public/js/screens/macro/pasar.js');
