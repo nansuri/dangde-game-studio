@@ -245,6 +245,198 @@ export const ART = {
     `<g fill="#dcecfb"><circle cx="34" cy="46" r="14"/><circle cx="52" cy="38" r="17"/><circle cx="68" cy="48" r="13"/><rect x="24" y="44" width="56" height="18" rx="9"/></g>`
     + `<g stroke="#4cc9f0" stroke-width="3" stroke-linecap="round"><line x1="36" y1="70" x2="32" y2="84"/><line x1="50" y1="70" x2="46" y2="86"/><line x1="64" y1="70" x2="60" y2="84"/></g>`,
   ),
+
+  // ===== Dashboard & app icons =====
+  'ikon-kedip': wrap(
+    `<path d="M50 8 C54 34 66 46 92 50 C66 54 54 66 50 92 C46 66 34 54 8 50 C34 46 46 34 50 8 Z" fill="#ffce4d" stroke="#f0b400" stroke-width="2" stroke-linejoin="round"/>`,
+  ),
+  'ikon-bintang': wrap(
+    `<path d="M50 8 L59 37 L90 37 L65 55 L75 84 L50 66 L25 84 L35 55 L10 37 L41 37 Z" fill="#ffce4d" stroke="#f0b400" stroke-width="2" stroke-linejoin="round"/>`,
+  ),
+  'ikon-awan': wrap(
+    `<g fill="#dcecfb"><circle cx="36" cy="58" r="15"/><circle cx="54" cy="48" r="20"/><circle cx="72" cy="58" r="15"/><rect x="26" y="56" width="60" height="18" rx="9"/></g>`,
+  ),
+  'ikon-balon': wrap(
+    `<ellipse cx="50" cy="38" rx="22" ry="27" fill="#ef476f"/>`
+    + `<path d="M44 63 h12 l-6 8 z" fill="#c73a5c"/>`
+    + `<path d="M50 71 q6 8 0 15 q-6 7 0 12" fill="none" stroke="#9aa2bf" stroke-width="2"/>`
+    + `<ellipse cx="42" cy="28" rx="5" ry="8" fill="#ffffff" opacity=".55"/>`,
+  ),
+  'ikon-roket': wrap(
+    `<path d="M50 8 C64 24 68 44 62 62 H38 C32 44 36 24 50 8 Z" fill="#eceafd" stroke="#7c6cf0" stroke-width="2.5"/>`
+    + `<circle cx="50" cy="34" r="8" fill="#4cc9f0" stroke="#2ba6cf" stroke-width="2"/>`
+    + `<path d="M38 54 L24 76 L38 70 Z" fill="#ef476f"/>`
+    + `<path d="M62 54 L76 76 L62 70 Z" fill="#ef476f"/>`
+    + `<path d="M44 66 q6 18 6 26 q0 -8 6 -26 z" fill="#ffb703"/>`,
+  ),
+  'ikon-speaker': wrap(
+    `<path d="M22 39 h13 l17 -15 v52 l-17 -15 H22 z" fill="#7c6cf0"/>`
+    + `<path d="M62 38 q12 12 0 24" fill="none" stroke="#7c6cf0" stroke-width="5" stroke-linecap="round"/>`
+    + `<path d="M72 27 q23 23 0 46" fill="none" stroke="#a88cff" stroke-width="5" stroke-linecap="round"/>`,
+  ),
+  'ikon-puzzle': wrap(
+    `<path d="M26 26 H44 A9 9 0 0 1 62 26 H74 V44 A9 9 0 0 1 74 62 V74 H62 A9 9 0 0 1 44 74 H26 V62 A9 9 0 0 1 26 44 Z" fill="#7c6cf0" stroke="#6455d6" stroke-width="2" stroke-linejoin="round"/>`,
+  ),
+  'ikon-gamepad': wrap(
+    `<path d="M28 40 h44 a16 16 0 0 1 15 22 l-4 10 a8 8 0 0 1 -14 2 l-4 -8 h-30 l-4 8 a8 8 0 0 1 -14 -2 l-4 -10 a16 16 0 0 1 15 -22 z" fill="#7c6cf0" stroke="#6455d6" stroke-width="2" stroke-linejoin="round"/>`
+    + `<rect x="30" y="49" width="14" height="5" rx="2.5" fill="#fff"/><rect x="34.5" y="44.5" width="5" height="14" rx="2.5" fill="#fff"/>`
+    + `<circle cx="65" cy="48" r="4" fill="#ffd166"/><circle cx="73" cy="56" r="4" fill="#06d6a0"/>`,
+  ),
+  'ikon-kompas': wrap(
+    `<circle cx="50" cy="50" r="37" fill="#eef6ff" stroke="#7c6cf0" stroke-width="4"/>`
+    + `<path d="M50 20 L58 50 L50 50 Z" fill="#ef476f"/><path d="M50 20 L42 50 L50 50 Z" fill="#ff9fb3"/>`
+    + `<path d="M50 80 L42 50 L50 50 Z" fill="#b9c4d6"/><path d="M50 80 L58 50 L50 50 Z" fill="#d7deea"/>`
+    + `<circle cx="50" cy="50" r="5" fill="#333a63"/>`,
+  ),
+  'ikon-proyek': wrap(
+    `<ellipse cx="50" cy="82" rx="30" ry="7" fill="#e08a2b"/>`
+    + `<path d="M50 22 L63 80 H37 Z" fill="#ff8c42"/>`
+    + `<path d="M43 44 h14 l-2 12 h-10 z" fill="#fff"/>`
+    + `<rect x="30" y="78" width="40" height="9" rx="3" fill="#e08a2b"/>`,
+  ),
+  'ikon-lampu': wrap(
+    `<path d="M50 12 a25 25 0 0 1 15 45 q-4 3 -4 9 h-22 q0 -6 -4 -9 a25 25 0 0 1 15 -45 z" fill="#ffd166" stroke="#f0b400" stroke-width="2.5"/>`
+    + `<rect x="39" y="66" width="22" height="8" rx="3" fill="#b9c4d6"/>`
+    + `<rect x="42" y="76" width="16" height="6" rx="3" fill="#98a4bb"/>`
+    + `<path d="M50 30 v18 M42 37 q8 6 16 0" fill="none" stroke="#f0b400" stroke-width="2" stroke-linecap="round"/>`,
+  ),
+  'ikon-api': wrap(
+    `<path d="M50 12 C66 34 78 44 70 62 C65 74 56 82 50 90 C44 82 35 74 30 62 C22 44 34 34 50 12 Z" fill="#ff7b54"/>`
+    + `<path d="M50 44 C58 56 60 64 55 72 C52 77 50 80 50 84 C46 78 40 70 43 60 C45 53 48 49 50 44 Z" fill="#ffd166"/>`,
+  ),
+  'ikon-anak': wrap(
+    `<circle cx="50" cy="32" r="16" fill="#7c6cf0"/><path d="M22 84 a28 28 0 0 1 56 0 z" fill="#7c6cf0"/>`,
+  ),
+  'ikon-grup': wrap(
+    `<circle cx="36" cy="38" r="13" fill="#7c6cf0"/><path d="M14 82 a22 22 0 0 1 44 0 z" fill="#7c6cf0"/>`
+    + `<circle cx="66" cy="40" r="11" fill="#a88cff"/><path d="M48 82 a18 18 0 0 1 36 0 z" fill="#a88cff"/>`,
+  ),
+  'ikon-stopwatch': wrap(
+    `<circle cx="50" cy="56" r="30" fill="#eef6ff" stroke="#333a63" stroke-width="4"/>`
+    + `<rect x="44" y="16" width="12" height="8" rx="3" fill="#333a63"/>`
+    + `<line x1="50" y1="56" x2="50" y2="38" stroke="#ef476f" stroke-width="4" stroke-linecap="round"/>`
+    + `<line x1="70" y1="30" x2="78" y2="23" stroke="#333a63" stroke-width="4" stroke-linecap="round"/>`
+    + `<circle cx="50" cy="56" r="4" fill="#333a63"/>`,
+  ),
+  'ikon-botol': wrap(
+    `<rect x="44" y="12" width="12" height="9" rx="4" fill="#ff9fc2"/>`
+    + `<rect x="40" y="19" width="20" height="14" rx="5" fill="#ffd166"/>`
+    + `<rect x="35" y="33" width="30" height="53" rx="11" fill="#eaf7ff" stroke="#4cc9f0" stroke-width="3"/>`
+    + `<line x1="39" y1="52" x2="61" y2="52" stroke="#4cc9f0" stroke-width="3"/>`
+    + `<line x1="39" y1="64" x2="61" y2="64" stroke="#4cc9f0" stroke-width="3"/>`,
+  ),
+  'ikon-tas': wrap(
+    `<rect x="30" y="30" width="40" height="52" rx="12" fill="#7b8cff" stroke="#5a6be0" stroke-width="2.5"/>`
+    + `<path d="M40 23 q10 -11 20 0" fill="none" stroke="#5a6be0" stroke-width="3.5" stroke-linecap="round"/>`
+    + `<rect x="42" y="36" width="16" height="9" rx="4" fill="#c3cdff"/>`
+    + `<rect x="34" y="48" width="32" height="28" rx="8" fill="#dbe2ff"/>`
+    + `<line x1="50" y1="48" x2="50" y2="76" stroke="#b7c3ff" stroke-width="2.5"/>`,
+  ),
+  'ikon-pesta': wrap(
+    `<path d="M18 84 L42 38 L62 60 Z" fill="#7c6cf0" stroke="#6455d6" stroke-width="2" stroke-linejoin="round"/>`
+    + `<circle cx="54" cy="30" r="4.5" fill="#ef476f"/><circle cx="68" cy="44" r="4.5" fill="#ffd166"/>`
+    + `<circle cx="76" cy="26" r="4.5" fill="#06d6a0"/><circle cx="62" cy="16" r="4.5" fill="#4cc9f0"/>`,
+  ),
+
+  // ===== Dashboard game covers =====
+  'ular-tangga': wrap(
+    `<rect x="18" y="14" width="7" height="76" rx="3.5" fill="#c8963f"/>`
+    + `<rect x="38" y="14" width="7" height="76" rx="3.5" fill="#c8963f"/>`
+    + `<rect x="18" y="24" width="27" height="6" rx="3" fill="#eccb85"/>`
+    + `<rect x="18" y="40" width="27" height="6" rx="3" fill="#eccb85"/>`
+    + `<rect x="18" y="56" width="27" height="6" rx="3" fill="#eccb85"/>`
+    + `<rect x="18" y="72" width="27" height="6" rx="3" fill="#eccb85"/>`
+    + `<path d="M80 84 C60 76 84 62 66 52 C50 43 78 36 64 24" fill="none" stroke="#3f9e52" stroke-width="10" stroke-linecap="round"/>`
+    + `<circle cx="64" cy="22" r="9" fill="#59c26a" stroke="#3f9e52" stroke-width="1.5"/>`
+    + `<circle cx="61" cy="20" r="1.8" fill="#2f3357"/><circle cx="68" cy="20" r="1.8" fill="#2f3357"/>`
+    + `<path d="M63 31 l-3 6 M66 31 l3 6" stroke="#e0574f" stroke-width="2" stroke-linecap="round"/>`,
+  ),
+  keranjang: wrap(
+    `<path d="M16 24 h10 l7 36" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
+    + `<path d="M30 38 h48 l-6 30 h-36 z" fill="#06d6a0" stroke="#05a97e" stroke-width="2.5" stroke-linejoin="round"/>`
+    + `<g stroke="#05a97e" stroke-width="2"><line x1="36" y1="44" x2="40" y2="63"/><line x1="48" y1="44" x2="48" y2="65"/><line x1="60" y1="44" x2="56" y2="63"/></g>`
+    + `<circle cx="38" cy="76" r="6" fill="#333a63"/><circle cx="66" cy="76" r="6" fill="#333a63"/>`
+    + `<circle cx="55" cy="28" r="9" fill="#ef476f"/><path d="M55 19 q4 -6 9 -2" fill="none" stroke="#3f9e52" stroke-width="2.5" stroke-linecap="round"/>`,
+  ),
+  'bunga-matahari': wrap(
+    Array.from({ length: 10 }, (_, i) =>
+      `<ellipse cx="50" cy="22" rx="8" ry="16" fill="#ffce4d" stroke="#f0b400" stroke-width="1.5" transform="rotate(${i * 36} 50 50)"/>`).join('')
+    + `<rect x="47" y="64" width="6" height="28" rx="3" fill="#3f9e52"/>`
+    + `<path d="M50 78 q-18 -2 -22 -14 q18 -2 22 14 z" fill="#59c26a"/>`
+    + `<circle cx="50" cy="50" r="17" fill="#8a5a2b"/>`
+    + `<g fill="#6b451f"><circle cx="44" cy="46" r="2.2"/><circle cx="56" cy="46" r="2.2"/><circle cx="50" cy="52" r="2.2"/><circle cx="44" cy="56" r="2.2"/><circle cx="56" cy="56" r="2.2"/></g>`,
+  ),
+  istana: wrap(
+    `<path d="M12 42 L28 24 L44 42 Z" fill="#ef476f"/>`
+    + `<path d="M56 42 L72 24 L88 42 Z" fill="#ef476f"/>`
+    + `<path d="M30 34 L50 14 L70 34 Z" fill="#ef476f"/>`
+    + `<rect x="16" y="42" width="24" height="44" rx="2" fill="#9b8bff" stroke="#7c6cf0" stroke-width="2"/>`
+    + `<rect x="60" y="42" width="24" height="44" rx="2" fill="#9b8bff" stroke="#7c6cf0" stroke-width="2"/>`
+    + `<rect x="34" y="34" width="32" height="52" rx="2" fill="#a88cff" stroke="#7c6cf0" stroke-width="2"/>`
+    + `<path d="M42 86 v-15 a8 8 0 0 1 16 0 v15 z" fill="#5b4db5"/>`
+    + `<rect x="22" y="52" width="7" height="10" rx="2" fill="#eaf7ff"/><rect x="66" y="52" width="7" height="10" rx="2" fill="#eaf7ff"/>`
+    + `<rect x="46" y="42" width="8" height="8" rx="2" fill="#eaf7ff"/>`
+    + `<rect x="48.5" y="1" width="3" height="15" rx="1.5" fill="#8a5a2b"/>`
+    + `<path d="M51 2 h14 l-4 5 4 5 h-14 z" fill="#ffd166"/>`,
+  ),
+  cakar: wrap(
+    `<path d="M50 54 c14 0 24 10 24 19 c0 6 -5 8 -10 6 c-5 -2 -9 -3 -14 -3 c-5 0 -9 1 -14 3 c-5 2 -10 0 -10 -6 c0 -9 10 -19 24 -19 z" fill="#ff70a6"/>`
+    + `<ellipse cx="30" cy="34" rx="7" ry="9" fill="#ff70a6"/>`
+    + `<ellipse cx="44" cy="24" rx="7" ry="9" fill="#ff70a6"/>`
+    + `<ellipse cx="58" cy="24" rx="7" ry="9" fill="#ff70a6"/>`
+    + `<ellipse cx="72" cy="34" rx="7" ry="9" fill="#ff70a6"/>`,
+  ),
+  pulau: wrap(
+    `<ellipse cx="50" cy="82" rx="44" ry="13" fill="#7fd6f0"/>`
+    + `<ellipse cx="50" cy="79" rx="34" ry="10" fill="#ffd166"/>`
+    + `<path d="M52 76 q-6 -30 2 -48" fill="none" stroke="#a9764a" stroke-width="7" stroke-linecap="round"/>`
+    + `<path d="M54 28 q-22 -8 -30 6 q18 8 30 -2 z" fill="#3f9e52"/>`
+    + `<path d="M54 28 q22 -8 30 6 q-18 8 -30 -2 z" fill="#59c26a"/>`
+    + `<path d="M54 28 q-10 -20 -26 -22 q12 12 14 22 z" fill="#59c26a"/>`
+    + `<path d="M54 28 q10 -20 26 -22 q-12 12 -14 22 z" fill="#3f9e52"/>`
+    + `<circle cx="48" cy="34" r="3.5" fill="#8a5a2b"/><circle cx="60" cy="34" r="3.5" fill="#8a5a2b"/>`,
+  ),
+  detektif: wrap(
+    `<line x1="62" y1="62" x2="86" y2="86" stroke="#6b451f" stroke-width="11" stroke-linecap="round"/>`
+    + `<circle cx="44" cy="44" r="30" fill="#dcecfb" fill-opacity="0.9" stroke="#7c6cf0" stroke-width="7"/>`
+    + `<path d="M30 44 a14 14 0 0 1 14 -14" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>`
+    + `<circle cx="44" cy="44" r="3.4" fill="#7c6cf0"/>`,
+  ),
+  'balok-huruf': wrap(
+    `<g transform="rotate(-8 34 62)"><rect x="16" y="44" width="36" height="36" rx="6" fill="#ef476f"/><text x="34" y="62" text-anchor="middle" dy="0.35em" font-size="24" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">A</text></g>`
+    + `<g transform="rotate(7 66 58)"><rect x="48" y="40" width="36" height="36" rx="6" fill="#4cc9f0"/><text x="66" y="58" text-anchor="middle" dy="0.35em" font-size="24" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">B</text></g>`
+    + `<g transform="rotate(-5 50 30)"><rect x="32" y="12" width="36" height="36" rx="6" fill="#06d6a0"/><text x="50" y="30" text-anchor="middle" dy="0.35em" font-size="24" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">C</text></g>`,
+  ),
+  palet: wrap(
+    `<path d="M50 16 C78 16 92 32 92 50 C92 68 78 82 58 82 C51 82 47 78 47 72 C47 68 50 65 54 64 C60 62 59 57 54 55 C47 52 42 58 35 58 C25 58 20 50 22 38 C25 23 35 16 50 16 Z" fill="#f6e3c8" stroke="#d8b98a" stroke-width="2.5"/>`
+    + `<circle cx="40" cy="36" r="7" fill="#ef476f"/><circle cx="60" cy="32" r="7" fill="#ffd166"/>`
+    + `<circle cx="72" cy="48" r="7" fill="#4cc9f0"/><circle cx="60" cy="60" r="7" fill="#06d6a0"/>`
+    + `<ellipse cx="34" cy="52" rx="5" ry="4" fill="#e7cfa8"/>`,
+  ),
+  singa: wrap(
+    `<circle cx="50" cy="50" r="42" fill="#ffffff" fill-opacity=".35"/>`
+    + Array.from({ length: 12 }, (_, i) => {
+      const a = (i / 12) * Math.PI * 2;
+      return `<circle cx="${(50 + 32 * Math.cos(a)).toFixed(1)}" cy="${(50 + 32 * Math.sin(a)).toFixed(1)}" r="11" fill="#d97b1f"/>`;
+    }).join('')
+    + `<circle cx="50" cy="50" r="28" fill="#f0a24b" stroke="#d98a34" stroke-width="2"/>`
+    + `<circle cx="40" cy="46" r="3.4" fill="#3a3f6b"/><circle cx="60" cy="46" r="3.4" fill="#3a3f6b"/>`
+    + `<path d="M50 51 l-4 4 h8 z" fill="#5b3a1a"/>`
+    + `<path d="M50 55 q0 7 -6 7 q-3 0 -4 -2 M50 55 q0 7 6 7 q3 0 4 -2" fill="none" stroke="#5b3a1a" stroke-width="2" stroke-linecap="round"/>`
+    + `<g stroke="#7a5222" stroke-width="1.5" stroke-linecap="round"><line x1="26" y1="50" x2="36" y2="52"/><line x1="26" y1="58" x2="36" y2="56"/><line x1="74" y1="50" x2="64" y2="52"/><line x1="74" y1="58" x2="64" y2="56"/></g>`,
+  ),
+  unicorn: wrap(
+    `<circle cx="50" cy="52" r="34" fill="#ffffff" fill-opacity=".5"/>`
+    + `<path d="M50 6 L58 30 L42 30 Z" fill="#ffd166" stroke="#f0b400" stroke-width="1.5" stroke-linejoin="round"/>`
+    + `<path d="M36 32 q-16 4 -14 22 q-10 6 -2 16 q10 -4 14 -12 z" fill="#ffb3d1"/>`
+    + `<path d="M38 30 q-8 -10 4 -12 q8 4 6 14 z" fill="#fdf1f7" stroke="#eec2da" stroke-width="2"/>`
+    + `<path d="M62 30 q8 -10 -4 -12 q-8 4 -6 14 z" fill="#fdf1f7" stroke="#eec2da" stroke-width="2"/>`
+    + `<circle cx="52" cy="52" r="26" fill="#fdf1f7" stroke="#eec2da" stroke-width="2.5"/>`
+    + `<circle cx="43" cy="51" r="3.6" fill="#5b466f"/><circle cx="61" cy="51" r="3.6" fill="#5b466f"/>`
+    + `<circle cx="44.3" cy="49.7" r="1.3" fill="#fff"/><circle cx="62.3" cy="49.7" r="1.3" fill="#fff"/>`
+    + `<ellipse cx="52" cy="64" rx="6.5" ry="4.5" fill="#ffc0dc"/>`
+    + `<circle cx="34" cy="60" r="4" fill="#ffb3c7" opacity=".7"/><circle cx="70" cy="60" r="4" fill="#ffb3c7" opacity=".7"/>`,
+  ),
 };
 
 /** Look up an illustration by id (empty string when unknown). */

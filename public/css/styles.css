@@ -944,18 +944,30 @@ body.modal-open { overflow: hidden; height: 100%; }
 .game-card { outline: none; }
 .game-card-body { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
 .game-card .muted { margin: 0; font-size: .9rem; }
-.game-card .cover-emoji { font-size: inherit; line-height: 1; filter: drop-shadow(0 3px 6px rgba(0,0,0,.14)); }
 .game-card .btn.block { justify-content: center; }
 .game-card.is-soon { box-shadow: var(--shadow-sm); }
-.game-card.is-soon .cover-emoji { filter: grayscale(.25) drop-shadow(0 3px 6px rgba(0,0,0,.12)); }
-.cover-tag { position: absolute; left: 10px; top: 10px; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--primary-dark); font-size: .72rem; font-weight: 900; box-shadow: var(--shadow-sm); }
+.cover-tag { position: absolute; left: 10px; top: 10px; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--primary-dark); font-size: .72rem; font-weight: 900; box-shadow: var(--shadow-sm); display: inline-flex; align-items: center; gap: 5px; }
 .cover-tag.hot { background: linear-gradient(140deg, #ff70a6, #ff9770); color: #fff; }
 .cover-tag.solo { color: #16735c; }
 .game-card.compact { padding: 14px; }
 .game-card.compact .cover { height: 84px; }
-.game-card.compact .cover-emoji { font-size: 40px; }
 .game-card.compact h3 { font-size: 1.05rem; }
 .game-card.compact .badge { font-size: .72rem; padding: 4px 9px; }
+
+/* ---- Dashboard illustrations (data/art.js) instead of emoji ---- */
+.art-inline { display: inline-grid; place-items: center; width: 1.05em; height: 1.05em; vertical-align: -.16em; }
+.cover .art-figure { width: 78px; height: 78px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.14)); }
+.game-card.compact .cover .art-figure, .catalog-grid .game-card .cover .art-figure { width: 56px; height: 56px; }
+.game-card.is-soon .cover .art-figure { filter: grayscale(.15) drop-shadow(0 3px 6px rgba(0,0,0,.12)); }
+.quick-start-emoji .art-figure { width: 56px; height: 56px; }
+.browse-card .art-figure { width: 38px; height: 38px; }
+.library-empty .art-figure { width: 50px; height: 50px; }
+.dashboard-tip .art-figure { width: 30px; height: 30px; }
+.hero-mascots .art-svg { width: 74%; height: 74%; }
+.badge { display: inline-flex; align-items: center; gap: 4px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 6px; }
+.hero-sparkles { display: flex; align-items: center; gap: 10px; }
+.hero-sparkles .art-inline { width: 22px; height: 22px; }
 
 @media (min-width: 900px) {
   .dashboard-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }

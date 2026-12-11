@@ -53,6 +53,12 @@ check('home shows game library', homeRoot.querySelectorAll('.dashboard-grid .gam
 check('home shows coming soon', homeRoot.querySelectorAll('.coming-grid .game-card').length >= 1);
 check('home shows trust stats', homeRoot.querySelectorAll('.stat-chip').length >= 3);
 check('home has scroll target for Mulai Petualangan', !!homeRoot.querySelector('#game-library'));
+check('home illustrations render (dashboard is no longer emoji)', homeRoot.querySelectorAll('.art-svg').length >= 20);
+check('every game card cover shows an illustration',
+  homeRoot.querySelectorAll('.game-card .cover .art-figure .art-svg').length === homeRoot.querySelectorAll('.game-card').length);
+check('every age chip carries an illustration',
+  homeRoot.querySelectorAll('.age-chip .art-svg').length === homeRoot.querySelectorAll('.age-chip').length);
+check('hero mascots are illustrated', homeRoot.querySelectorAll('.hero-mascots .art-svg').length === 3);
 
 // "🚀 Mulai Petualangan" should scroll to the library, not navigate away.
 let navCount = 0;

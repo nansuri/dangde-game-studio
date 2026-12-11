@@ -245,7 +245,8 @@ Per-game reference docs live in `docs/mini-games/trick-or-answer/`.
 | I want to… | Do this |
 | --- | --- |
 | Add a learning mini-game | Use skill `@create-minigame` (or follow §5). |
-| Add a home-catalog card | Use skill `@create-catalog-game` (edit `CATALOG` in `screens/home.js`; items render in the dashboard library grid **and** the catalog modal via `openCatalog`). Add a `theme: [from, to]` gradient for the cover. |
+| Add a home-catalog card | Use skill `@create-catalog-game` (edit `CATALOG` in `screens/home.js`; items render in the dashboard library grid **and** the catalog modal via `openCatalog`). Add a `theme: [from, to]` gradient for the cover and an `art: '<id>'` cover illustration (keep `emoji` as the fallback). |
+| Add an illustration (cover, icon, mascot) | Draw an inline SVG in `public/js/data/art.js` (`ART`) and render it with `glyph(id, emoji)` in `screens/home.js` or `artFigure(art(id))` in mini-games; the emoji stays the fallback. No image files and no build step — see the "Illustrate content, don't emoji it" rule in §5. |
 | Add a **playable** catalog game | Use skill `@create-catalog-game`: add the card with `playable: true` + a `screen` name, create `screens/macro/<name>.js` (reuse `common.js`), register it in `SCREENS` in `app.js`, add styles to `macro-games.css`, and extend `scripts/smoke.mjs`. |
 | Document a game (reference doc) | Add `docs/mini-games/trick-or-answer/<id>.md` or `docs/catalog-games/<id>.md`, matching the existing files. |
 | Change the home hero / dashboard | `renderHome()` + `CATALOG` in `screens/home.js`. |
