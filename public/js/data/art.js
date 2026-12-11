@@ -437,6 +437,22 @@ export const ART = {
     + `<ellipse cx="52" cy="64" rx="6.5" ry="4.5" fill="#ffc0dc"/>`
     + `<circle cx="34" cy="60" r="4" fill="#ffb3c7" opacity=".7"/><circle cx="70" cy="60" r="4" fill="#ffb3c7" opacity=".7"/>`,
   ),
+  'pasang-rasa': wrap(
+    `<ellipse cx="50" cy="60" rx="37" ry="27" fill="#ffffff" stroke="#e6e2f2" stroke-width="3"/>`
+    + `<ellipse cx="50" cy="58" rx="28" ry="20" fill="#f7f3ff"/>`
+    // lemon slice (kecut)
+    + `<circle cx="38" cy="56" r="12" fill="#ffe08a" stroke="#f0b400" stroke-width="1.6"/>`
+    + `<circle cx="38" cy="56" r="8.5" fill="#fff3c4"/>`
+    + Array.from({ length: 8 }, (_, i) => {
+      const a = (i / 8) * Math.PI * 2;
+      return `<line x1="38" y1="56" x2="${(38 + 8 * Math.cos(a)).toFixed(1)}" y2="${(56 + 8 * Math.sin(a)).toFixed(1)}" stroke="#f5cf6b" stroke-width="1.1"/>`;
+    }).join('')
+    // cabai (pedas)
+    + `<path d="M58 50 q14 -3 19 11 q-10 3 -19 -4 z" fill="#e0574f"/>`
+    + `<path d="M58 50 q-4 -6 1 -9 q5 3 5 7 z" fill="#3f9e52"/>`
+    // tetes madu (manis)
+    + `<path d="M50 16 q8 11 8 15 a8 8 0 0 1 -16 0 q0 -4 8 -15 z" fill="#f0a24b" stroke="#e08a2e" stroke-width="1.2"/>`,
+  ),
 
   // ===== End-of-game celebration =====
   piala: wrap(

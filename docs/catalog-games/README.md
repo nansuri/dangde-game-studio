@@ -17,6 +17,7 @@ Cards with `playable: true` open their own screen (the `screen` field names a ro
 | [Teman Kiko](./teman-kiko.md) | Rawat Hewan Peliharaan | 🐾 | 1–3, 4–6 | 1 | 5–10 menit | ✅ Playable |
 | [Petualangan Pulau Bintang](./pulau-bintang.md) | Jelajah 6 Pulau Tematik | 🏝️ | 4–6, 7–13 | 1 | 10–20 menit | ✅ Playable |
 | [Misi Harian Detektif Cilik](./detektif-cilik.md) | Misi Harian & Buku Stiker | 🕵️ | 4–6, 7–13, 14+ | 1 | 5–10 menit | ✅ Playable |
+| [Pasang Rasa!](./pasang-rasa.md) | Cocokkan Rasa & Makanan | 😋 | 4–6, 7–13, 14+ | 2–6 | 10–20 menit | ✅ Playable |
 
 > **Note:** the three *coming soon* cards above (Kebun Binatang Pintar, Susun Kata, Studio Mewarnai) are stand-alone plans; versions of them already exist as mini-games **inside** *Trick or Answer* — see [`../mini-games/trick-or-answer/`](../mini-games/trick-or-answer/README.md).
 >
