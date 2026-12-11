@@ -19,13 +19,16 @@ export function hasVoiceAsset(id) {
   return Boolean(VOICE_ASSETS[id]);
 }
 
-export function playVoiceAsset(id) {
+export function playVoiceAsset(id, onBlocked) {
   const audio = makeAudio(VOICE_ASSETS[id]);
   if (!audio) return false;
   try {
     audio.pause();
     audio.currentTime = 0;
-    audio.play().catch(() => {});
+    const p = audio.play();
+    // If the browser blocks playback (autoplay policy), let the caller fall back
+    // to device TTS instead of leaving the child in silence.
+    if (p && typeof p.catch === 'function') p.catch(() => { if (onBlocked) onBlocked(); });
     return true;
   } catch { return false; }
 }
@@ -50,6 +53,15 @@ export function stopAudioAssets() {
   for (const audio of cache.values()) {
     try { audio.pause(); audio.currentTime = 0; } catch { /* ignore */ }
   }
+}
+
+/** True while a recorded voice line is playing. */
+export function isVoicePlaying() {
+  for (const src of Object.values(VOICE_ASSETS)) {
+    const audio = cache.get(src);
+    if (audio && !audio.paused && !audio.ended) return true;
+  }
+  return false;
 }
 
 // --- Background music -------------------------------------------------------

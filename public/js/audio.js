@@ -2,7 +2,7 @@
 // background music + the end-of-game celebration tune.
 // The PRD requires auto-narration and positive reinforcement; no harsh buzzers.
 import {
-  hasVoiceAsset, playSoundAsset, playVoiceAsset, preloadAudioAssets, stopAudioAssets,
+  hasVoiceAsset, playSoundAsset, playVoiceAsset, preloadAudioAssets, stopAudioAssets, isVoicePlaying,
   musicIds, playMusicAsset, setMusicVolume, isMusicPlaying, stopMusicAsset,
 } from './audioAssets.js';
 
@@ -10,6 +10,10 @@ let enabled = true;
 let preferredVoice = null;
 let speechTimer = null;
 let musicTimer = null;
+// A single "voice channel": recorded assets and device TTS must never play over
+// each other. Every new request bumps this token, which also invalidates any
+// in-flight TTS phrase chain so a cancelled line can't resume.
+let voiceToken = 0;
 
 // Background music is a separate, persistent channel from the short celebration
 // tune: it keeps playing across screens and is toggled by its own preference.
@@ -60,10 +64,9 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 export function setAudioEnabled(v) {
   enabled = !!v;
   if (!enabled) {
-    stopAudioAssets();
+    stopSpeaking();          // cancels TTS + any local voice/sfx playback
     stopCelebrationMusic();
     stopBackgroundMusic();
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   } else if (musicOn) {
     startBackgroundMusic();
   }
@@ -92,20 +95,24 @@ function duckMusic(ms = 2200) {
   duckTimer = setTimeout(() => { if (isMusicPlaying()) setMusicVolume(MUSIC_VOLUME); }, ms);
 }
 
-/** Speak kid-friendly Indonesian narration. Cancels any in-flight narration. */
+/**
+ * Speak kid-friendly Indonesian narration. Interrupts any voice line already
+ * playing (recorded asset or TTS) so two voices never overlap.
+ */
 export function speak(text, { rate = 0.88, pitch = 1.12, volume = 1, delay = 80 } = {}) {
-  if (!enabled || !text || !('speechSynthesis' in window)) return;
+  if (!enabled || !text) return;
+  stopSpeaking();                 // one voice at a time
+  if (!('speechSynthesis' in window)) return;
+  const token = voiceToken;
   duckMusic(Math.min(9000, 900 + friendlyText(text).length * 60));
   try {
-    window.speechSynthesis.cancel();
-    clearTimeout(speechTimer);
     const words = friendlyText(text);
     // Short phrases make browser TTS noticeably clearer for early readers and
     // avoid the long-utterance cut-off seen in mobile Safari.
     const phrases = words.match(/[^.!?;:]+[.!?;:]?/g)?.map((p) => p.trim()).filter(Boolean) || [words];
     let i = 0;
     const sayNext = () => {
-      if (!enabled || i >= phrases.length) return;
+      if (!enabled || token !== voiceToken || i >= phrases.length) return;
       const u = new SpeechSynthesisUtterance(phrases[i++]);
       u.lang = 'id-ID';
       u.rate = rate;
@@ -113,17 +120,28 @@ export function speak(text, { rate = 0.88, pitch = 1.12, volume = 1, delay = 80 
       u.volume = volume;
       const voice = pickIndonesianVoice();
       if (voice) { u.voice = voice; u.lang = voice.lang; }
-      u.onend = () => { if (i < phrases.length) speechTimer = setTimeout(sayNext, 100); };
+      u.onend = () => { if (token === voiceToken && i < phrases.length) speechTimer = setTimeout(sayNext, 100); };
       window.speechSynthesis.speak(u);
     };
+    // Defer a beat so the cancel() above settles (mobile Safari/Chrome drop an
+    // utterance queued in the same tick as cancel()).
     speechTimer = setTimeout(sayNext, delay);
   } catch { /* ignore */ }
 }
 
+/** Stop the current voice line — recorded asset and TTS — and cancel any queued phrase. */
 export function stopSpeaking() {
+  voiceToken += 1;
   clearTimeout(speechTimer);
+  speechTimer = null;
   stopAudioAssets();
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+/** True while a voice line (recorded asset or TTS) is playing. */
+export function isSpeaking() {
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking) return true;
+  return isVoicePlaying();
 }
 
 /**
@@ -134,8 +152,13 @@ export function stopSpeaking() {
 export function narrate(id, fallbackText, options = {}) {
   if (!enabled) return;
   stopSpeaking();
+  const token = voiceToken;
   duckMusic(2600);
-  if (id && hasVoiceAsset(id) && playVoiceAsset(id)) return;
+  // Prefer the recorded asset; fall back to TTS if it is missing OR blocked by
+  // the autoplay policy (guarded so a stale fallback can't talk over a newer line).
+  if (id && hasVoiceAsset(id) && playVoiceAsset(id, () => {
+    if (token === voiceToken) speak(fallbackText, options);
+  })) return;
   speak(fallbackText, options);
 }
 

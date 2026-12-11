@@ -302,6 +302,57 @@ console.log('\n— topbar —');
   musicBtn?.click(); // restore
 }
 
+console.log('\n— voice channel (asset vs TTS) —');
+{
+  // Fake media + TTS so we can prove a recorded clip and speech never overlap.
+  const spoken = [];
+  const cancelled = [];
+  globalThis.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  window.speechSynthesis = {
+    speaking: false,
+    getVoices: () => [],
+    cancel() { cancelled.push(1); },
+    speak(u) { spoken.push(u.text); },
+  };
+  const played = [];
+  globalThis.Audio = function (src) {
+    this.src = src; this.paused = true; this.ended = false; this.currentTime = 0; this.volume = 1;
+    this.play = () => { this.paused = false; played.push(src); return Promise.resolve(); };
+    this.pause = () => { this.paused = true; };
+    this.addEventListener = () => {};
+  };
+  const audio = await import('../public/js/audio.js');
+  const assets = await import('../public/js/audioAssets.js');
+  audio.setAudioEnabled(true);
+
+  // A recorded clip plays...
+  audio.narrate('correct', 'Hebat! Jawabanmu benar!');
+  check('recorded narration plays when an asset exists',
+    assets.isVoicePlaying() && played.some((s) => s.endsWith('/correct.mp3')));
+  // ...and a TTS line must stop it rather than talk over it.
+  audio.speak('Sekarang giliranmu');
+  check('TTS interrupts the recorded clip (never both at once)', !assets.isVoicePlaying());
+
+  // Back-to-back TTS keeps only the last line (stale phrase chains are dropped).
+  spoken.length = 0;
+  audio.speak('satu');
+  audio.speak('dua');
+  await new Promise((r) => setTimeout(r, 180));
+  check('back-to-back TTS speaks only the latest line', spoken.length === 1 && spoken[0] === 'dua');
+
+  // A recorded clip must likewise cancel in-flight TTS.
+  spoken.length = 0;
+  const cancelledBefore = cancelled.length;
+  audio.speak('tiga');
+  audio.narrate('tryAgain', 'Coba lagi ya');
+  check('recorded narration cancels in-flight TTS',
+    cancelled.length > cancelledBefore && spoken.length === 0 && assets.isVoicePlaying());
+
+  check('audio exposes isSpeaking()', typeof audio.isSpeaking === 'function');
+  audio.stopSpeaking();
+  audio.setMusicEnabled(false); // keep the rest of the run quiet
+}
+
 check('no console.error occurred', errors.length === 0);
 
 console.log(`\n${failures === 0 ? '✅ SMOKE PASSED' : `❌ SMOKE FAILED (${failures})`}\n`);

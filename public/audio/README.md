@@ -18,6 +18,14 @@ npm run sw                                  # precache the new files for offline
 `npm run audio:generate` writes `public/audio/voice/<id>.mp3`, rewrites
 `public/js/audioAssetManifest.js`, and prints the ids it produced.
 
+## One voice at a time
+
+At play time the app never mixes a recorded clip with device TTS. `narrate()` and `speak()`
+in `audio.js` each stop whatever is currently speaking first (they cancel TTS, pause the
+current clip, and invalidate any queued TTS phrase), so a new line always replaces the old
+one instead of overlapping it. Recorded clips are preferred; if a clip is missing **or**
+blocked by the browser's autoplay policy, the app falls back to TTS automatically.
+
 ## Providers
 
 | `--provider` | Cost | Offline | Output | Notes |

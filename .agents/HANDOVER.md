@@ -167,6 +167,13 @@ Mini-game *rendering* always happens on the active player's device; only the **o
   (`body.modal-open`). The new modal header pattern is `.menu-head` + an ✕ button.
 
 ### Narration & sound
+- **One voice channel.** Recorded assets and device TTS must never talk over each other. `narrate()`
+  and `speak()` each call `stopSpeaking()` first, which `cancel()`s TTS, pauses the current recorded
+  clip and bumps a `voiceToken` so a cancelled phrase-chain can't resume. If an asset is present but
+  its `play()` is blocked by the autoplay policy, `narrate()` falls back to TTS (guarded so a late
+  fallback can't clash with a newer line). `isSpeaking()` reports the current state. This is why an
+  item-tap in `orderChallenge` (TTS) cleanly cuts the prompt clip, and the praise clip cuts the next
+  prompt instead of overlapping it.
 - **Hybrid narration.** `narrate(id, fallbackText)` plays a reviewed local MP3
   (`public/audio/voice/<id>.mp3`) when the manifest has it, otherwise falls back to on-device TTS
   (`speak`). `sound(id, fallback)` does the same for recorded SFX (`public/audio/sfx/<id>.mp3`).
