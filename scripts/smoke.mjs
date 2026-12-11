@@ -87,6 +87,18 @@ const firstTile = boardRoot.querySelector('.tile');
 check('board tiles carry illustrated SVG art', boardRoot.querySelectorAll('.tile .tile-svg').length === 64);
 check('board tiles are labelled for screen readers',
   !!firstTile && /·/.test(firstTile.getAttribute('aria-label') || ''));
+const startTile = boardRoot.querySelector('.tile-start');
+const finishTile = boardRoot.querySelector('.tile-finish');
+check('board marks exactly one start and one finish tile',
+  boardRoot.querySelectorAll('.tile-start').length === 1 && boardRoot.querySelectorAll('.tile-finish').length === 1);
+check('start tile is A1 and labelled Mulai',
+  !!startTile && /Mulai/.test(startTile.getAttribute('aria-label') || ''));
+check('finish tile is the last tile and labelled Selesai',
+  !!finishTile && /Selesai/.test(finishTile.getAttribute('aria-label') || ''));
+check('board tiles show a path-direction arrow',
+  boardRoot.querySelectorAll('.tile .tile-dir').length === 62 &&
+  !!boardRoot.querySelector('.tile-dir.dir-right') &&
+  !!boardRoot.querySelector('.tile-dir.dir-left'));
 check('board renders pawns', boardRoot.querySelectorAll('.pawn').length === 2);
 check('board has roll control', !!boardRoot.querySelector('.controls .btn'));
 

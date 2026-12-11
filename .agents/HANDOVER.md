@@ -148,8 +148,11 @@ Mini-game *rendering* always happens on the active player's device; only the **o
 - **Board tiles** (`screens/board.js` + `styles.css`): each tile is a raised "card" (per-type gradient,
   top sheen, `border-radius: 22%`, soft shadow) with **inline-SVG art** (`TILE_ART` — a question badge,
   ladder, gift and star) instead of emoji, plus a coordinate label and an `aria-label` (`TILE_LABEL`).
-  10×10 boards add `.board-dense` (labels hidden, larger art). Art is inline SVG, so no assets/build and
-  it stays sharp and offline-safe.
+  Every ordinary tile also shows a **path-direction chevron** (`.tile-dir` + `TILE_CHEVRON`, rotated by
+  `tileDir(row,col,n)` to `dir-right`/`dir-left`/`dir-up`) so the Boustrophedon flow is visible; the first
+  and last tiles are marked as **milestones** (`.tile-start` green pennant + `.tile-cap` "Mulai",
+  `.tile-finish` checkered flag + "Selesai"). 10×10 boards add `.board-dense` (labels hidden, larger art).
+  Art is inline SVG, so no assets/build and it stays sharp and offline-safe.
 - Modals use `openModal(render, { dismissible })` from `ui.js`, which also locks background scroll
   (`body.modal-open`). The new modal header pattern is `.menu-head` + an ✕ button.
 
@@ -327,7 +330,8 @@ To test offline, use `http://localhost` or HTTPS (service workers don't run over
   `npm run audio:generate` (default `gtts`; `--provider=say` offline on macOS) — no paid provider needed.
 - `scripts/smoke.mjs` covers the dashboard (`.quick-start-card`, `.browse-card`, `.age-chip`, the
   `.dashboard-grid` library, `.coming-grid`, `.stat-chip` and the age-filter interaction), the centered
-  `.dice-overlay` roll pop-up and the `showMoment()` notice card,
+  `.dice-overlay` roll pop-up and the `showMoment()` notice card, the board tiles (SVG art, direction
+  chevrons, and the single start/finish milestone),
   renders all 15 mini-games, the four macro-game screens, the three Main Sendiri screens, the shared
   helpers and the engine; it passes end-to-end (`npm install --no-save jsdom && node scripts/smoke.mjs`
   → ✅ SMOKE PASSED).

@@ -42,6 +42,30 @@ const TILE_LABEL = {
   [TILE.SAFE]: 'Kotak istirahat',
 };
 
+// Milestone art: a green pennant on the start box, a checkered flag on the goal.
+const TILE_START = '<svg viewBox="0 0 24 24" class="tile-svg" aria-hidden="true" focusable="false">'
+  + '<line x1="7.2" y1="4.6" x2="7.2" y2="19.6" stroke="#8a5a2b" stroke-width="2" stroke-linecap="round"/>'
+  + '<path d="M7.2 5.4h10.6l-3 3.5 3 3.5H7.2z" fill="#06d6a0" stroke="#04b98a" stroke-width="0.8" stroke-linejoin="round"/>'
+  + '<circle cx="7.2" cy="4.6" r="1.6" fill="#ffd166" stroke="#f0a500" stroke-width="0.6"/></svg>';
+const TILE_FINISH = '<svg viewBox="0 0 24 24" class="tile-svg" aria-hidden="true" focusable="false">'
+  + '<line x1="7.2" y1="4.6" x2="7.2" y2="19.6" stroke="#8a5a2b" stroke-width="2" stroke-linecap="round"/>'
+  + '<rect x="7.2" y="5.4" width="10.6" height="7" fill="#ffffff" stroke="#cfc9e6" stroke-width="0.7"/>'
+  + '<g fill="#2b2b3a">'
+  + '<rect x="7.2" y="5.4" width="2.65" height="2.33"/><rect x="12.5" y="5.4" width="2.65" height="2.33"/>'
+  + '<rect x="9.85" y="7.73" width="2.65" height="2.33"/><rect x="15.15" y="7.73" width="2.65" height="2.33"/>'
+  + '<rect x="7.2" y="10.07" width="2.65" height="2.33"/><rect x="12.5" y="10.07" width="2.65" height="2.33"/>'
+  + '</g></svg>';
+
+// Direction of travel chevron (drawn pointing right, rotated by CSS per tile).
+const TILE_CHEVRON = '<svg viewBox="0 0 24 24" class="tile-dir-svg" aria-hidden="true" focusable="false">'
+  + '<path d="M9.5 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/** Which way the serpentine path leaves this tile: right, left, or up (end of a row). */
+function tileDir(row, col, n) {
+  if (row % 2 === 0) return col === n ? 'up' : 'right';
+  return col === 1 ? 'up' : 'left';
+}
+
 export function renderBoard(root, params, app) {
   const online = params.mode === 'online' ? params.session : null;
   let game;
@@ -125,15 +149,32 @@ export function renderBoard(root, params, app) {
       for (let col = 1; col <= v.n; col++) {
         const index = indexOfCoord(row, col, v.n);
         const type = v.tiles[index];
+        const isStart = index === 0;
+        const isFinish = index === v.tiles.length - 1;
+        const label = isStart ? 'Mulai' : isFinish ? 'Selesai' : (TILE_LABEL[type] || 'kotak');
+        const art = isStart ? TILE_START : isFinish ? TILE_FINISH : (TILE_ART[type] || TILE_ART[TILE.ANSWER]);
         const tile = h('div', {
-          class: `tile ${type}`,
+          class: `tile ${type}${isStart ? ' tile-start' : ''}${isFinish ? ' tile-finish' : ''}`,
           dataset: { index },
           role: 'img',
-          'aria-label': `${coordLabel(row, col)} · ${TILE_LABEL[type] || 'kotak'}`,
+          'aria-label': `${coordLabel(row, col)} · ${label}`,
         },
           h('span', { class: 'coord', 'aria-hidden': 'true', text: coordLabel(row, col) }),
-          h('span', { class: 'tile-art', html: TILE_ART[type] || TILE_ART[TILE.ANSWER] }),
+          h('span', { class: 'tile-art', html: art }),
         );
+        if (isStart || isFinish) {
+          tile.append(h('span', {
+            class: `tile-cap ${isStart ? 'cap-start' : 'cap-finish'}`,
+            'aria-hidden': 'true',
+            text: isStart ? 'Mulai' : 'Selesai',
+          }));
+        } else {
+          tile.append(h('span', {
+            class: `tile-dir dir-${tileDir(row, col, v.n)}`,
+            'aria-hidden': 'true',
+            html: TILE_CHEVRON,
+          }));
+        }
         const pawns = h('div', { class: 'pawns' });
         for (const p of v.players) {
           let pos = p.pos;
