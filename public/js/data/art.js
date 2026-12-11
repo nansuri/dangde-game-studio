@@ -437,6 +437,18 @@ export const ART = {
     + `<ellipse cx="52" cy="64" rx="6.5" ry="4.5" fill="#ffc0dc"/>`
     + `<circle cx="34" cy="60" r="4" fill="#ffb3c7" opacity=".7"/><circle cx="70" cy="60" r="4" fill="#ffb3c7" opacity=".7"/>`,
   ),
+
+  // ===== End-of-game celebration =====
+  piala: wrap(
+    `<path d="M30 16 h40 v14 a20 20 0 0 1 -40 0 z" fill="#ffd166" stroke="#e0a92e" stroke-width="2"/>`
+    + `<path d="M30 20 h-8 a10 12 0 0 0 10 14" fill="none" stroke="#e0a92e" stroke-width="3.5"/>`
+    + `<path d="M70 20 h8 a10 12 0 0 1 -10 14" fill="none" stroke="#e0a92e" stroke-width="3.5"/>`
+    + `<rect x="45" y="46" width="10" height="14" rx="2" fill="#e0a92e"/>`
+    + `<rect x="34" y="58" width="32" height="8" rx="3" fill="#ffd166" stroke="#e0a92e" stroke-width="2"/>`
+    + `<rect x="28" y="66" width="44" height="10" rx="4" fill="#e0a92e"/>`
+    + `<path d="M50 22 l3.2 6.4 -3.2 6.4 -3.2 -6.4 z" fill="#fff6d6"/>`
+    + `<circle cx="41" cy="27" r="2.3" fill="#fff6d6"/><circle cx="59" cy="27" r="2.3" fill="#fff6d6"/>`,
+  ),
 };
 
 /** Look up an illustration by id (empty string when unknown). */

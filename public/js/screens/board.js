@@ -508,9 +508,9 @@ export function renderBoard(root, params, app) {
   // ===================== FINISH =====================
   function finish() {
     if (closed) return;
+    // Victory jingle here; the end screen's celebration pop-up announces who won
+    // (so the two lines don't talk over each other).
     audio.sfx.win();
-    const winner = view().players.find((p) => p.id === view().winnerId);
-    audio.speak(`${winner ? winner.name : 'Pemain'} menang! Selamat!`);
     setTimeout(() => { app.go('end', { view: view() }); }, 900);
   }
 

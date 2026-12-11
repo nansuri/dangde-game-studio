@@ -5,6 +5,7 @@ import { hasVoiceAsset, playSoundAsset, playVoiceAsset, preloadAudioAssets, stop
 let enabled = true;
 let preferredVoice = null;
 let speechTimer = null;
+let musicTimer = null;
 
 function loadVoices() {
   if (!('speechSynthesis' in window)) return;
@@ -26,6 +27,7 @@ export function setAudioEnabled(v) {
   enabled = !!v;
   if (!enabled) {
     stopAudioAssets();
+    stopMusic();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }
 }
@@ -144,7 +146,65 @@ export const sfx = {
   recycle: () => arpeggio([440, 554, 659], { step: 0.07, type: 'sine', gain: 0.045 }),
   culture: () => arpeggio([523, 622, 698, 784], { step: 0.075, duration: 0.12, type: 'triangle', gain: 0.045 }),
   listen: () => { tone(660, 0.12, 'sine', 0.04); tone(990, 0.14, 'sine', 0.04, 0.11); },
+  // A rising "ta-daa!" for the end-of-game congratulation.
+  fanfare: () => {
+    tone(523, 0.22, 'triangle', 0.07);
+    tone(659, 0.22, 'triangle', 0.07, 0.12);
+    tone(784, 0.22, 'triangle', 0.07, 0.24);
+    tone(1046, 0.3, 'triangle', 0.08, 0.42);
+    tone(1318, 0.5, 'triangle', 0.06, 0.66);
+  },
 };
+
+// --- Celebration music (WebAudio, no external assets) --------------------
+// A short, cheerful loop scheduled with the same oscillator helper as the SFX.
+// Melodies are [frequency, beats] pairs; 0 Hz is a rest.
+const MELODIES = {
+  celebrate: {
+    tempo: 132,
+    type: 'triangle',
+    gain: 0.05,
+    notes: [
+      [523, 1], [659, 1], [784, 1], [1046, 1],
+      [880, 1], [784, 1], [1046, 2],
+      [784, 1], [880, 1], [1046, 1], [1175, 1],
+      [1046, 2], [0, 2],
+      [784, 1], [880, 1], [1046, 1], [1318, 1],
+      [1175, 1], [1046, 1], [880, 1], [784, 1],
+      [880, 1], [784, 1], [659, 2],
+      [523, 1], [659, 1], [784, 1], [1046, 1],
+      [1046, 4],
+    ],
+  },
+};
+
+/** Play a looping background melody (e.g. the celebration tune). */
+export function playMusic(id = 'celebrate') {
+  if (!enabled) return;
+  const ac = audioCtx();
+  if (!ac) return;
+  stopMusic();
+  const mel = MELODIES[id];
+  if (!mel) return;
+  const beat = 60 / mel.tempo;
+  const cycle = mel.notes.reduce((sum, n) => sum + n[1], 0) * beat;
+  const schedule = () => {
+    if (!enabled || !ctx) return;
+    let t = 0;
+    for (const [freq, beats] of mel.notes) {
+      const dur = beats * beat;
+      if (freq > 0) tone(freq, dur * 0.9, mel.type, mel.gain, t);
+      t += dur;
+    }
+    musicTimer = setTimeout(schedule, cycle * 1000);
+  };
+  schedule();
+}
+
+/** Stop any looping background melody. */
+export function stopMusic() {
+  if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; }
+}
 
 /** Resume audio context on first user gesture (mobile autoplay policy). */
 export function unlockAudio() {

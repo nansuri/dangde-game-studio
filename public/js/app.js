@@ -47,14 +47,15 @@ export const app = {
     }
     this._cleanup = null;
     audio.stopSpeaking();
+    audio.stopMusic();
 
     // Safety: close any open modal and unlock page scroll on navigation.
     const modalRoot = document.getElementById('modal-root');
     if (modalRoot) { clear(modalRoot); modalRoot.classList.remove('open'); }
     document.body.classList.remove('modal-open');
 
-    // Safety: dismiss any lingering centre pop-ups (dice roll / event moment).
-    document.querySelectorAll('.dice-overlay, .moment-overlay').forEach((el) => el.remove());
+    // Safety: dismiss any lingering centre pop-ups (dice roll / moment / celebration).
+    document.querySelectorAll('.dice-overlay, .moment-overlay, .celebrate-overlay').forEach((el) => el.remove());
 
     clear(this.root);
     this.host = h('div', { class: 'screen' });

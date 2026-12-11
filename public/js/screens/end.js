@@ -1,6 +1,7 @@
 // screens/end.js — end-of-match podium & badges.
 import { h } from '../ui.js';
 import * as audio from '../audio.js';
+import { showCelebration } from '../celebrate.js';
 
 const BADGES = [
   { id: 'bintang', label: 'Bintang Matematika', emoji: '🌟', desc: 'Paling banyak mengumpulkan bintang' },
@@ -16,6 +17,13 @@ export function renderEnd(root, params, app) {
 
   const ordered = [podium[1], podium[0], podium[2]]; // 2nd, 1st, 3rd for visual
   const order = ['p2', 'p1', 'p3'];
+
+  // "Main Lagi" re-opens the same match when we know it, else the setup screen.
+  const replay = () => {
+    audio.sfx.click();
+    if (params.replay) app.go(params.replay.name, params.replay.params || {});
+    else app.go('sandbox', {});
+  };
 
   const podiumEl = h('div', { class: 'podium' });
   ordered.forEach((p, i) => {
@@ -55,12 +63,7 @@ export function renderEnd(root, params, app) {
       h('p', { class: 'muted', text: 'Selamat untuk semua pemain!' }),
       podiumEl,
       h('div', { class: 'row', style: { justifyContent: 'center' } },
-        h('button', { class: 'btn primary big', text: '🔁 Main Lagi', onclick: () => {
-          audio.sfx.click();
-          const replay = params.replay;
-          if (replay) app.go(replay.name, replay.params || {});
-          else app.go('sandbox', {});
-        } }),
+        h('button', { class: 'btn primary big', text: '🔁 Main Lagi', onclick: replay }),
         h('button', { class: 'btn ghost big', text: '🏠 Kembali ke Beranda', onclick: () => { audio.sfx.click(); app.go('home'); } }),
       ),
     ),
@@ -71,5 +74,13 @@ export function renderEnd(root, params, app) {
   );
 
   const winner = podium[0];
-  audio.speak(`Permainan selesai! ${winner ? winner.name + ' juara pertama!' : ''} Selamat semuanya!`);
+  // Congratulation pop-up (confetti + celebration music) over the podium; the
+  // player taps "Lihat Papan Juara" to reveal the results behind it.
+  showCelebration({ winner, replay: true }).then((action) => {
+    if (action === 'replay') replay();
+  });
+  // Let the fanfare open before the winner is announced aloud.
+  audio.speak(`Permainan selesai! ${winner ? winner.name + ' juara pertama!' : ''} Selamat semuanya!`, { delay: 1100 });
+
+  return () => { audio.stopMusic(); };
 }

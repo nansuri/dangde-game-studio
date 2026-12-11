@@ -37,8 +37,9 @@ Port is set with `PORT` (default 8080 for `npm start`/`run-local.sh`; the Docker
 - `public/js/data/art.js` — hand-drawn inline-SVG illustrations (`ART`, `art(id)`, `clockSVG(h,m)`) so kids aren't confused by ambiguous emoji; used by `common.js`, several mini-games, and the dashboard (`screens/home.js`).
 - `public/js/data/doa.js` — the doa list (Arabic + latin + meaning), shared by the mini-game and the audio generator.
 - `public/js/minigames/` — one module per mini-game + `common.js` helpers (`choice`, `orderChallenge`, `narrateBar`).
-- `public/js/ui.js` — DOM helpers (`h`, `clear`, `openModal`, `toast`, `shuffle`, `randInt`, `pick`, `AVATARS`).
-- `public/js/audio.js` — narration + SFX. `narrate(id, fallback)`/`sound(id, fallback)` play local assets from `public/audio/` when present, else device Web Speech / WebAudio. `audioAssets.js` + the generated `audioAssetManifest.js` back it; generate assets (free) with `npm run audio:generate` (`--provider=gtts` default, `--provider=say` offline on macOS, `elevenlabs` optional).
+- `public/js/ui.js` — DOM helpers (`h`, `clear`, `openModal`, `toast`, `showMoment`, `shuffle`, `randInt`, `pick`, `AVATARS`).
+- `public/js/celebrate.js` — the end-of-game congratulation pop-up (`showCelebration`): full-screen confetti + trophy overlay with a celebration tune, shown when a match finishes. Dismisses to reveal the podium.
+- `public/js/audio.js` — narration + SFX + music. `narrate(id, fallback)`/`sound(id, fallback)` play local assets from `public/audio/` when present, else device Web Speech / WebAudio. `playMusic(id)`/`stopMusic()` run a looping WebAudio tune (the `celebrate` melody); `sfx.fanfare()` opens the win. `audioAssets.js` + the generated `audioAssetManifest.js` back the asset side; generate assets (free) with `npm run audio:generate` (`--provider=gtts` default, `--provider=say` offline on macOS, `elevenlabs` optional).
 - `public/js/net.js` — WebSocket client for online rooms.
 - `public/sw.js` — **generated** offline service worker (PWA). Edit `scripts/generate-sw.mjs`, then run `npm run sw`. Never hand-edit `sw.js`.
 - `docs/` — product docs: `mvp-plan.md` (PRD), `mini-games/trick-or-answer/` (one `.md` per mini-game + `README.md` index), `catalog-games/` (one `.md` per catalog card + `README.md` index).

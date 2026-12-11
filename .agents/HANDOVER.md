@@ -56,7 +56,8 @@ public/
     app.js                    # router + shell; SCREENS map; app.go(name, params); topbar + ☰ main menu
     engine.js                 # SHARED, DOM-FREE game engine (browser + node)
     ui.js                     # DOM helpers: h, clear, openModal, toast, showMoment, shuffle, randInt, pick, AVATARS
-    audio.js                  # narration + sfx; narrate()/sound() prefer local assets, else Web Speech/WebAudio
+    celebrate.js              # end-of-game congratulation pop-up: showCelebration() = confetti + trophy + music
+    audio.js                  # narration + sfx + looping music; narrate()/sound() prefer local assets, else Web Speech/WebAudio
     audioAssets.js            # plays local MP3 assets; preload/stop; reads the manifest
     audioAssetManifest.js     # GENERATED id -> /audio/* map (npm run audio:generate)
     net.js                    # WebSocket client (OnlineSession)
@@ -70,7 +71,7 @@ public/
       home.js                 # dashboard: hero + featured row + age-filtered game library (CATALOG array)
       sandbox.js              # guided match setup (players, board, play mode, online lobby)
       board.js                # the board game screen (the core)
-      end.js                  # podium + badges
+      end.js                  # victory podium + badges; opens the congratulation pop-up (celebrate.js)
       macro/                  # catalog titles with their own screens, wrapping the mini-game library
         common.js             # playerSetup(), runChallenge(), pickGame(), toEnd()
         kereta.js             # Petualangan Kereta Nusantara (screen: 'kereta')
@@ -146,6 +147,12 @@ Mini-game *rendering* always happens on the active player's device; only the **o
   centred card (`.moment-overlay` / `.moment-card`, `kind`: `good` | `star` | `warn` | `info`) that pops
   in and auto-dismisses (tap to continue). `board.js` wraps it in `flash()` so the same line is mirrored
   in the side log (`infoEl`). Navigating away sweeps stray `.dice-overlay` / `.moment-overlay` in `app.go`.
+- **End-of-game celebration** (`public/js/celebrate.js`): when a match finishes, `screens/end.js`
+  opens `showCelebration({ winner, replay })` — a full-screen `.celebrate-overlay` with falling
+  `.confetti-piece` (CSS `confettiFall`, hidden under `prefers-reduced-motion`) over a `.celebrate-card`
+  (animated trophy + `Selamat!` + winner chip + stars). It plays `audio.sfx.fanfare()` then the looping
+  `audio.playMusic('celebrate')`, resolving `'primary'` (see podium) or `'replay'`; the tune stops on
+  dismiss/navigation. The `piala` trophy is inline SVG from `data/art.js` (emoji fallback).
 - **Board tiles** (`screens/board.js` + `styles.css`): each tile is a raised "card" (per-type gradient,
   top sheen, `border-radius: 22%`, soft shadow) with **inline-SVG art** (`TILE_ART` — a question badge,
   ladder, gift and star) instead of emoji, plus an `aria-label` (`TILE_LABEL`).
@@ -256,7 +263,8 @@ Per-game reference docs live in `docs/mini-games/trick-or-answer/`.
 | Add a trick card | `TRICKS` array in `engine.js` (then handle any new `effect` in `applyTrick`). |
 | Change scoring/win rules | `Game` methods in `engine.js`. |
 | Add stickers/badges | `BADGES` in `screens/end.js`. |
-| Add SFX | WebAudio: `audio.js` (`sfx`). Recorded: add to `SOUND_PROMPTS` in `scripts/generate-audio-assets.mjs` and call `audio.sound(id, fallback)`. |
+| Change the end-of-game celebration | `showCelebration()` in `celebrate.js` (+ its `.celebrate-*` styles) and the `.then()` branch in `screens/end.js`; sounds live in `audio.js` (`sfx.fanfare`, `MELODIES`). |
+| Add SFX or music | WebAudio: `sfx` / `MELODIES` + `playMusic`/`stopMusic` in `audio.js`. Recorded: add to `SOUND_PROMPTS` in `scripts/generate-audio-assets.mjs` and call `audio.sound(id, fallback)`. |
 | Change offline caching / PWA | `scripts/generate-sw.mjs` → `npm run sw` (never edit `public/sw.js`). |
 | Tune tablet layout/touch | the "iPad / tablet & touch optimizations" block in `styles.css`. |
 | Add an online server message | `server.js` `wsc.on('message')` switch + a handler in `screens/board.js`. |

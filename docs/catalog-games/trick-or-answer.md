@@ -21,7 +21,8 @@ A digital *snakes & ladders* game fully in Bahasa Indonesia. Players roll the di
 - **Kotak Kejutan** (~15%) — a playful party/action card.
 - **Kotak Istirahat** (~10%) — a safe resting spot.
 
-Reach the finish tile first to win; the end screen shows 1st–3rd place podiums and bonus badges.
+Reach the finish tile first to win; a confetti **celebrations pop-up** announces the champion with a
+short tune, then the end screen shows 1st–3rd place podiums and bonus badges.
 
 ## Modes
 

@@ -120,6 +120,27 @@ const endView = game.view();
 const endRoot = newRoot();
 renderEnd(endRoot, { view: endView }, app);
 check('end shows podium', endRoot.querySelectorAll('.podium .place').length > 0);
+{
+  const overlay = document.body.querySelector('.celebrate-overlay');
+  check('end shows a congratulation pop-up', !!overlay);
+  check('congratulation pop-up has confetti + trophy',
+    !!overlay && overlay.querySelectorAll('.confetti-piece').length > 0 && !!overlay.querySelector('.celebrate-trophy'));
+  check('congratulation pop-up names the champion',
+    !!overlay && /Juara 1/.test(overlay.querySelector('.celebrate-winner')?.textContent || ''));
+  check('congratulation pop-up has a see-podium button',
+    !!overlay?.querySelector('.celebrate-actions .btn.primary'));
+  overlay?.querySelector('.celebrate-actions .btn.primary')?.click();
+  check('tapping the pop-up starts dismissing it',
+    document.body.querySelector('.celebrate-overlay')?.classList.contains('closing'));
+  document.body.querySelectorAll('.celebrate-overlay').forEach((el) => el.remove());
+}
+{
+  const audio = await import('../public/js/audio.js');
+  check('audio exposes a fanfare + music controls',
+    typeof audio.sfx?.fanfare === 'function'
+    && typeof audio.playMusic === 'function'
+    && typeof audio.stopMusic === 'function');
+}
 
 cleanup();
 check('board cleanup tears down the dice pop-up', !document.body.querySelector('.dice-overlay'));
