@@ -1346,6 +1346,19 @@ h1, h2, h3 { letter-spacing: -0.015em; line-height: 1.18; }
 .subgame-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .subgame-name { font-size: .95rem; }
 .subgame-detail { margin: 2px 0 0; color: var(--muted); font-size: .86rem; font-weight: 600; line-height: 1.45; }
+.subgame-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.subgame-stat {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  font-size: .76rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.subgame-stat-icon { font-size: .82rem; line-height: 1; }
+.subgame-stat-value { color: var(--primary-dark); font-weight: 900; }
 
 .guide-tip { margin-top: 22px; }
 

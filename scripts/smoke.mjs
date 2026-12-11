@@ -83,7 +83,7 @@ console.log('\n— parent guide —');
 {
   const { renderParents } = await import('../public/js/screens/parents.js');
   const { MINIGAMES, SUBJECTS } = await import('../public/js/data/minigames.js');
-  const { PARENT_GUIDE_BY_ID } = await import('../public/js/data/parentGuide.js');
+  const { PARENT_GUIDE, PARENT_GUIDE_BY_ID } = await import('../public/js/data/parentGuide.js');
   const prRoot = newRoot();
   renderParents(prRoot, {}, app);
 
@@ -98,6 +98,12 @@ console.log('\n— parent guide —');
     cards.every((c) => [...c.querySelectorAll('.subgame')].every((s) =>
       !!s.querySelector('.subgame-name')?.textContent && !!s.querySelector('.subgame-detail')?.textContent
       && !!s.querySelector('.badge.age')?.textContent)));
+  check('each sub-mini-game states its questions per round and variation count',
+    PARENT_GUIDE.flatMap((g) => g.levels).every((l) => !!l.soal && !!l.variasi)
+    && cards.every((c) => [...c.querySelectorAll('.subgame')].every((s) => {
+      const stats = [...s.querySelectorAll('.subgame-stat .subgame-stat-value')].map((el) => el.textContent.trim());
+      return stats.length === 2 && stats.every(Boolean);
+    })));
   check('parent guide has a subject filter', prRoot.querySelectorAll('.guide-filter .age-chip').length === SUBJECTS.length + 1);
 
   // Saring menurut mata pelajaran mempersempit daftar.
@@ -275,11 +281,13 @@ const { renderKereta } = await import('../public/js/screens/macro/kereta.js');
 const { renderPasar } = await import('../public/js/screens/macro/pasar.js');
 const { renderKebunAjaib } = await import('../public/js/screens/macro/kebunAjaib.js');
 const { renderBenteng } = await import('../public/js/screens/macro/benteng.js');
+const { renderPasangRasa } = await import('../public/js/screens/macro/pasangRasa.js');
 const macroCases = [
-  { name: 'kereta', render: renderKereta, board: '.train-track', count: 12 },
-  { name: 'pasar', render: renderPasar, board: '.market-grid', count: 16 },
-  { name: 'kebun-ajaib', render: renderKebunAjaib, board: '.garden-grid', count: 6 },
-  { name: 'benteng', render: renderBenteng, board: '.hex-board', count: 19 },
+  { name: 'kereta', render: renderKereta, board: '.train-track', child: '.station', count: 12 },
+  { name: 'pasar', render: renderPasar, board: '.market-grid', child: '.stall', count: 16 },
+  { name: 'kebun-ajaib', render: renderKebunAjaib, board: '.garden-grid', child: '.garden-spot', count: 6 },
+  { name: 'benteng', render: renderBenteng, board: '.hex-board', child: '.hex', count: 19 },
+  { name: 'pasang-rasa', render: renderPasangRasa, board: '.taste-grid', child: '.taste-card', count: 6 },
 ];
 for (const mc of macroCases) {
   const r = newRoot();
@@ -288,7 +296,7 @@ for (const mc of macroCases) {
   const startBtn = r.querySelector('.macro-actions .btn');
   check(`${mc.name} setup renders`, !threw && !!startBtn);
   if (startBtn) startBtn.click();
-  const els = r.querySelector(`${mc.board}`)?.querySelectorAll(mc.name === 'kereta' ? '.station' : mc.name === 'pasar' ? '.stall' : mc.name === 'kebun-ajaib' ? '.garden-spot' : '.hex');
+  const els = r.querySelector(`${mc.board}`)?.querySelectorAll(mc.child);
   check(`${mc.name} board renders`, (els?.length || 0) >= mc.count);
 }
 

@@ -63,7 +63,7 @@ public/
     musicAssets.js            # GENERATED music id -> /audio/music/* map (npm run music:generate)
     net.js                    # WebSocket client (OnlineSession)
     data/minigames.js         # registry of all 15 mini-games
-    data/parentGuide.js       # parent-facing copy + each mini-game's sub-levels (sub-mini-games)
+    data/parentGuide.js       # parent-facing copy + each mini-game's sub-levels, with soal-per-babak & variasi counts
     data/art.js               # hand-drawn inline-SVG illustrations (ART map, art(), clockSVG()) used instead of emoji
     minigames/
       common.js               # choice(...), orderChallenge(...), narrateBar(...), artFigure(...)
@@ -74,7 +74,7 @@ public/
       sandbox.js              # guided match setup (players, board, play mode, online lobby)
       board.js                # the board game screen (the core)
       end.js                  # victory podium + badges; opens the congratulation pop-up (celebrate.js)
-      parents.js              # "Panduan Orang Tua": lists every mini-game + its sub-mini-games (screen: 'parents')
+      parents.js              # "Panduan Orang Tua": lists every mini-game + its sub-mini-games, each with soal/babak & variasi (screen: 'parents')
       macro/                  # catalog titles with their own screens, wrapping the mini-game library
         common.js             # playerSetup(), runChallenge(), pickGame(), toEnd()
         kereta.js             # Petualangan Kereta Nusantara (screen: 'kereta')

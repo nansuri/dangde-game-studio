@@ -30,7 +30,7 @@ export function renderParents(root, _params, _app) {
       fact(String(SUBJECTS.length), 'mata pelajaran'),
       fact('0', 'iklan & data pribadi', 'safe'),
     ),
-    h('p', { class: 'guide-note', text: 'Tingkat kesulitan mengikuti Kelas/usia yang dipilih saat menyiapkan pemain (TK, 1 SD, atau 2 SD). Pada kotak tangga, pertanyaan memakai versi yang lebih menantang.' }),
+    h('p', { class: 'guide-note', text: 'Tingkat kesulitan mengikuti Kelas/usia yang dipilih saat menyiapkan pemain (TK, 1 SD, atau 2 SD). Pada kotak tangga, pertanyaan memakai versi yang lebih menantang dan dimainkan dua babak berturut-turut.' }),
   );
 
   const filterBar = h('div', { class: 'age-bar guide-filter', role: 'group', 'aria-label': 'Saring menurut mata pelajaran' });
@@ -52,6 +52,7 @@ export function renderParents(root, _params, _app) {
       h('div', null,
         h('strong', { text: 'Cara membaca daftar ini' }),
         h('p', { text: 'Tiap kartu adalah satu mini-game. Di bawahnya tercantum tingkatan yang muncul otomatis sesuai tingkat pemain — mulai dari yang paling mudah sampai yang paling menantang.' }),
+        h('p', { text: 'Satu "babak" = sekali sub-mini-game muncul. 📝 menunjukkan jumlah soal tiap babak, dan 🎲 menunjukkan berapa banyak variasi soal yang tersedia ("acak" berarti soalnya dibuat berbeda setiap kali main).' }),
       ),
     ),
   );
@@ -85,6 +86,13 @@ function fact(value, label, kind = '') {
   return h('span', { class: `stat-chip ${kind}`.trim() }, h('strong', { text: value }), h('span', { text: ` ${label}` }));
 }
 
+function subgameStat(icon, value, title) {
+  return h('span', { class: 'subgame-stat', title },
+    h('span', { class: 'subgame-stat-icon', 'aria-hidden': 'true', text: icon }),
+    h('span', { class: 'subgame-stat-value', text: value }),
+  );
+}
+
 function guideCard(mg) {
   const guide = PARENT_GUIDE_BY_ID[mg.id] || { skill: '', summary: '', levels: [] };
   const levels = guide.levels || [];
@@ -110,6 +118,10 @@ function guideCard(mg) {
           h('span', { class: 'badge age', text: l.tiers }),
         ),
         h('p', { class: 'subgame-detail', text: l.detail }),
+        (l.soal || l.variasi) ? h('div', { class: 'subgame-stats' },
+          l.soal ? subgameStat('📝', l.soal, 'Jumlah soal tiap babak') : null,
+          l.variasi ? subgameStat('🎲', l.variasi, l.variasi === 'acak' || l.variasi.includes('acak') ? 'Soal acak: dibuat berbeda setiap kali main' : 'Banyak variasi soal yang tersedia') : null,
+        ) : null,
       ),
     ))),
   );
