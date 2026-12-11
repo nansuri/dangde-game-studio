@@ -6,6 +6,7 @@ import { renderHome } from './screens/home.js';
 import { renderSandbox } from './screens/sandbox.js';
 import { renderBoard } from './screens/board.js';
 import { renderEnd } from './screens/end.js';
+import { renderParents } from './screens/parents.js';
 import { renderKereta } from './screens/macro/kereta.js';
 import { renderPasar } from './screens/macro/pasar.js';
 import { renderKebunAjaib } from './screens/macro/kebunAjaib.js';
@@ -20,6 +21,7 @@ const SCREENS = {
   sandbox: renderSandbox,
   board: renderBoard,
   end: renderEnd,
+  parents: renderParents,
   kereta: renderKereta,
   pasar: renderPasar,
   'kebun-ajaib': renderKebunAjaib,
@@ -137,6 +139,7 @@ function openMainMenu(appRef) {
     ),
     menuLink('🏠', 'Beranda', 'Lihat permainan pilihan', () => appRef.go('home'), modal),
     menuLink('🚀', 'Mulai permainan', 'Atur pemain dan papan', () => appRef.go('sandbox', { gameId: 'trick-or-answer' }), modal),
+    menuLink('👪', 'Panduan orang tua', 'Semua mini-game & sub-mini-game beserta manfaatnya', () => appRef.go('parents'), modal),
     menuLink('🔊', 'Dengarkan sapaan', 'Nyalakan narasi singkat', () => audio.narrate('greetMenu', 'Halo teman Dangde! Pilih mulai permainan untuk memulai petualanganmu.'), modal, false),
     menuLink('🎵', audio.isMusicEnabled() ? 'Matikan musik latar' : 'Nyalakan musik latar', 'Lagu ceria saat bermain', () => {
       const next = audio.setMusicEnabled(!audio.isMusicEnabled());

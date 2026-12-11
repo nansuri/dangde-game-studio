@@ -1262,3 +1262,95 @@ h1, h2, h3 { letter-spacing: -0.015em; line-height: 1.18; }
 .quick-start-emoji { border-radius: 16px; }
 .dashboard-tip { background: #eaf5f0; color: #215a4a; border: 1.5px solid #d6eae2; }
 
+/* =========================================================================
+   Parent guide — a calm, readable reference for grown-ups
+   ========================================================================= */
+.guide-intro {
+  padding: clamp(18px, 3vw, 28px);
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+.guide-intro h1 { margin: 12px 0 6px; font-size: clamp(1.5rem, 3.4vw, 2rem); }
+.guide-intro > p { margin: 0; max-width: 62ch; color: var(--muted); font-weight: 600; }
+.guide-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.guide-note {
+  margin-top: 16px;
+  padding: 11px 15px;
+  border-radius: var(--radius-xs);
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: .88rem;
+  font-weight: 650;
+}
+
+.guide-list { margin-top: 26px; }
+.guide-filter { margin-top: 12px; }
+.guide-chip-emoji { font-size: 1.05rem; }
+
+.mg-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+.mg-guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 18px 16px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-left: 6px solid var(--mg-accent, var(--primary));
+  box-shadow: var(--shadow-card);
+}
+.mg-guide-head { display: flex; align-items: center; gap: 12px; }
+.mg-guide-emoji {
+  width: 52px; height: 52px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  font-size: 1.8rem;
+  border-radius: 16px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.mg-guide-titles { min-width: 0; }
+.mg-guide-titles h3 { margin: 0; font-size: 1.12rem; }
+.mg-guide-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 5px; }
+.mg-guide-count { font-size: .78rem; font-weight: 800; color: var(--muted); }
+.mg-guide-summary { margin: 0; color: var(--muted); font-size: .92rem; font-weight: 600; }
+.mg-guide-skill { margin: 0; font-size: .88rem; }
+.mg-guide-skill strong { color: var(--primary-dark); }
+
+.subgame-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.subgame {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+}
+.subgame-index {
+  flex: 0 0 auto;
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--mg-accent, var(--primary));
+  color: #fff;
+  font-weight: 900;
+  font-size: .82rem;
+}
+.subgame-body { min-width: 0; }
+.subgame-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.subgame-name { font-size: .95rem; }
+.subgame-detail { margin: 2px 0 0; color: var(--muted); font-size: .86rem; font-weight: 600; line-height: 1.45; }
+
+.guide-tip { margin-top: 22px; }
+
+@media (max-width: 640px) {
+  .mg-guide-grid { grid-template-columns: 1fr; }
+}
+
+

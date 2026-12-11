@@ -34,8 +34,9 @@ Port is set with `PORT` (default 8080 for `npm start`/`run-local.sh`; the Docker
 - `server.js` — static file server + WebSocket rooms (online play). Imports the shared engine.
 - `public/js/engine.js` — **shared, DOM-free game engine** (board generation, tiles, turns, dice, win/podium). Used by both the browser (pass-and-play) and the Node server (online). Keep it DOM-free.
 - `public/js/app.js` — router/shell. `SCREENS` maps a route name → renderer; `app.go(name, params)`.
-- `public/js/screens/` — `home`, `sandbox`, `board`, `end`, plus `macro/` (the four V2 catalog games and three Main Sendiri solo games; `solo.js` holds their shared helpers).
+- `public/js/screens/` — `home`, `sandbox`, `board`, `end`, `parents` (the parent-facing mini-game/sub-mini-game guide), plus `macro/` (the four V2 catalog games and three Main Sendiri solo games; `solo.js` holds their shared helpers).
 - `public/js/data/minigames.js` — the registry of all 15 mini-games (id/title/emoji/subject/color).
+- `public/js/data/parentGuide.js` — parent-facing copy + the sub-levels ("sub-mini-games") of each mini-game, keyed by the same ids as `MINIGAMES`; rendered by `screens/parents.js`. Keep in sync when a mini-game gains a variant.
 - `public/js/data/art.js` — hand-drawn inline-SVG illustrations (`ART`, `art(id)`, `clockSVG(h,m)`) so kids aren't confused by ambiguous emoji; used by `common.js`, several mini-games, and the dashboard (`screens/home.js`).
 - `public/js/data/doa.js` — the doa list (Arabic + latin + meaning), shared by the mini-game and the audio generator.
 - `public/js/minigames/` — one module per mini-game + `common.js` helpers (`choice`, `orderChallenge`, `narrateBar`).

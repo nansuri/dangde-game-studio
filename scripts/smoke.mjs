@@ -78,6 +78,39 @@ renderSandbox(sbRoot, {}, app);
 check('sandbox has player rows', sbRoot.querySelectorAll('.player-row').length >= 2);
 check('sandbox has play modes', sbRoot.querySelectorAll('.mode-card').length === 2);
 
+console.log('\n— parent guide —');
+{
+  const { renderParents } = await import('../public/js/screens/parents.js');
+  const { MINIGAMES, SUBJECTS } = await import('../public/js/data/minigames.js');
+  const { PARENT_GUIDE_BY_ID } = await import('../public/js/data/parentGuide.js');
+  const prRoot = newRoot();
+  renderParents(prRoot, {}, app);
+
+  const cards = [...prRoot.querySelectorAll('.mg-guide-card')];
+  check('parent guide lists every mini-game', cards.length === MINIGAMES.length);
+  check('every mini-game shows at least one sub-mini-game',
+    cards.length === MINIGAMES.length && cards.every((c) => c.querySelectorAll('.subgame').length >= 1));
+  check('every mini-game has a parent-guide entry',
+    MINIGAMES.every((m) => (PARENT_GUIDE_BY_ID[m.id]?.levels?.length || 0) >= 1)
+    && Object.keys(PARENT_GUIDE_BY_ID).length === MINIGAMES.length);
+  check('each sub-mini-game names its level and what it teaches',
+    cards.every((c) => [...c.querySelectorAll('.subgame')].every((s) =>
+      !!s.querySelector('.subgame-name')?.textContent && !!s.querySelector('.subgame-detail')?.textContent
+      && !!s.querySelector('.badge.age')?.textContent)));
+  check('parent guide has a subject filter', prRoot.querySelectorAll('.guide-filter .age-chip').length === SUBJECTS.length + 1);
+
+  // Saring menurut mata pelajaran mempersempit daftar.
+  const pick = prRoot.querySelector('.guide-filter .age-chip[data-id="agama"]');
+  pick?.click();
+  const shown = [...prRoot.querySelectorAll('.mg-guide-card')];
+  check('subject filter narrows the guide',
+    shown.length > 0 && shown.length < MINIGAMES.length
+    && MINIGAMES.filter((m) => m.subject === 'agama').length === shown.length);
+  prRoot.querySelector('.guide-filter .age-chip[data-id="all"]')?.click();
+  check('clearing the filter restores every card',
+    prRoot.querySelectorAll('.mg-guide-card').length === MINIGAMES.length);
+}
+
 const cfg = {
   gridN: 8, timer: 'off', enabledGames: [],
   players: [
