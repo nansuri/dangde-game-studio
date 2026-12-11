@@ -86,12 +86,21 @@ check('board renders all tiles', boardRoot.querySelectorAll('.tile').length === 
 check('board renders pawns', boardRoot.querySelectorAll('.pawn').length === 2);
 check('board has roll control', !!boardRoot.querySelector('.controls .btn'));
 
+// Rolling opens the centred dice pop-up (assert the pre-roll frame; cleanup cancels it).
+boardRoot.querySelector('.controls .btn').click();
+const diceOverlay = document.body.querySelector('.dice-overlay');
+check('dice pop-up opens on roll', !!diceOverlay);
+check('dice pop-up shows a 3x3 pip die', diceOverlay?.querySelectorAll('.dice-pop-die .pip').length === 9);
+check('dice pop-up is tumbling', !!diceOverlay?.querySelector('.dice-pop-die.rolling'));
+check('dice pop-up names the roller', /Giliran/.test(diceOverlay?.querySelector('.dice-pop-eyebrow')?.textContent || ''));
+
 const endView = game.view();
 const endRoot = newRoot();
 renderEnd(endRoot, { view: endView }, app);
 check('end shows podium', endRoot.querySelectorAll('.podium .place').length > 0);
 
 cleanup();
+check('board cleanup tears down the dice pop-up', !document.body.querySelector('.dice-overlay'));
 
 console.log('\n— mini-games —');
 const { MINIGAMES } = await import('../public/js/data/minigames.js');

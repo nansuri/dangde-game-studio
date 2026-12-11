@@ -136,6 +136,11 @@ Mini-game *rendering* always happens on the active player's device; only the **o
   - Four multiplayer **V2** titles (`kereta`, `pasar`, `kebun-ajaib`, `benteng`).
   - Three single-player **Main Sendiri** titles (`kiko`, `pulau-bintang`, `detektif`) built on the
     shared `solo.js` helpers (age picker, star rows, and a `localStorage` progress store).
+- **Board** (`screens/board.js`): rolling shows a **centred dice pop-up** (`.dice-overlay` /
+  `.dice-pop` / `.dice-pop-die`). The die is drawn with CSS pips on a 3×3 grid (`.pip` / `.pip.on`,
+  positions from `DICE_PIPS` in `board.js`) — it tumbles, lands on the value, announces `Dadu N`, then
+  auto-closes and can be tapped to continue. The same `animateDice(value, who)` serves local and online
+  rolls; screen cleanup clears its timers and removes the overlay.
 - Modals use `openModal(render, { dismissible })` from `ui.js`, which also locks background scroll
   (`body.modal-open`). The new modal header pattern is `.menu-head` + an ✕ button.
 
@@ -261,7 +266,8 @@ Per-game reference docs live in `docs/mini-games/trick-or-answer/`.
   `.hero-stats` / `.stat-chip`, `.eyebrow`, `.quick-start-card` / `.quick-start-cta`, `.browse-card`,
   `.library-section` / `.library-head` / `.count-pill` / `.dashboard-grid` / `.library-empty`,
   `.coming-section` / `.coming-grid`, `.game-card` / `.game-card-body` / `.cover-tag`, `.setup-progress` /
-  `.setup-step`, `.choice-section`, `.mode-card`, `.age-chip`, `.main-menu` / `.menu-link`, `.catalog-drawer`.
+  `.setup-step`, `.choice-section`, `.mode-card`, `.age-chip`, `.main-menu` / `.menu-link`, `.catalog-drawer`,
+  `.dice-overlay` / `.dice-pop` / `.dice-pop-die` (the centred roll pop-up).
 - Keep everything in Bahasa Indonesia for the end user.
 
 ---

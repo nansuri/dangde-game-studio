@@ -25,12 +25,14 @@ export function renderBoard(root, params, app) {
   let busy = false;
   let unsubs = [];
   let closed = false;
+  let diceOverlay = null;    // the centred roll pop-up (see animateDice)
+  let diceIv = null;
+  let diceHold = null;
 
   // ---- DOM scaffold ----
   const turnEl = h('div', { class: 'turn-pill' });
   const scoreEl = h('div', { class: 'scoreboard' });
   const boardEl = h('div', { class: 'board-grid' });
-  const diceEl = h('div', { class: 'dice', text: '🎲' });
   const rollBtn = h('button', { class: 'btn primary big', text: '🎲 Kocok Dadu' });
   const infoEl = h('div', { class: 'feedback' });
   const waitingEl = h('div', { class: 'waiting-overlay', style: { display: 'none' } });
@@ -39,7 +41,7 @@ export function renderBoard(root, params, app) {
     h('div', { class: 'board-stage' }, boardEl, waitingEl),
   );
   const boardSide = h('div', { class: 'board-side' },
-    h('div', { class: 'controls' }, diceEl, rollBtn),
+    h('div', { class: 'controls' }, rollBtn),
     infoEl,
   );
   const wrap = h('div', { class: 'board-wrap' }, boardMain, boardSide);
@@ -140,24 +142,61 @@ export function renderBoard(root, params, app) {
   function hideWaiting() { waitingEl.style.display = 'none'; }
 
   // ===================== ANIMATION =====================
-  function animateDice(value) {
+  // Roll the die in a big pop-up in the middle of the screen, then resolve once
+  // the result has been shown (tap to continue early).
+  function animateDice(value, who) {
     return new Promise((resolve) => {
-      diceEl.classList.add('rolling');
+      const pips = Array.from({ length: 9 }, () => h('span', { class: 'pip' }));
+      const die = h('div', { class: 'dice-pop-die' }, pips);
+      const eyebrow = h('div', { class: 'dice-pop-eyebrow', text: turnLabel(who) });
+      const result = h('div', { class: 'dice-pop-result', 'aria-live': 'polite' });
+      const hint = h('div', { class: 'dice-pop-hint' });
+      const overlay = h('div', { class: 'dice-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Kocok dadu' },
+        h('div', { class: 'dice-pop' }, eyebrow, die, result, hint),
+      );
+      paintDie(pips, 1 + Math.floor(Math.random() * 6));
+      document.body.append(overlay);
+      diceOverlay = overlay;
       audio.sfx.dice();
-      let ticks = 0;
-      const faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
-      const iv = setInterval(() => {
-        diceEl.textContent = faces[Math.floor(Math.random() * 6)];
-        ticks++;
-        if (ticks >= 8) {
-          clearInterval(iv);
-          diceEl.classList.remove('rolling');
-          diceEl.textContent = faces[value - 1] || String(value);
-          audio.speak(`Dadu ${value}`);
+
+      let settled = false;
+      const close = () => {
+        if (settled) return;
+        settled = true;
+        diceIv = null;
+        if (diceHold) { clearTimeout(diceHold); diceHold = null; }
+        overlay.classList.add('closing');
+        setTimeout(() => {
+          overlay.remove();
+          if (diceOverlay === overlay) diceOverlay = null;
           resolve();
-        }
-      }, 90);
+        }, 170);
+      };
+
+      // Tumble for a beat, then settle on the real value.
+      die.classList.add('rolling');
+      let ticks = 0;
+      diceIv = setInterval(() => {
+        paintDie(pips, 1 + Math.floor(Math.random() * 6));
+        ticks += 1;
+        if (ticks < 9) return;
+        clearInterval(diceIv);
+        diceIv = null;
+        die.classList.remove('rolling');
+        paintDie(pips, value);
+        die.classList.add('landed');
+        eyebrow.textContent = who ? `${who.avatar || '🎲'} ${who.name}`.trim() : 'Hasil dadu';
+        result.textContent = `Dadu ${value}`;
+        hint.textContent = 'Ketuk untuk lanjut';
+        audio.speak(`Dadu ${value}`);
+        diceHold = setTimeout(close, 1100);
+        overlay.addEventListener('click', close);
+      }, 75);
     });
+  }
+
+  function turnLabel(who) {
+    return who ? `Giliran ${who.name} ${who.avatar || ''}`.trim() : 'Kocok dadu!';
   }
 
   async function animateMove(playerId, path, startPos) {
@@ -182,7 +221,7 @@ export function renderBoard(root, params, app) {
     const startPos = mover.pos;
     const roll = game.roll();
     if (!roll) { busy = false; updateControls(); return; }
-    await animateDice(roll.value);
+    await animateDice(roll.value, mover);
     if (roll.win) {
       await animateMove(mover.id, roll.path, startPos);
       busy = false;
@@ -342,7 +381,7 @@ export function renderBoard(root, params, app) {
       if (m.view) { game.applyView(m.view); render(); }
       const mover = view().players[view().turn];
       const startPos = mover.pos;
-      await animateDice(m.roll.value);
+      await animateDice(m.roll.value, mover);
       if (m.roll.win) {
         await animateMove(mover.id, m.roll.path, startPos);
         return;
@@ -401,12 +440,30 @@ export function renderBoard(root, params, app) {
 
   return () => {
     closed = true;
+    if (diceIv) { clearInterval(diceIv); diceIv = null; }
+    if (diceHold) { clearTimeout(diceHold); diceHold = null; }
+    if (diceOverlay) { diceOverlay.remove(); diceOverlay = null; }
     for (const u of unsubs) { try { u(); } catch { /* ignore */ } }
     if (online) { try { online.close(); } catch { /* ignore */ } }
   };
 }
 
 // ---- helpers ----
+/** Pip positions (0..8, row-major) per die face — drawn with CSS on a 3×3 grid. */
+const DICE_PIPS = {
+  1: [4],
+  2: [0, 8],
+  3: [0, 4, 8],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 2, 3, 5, 6, 8],
+};
+
+function paintDie(pips, value) {
+  const on = DICE_PIPS[value] || DICE_PIPS[1];
+  pips.forEach((pip, i) => pip.classList.toggle('on', on.includes(i)));
+}
+
 function indexOfCoord(row, col, n) {
   const pos = row % 2 === 0 ? col - 1 : n - col;
   return row * n + pos;
