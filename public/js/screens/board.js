@@ -6,7 +6,41 @@ import { runMiniGame, metaOf } from '../minigames/index.js';
 import { MINIGAMES } from '../data/minigames.js';
 
 const PLAYER_COLORS = ['#6c5ce7', '#ff70a6', '#06d6a0', '#ffb703', '#4cc9f0', '#ef476f'];
-const TILE_EMOJI = { [TILE.ANSWER]: '❓', [TILE.LADDER]: '🪜', [TILE.TRICK]: '🎁', [TILE.SAFE]: '⭐' };
+
+// Per-tile illustrated art as inline SVG — crisp at any size, no assets or build step.
+const TILE_ART = {
+  [TILE.ANSWER]: '<svg viewBox="0 0 24 24" class="tile-svg" aria-hidden="true" focusable="false">'
+    + '<rect x="3" y="3" width="18" height="18" rx="6" fill="#06d6a0"/>'
+    + '<rect x="3" y="3" width="18" height="18" rx="6" fill="none" stroke="#04b98a" stroke-width="1.2"/>'
+    + '<path d="M9.4 9.2c0-1.9 1.1-3.1 2.6-3.1 1.5 0 2.6 1 2.6 2.6 0 1.5-.9 2.2-2.1 3-.7.5-.9 1-.9 1.9" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<circle cx="11.6" cy="16.4" r="1.15" fill="#ffffff"/></svg>',
+  [TILE.LADDER]: '<svg viewBox="0 0 24 24" class="tile-svg" aria-hidden="true" focusable="false">'
+    + '<g stroke="#c9821a" stroke-width="2.5" stroke-linecap="round">'
+    + '<line x1="8.2" y1="3.2" x2="8.2" y2="20.8"/><line x1="15.8" y1="3.2" x2="15.8" y2="20.8"/>'
+    + '<line x1="8.2" y1="8" x2="15.8" y2="8"/><line x1="8.2" y1="12.4" x2="15.8" y2="12.4"/>'
+    + '<line x1="8.2" y1="16.8" x2="15.8" y2="16.8"/></g>'
+    + '<g stroke="#ffdf9b" stroke-width="0.9" stroke-linecap="round">'
+    + '<line x1="8.2" y1="8" x2="15.8" y2="8"/><line x1="8.2" y1="12.4" x2="15.8" y2="12.4"/>'
+    + '<line x1="8.2" y1="16.8" x2="15.8" y2="16.8"/></g></svg>',
+  [TILE.TRICK]: '<svg viewBox="0 0 24 24" class="tile-svg" aria-hidden="true" focusable="false">'
+    + '<rect x="4" y="11.2" width="16" height="9" rx="1.8" fill="#ff5c9e"/>'
+    + '<rect x="4" y="11.2" width="16" height="9" rx="1.8" fill="none" stroke="#e8488a" stroke-width="0.9"/>'
+    + '<rect x="3" y="7.4" width="18" height="4.6" rx="1.6" fill="#ff86b6"/>'
+    + '<rect x="10.7" y="7.4" width="2.6" height="12.8" fill="#ffd166"/>'
+    + '<ellipse cx="9.7" cy="6.5" rx="2.7" ry="1.5" transform="rotate(-24 9.7 6.5)" fill="#ffd166"/>'
+    + '<ellipse cx="14.3" cy="6.5" rx="2.7" ry="1.5" transform="rotate(24 14.3 6.5)" fill="#ffd166"/>'
+    + '<circle cx="12" cy="7" r="1.5" fill="#ffb703"/></svg>',
+  [TILE.SAFE]: '<svg viewBox="0 0 24 24" class="tile-svg" aria-hidden="true" focusable="false">'
+    + '<circle cx="12" cy="12" r="9" fill="#e6e9ff"/>'
+    + '<path d="M12 4.4l2.35 4.76 5.25.76-3.8 3.7.9 5.24L12 16.4l-4.7 2.46.9-5.24-3.8-3.7 5.25-.76z" fill="#ffc531" stroke="#f0a500" stroke-width="1" stroke-linejoin="round"/></svg>',
+};
+
+const TILE_LABEL = {
+  [TILE.ANSWER]: 'Kotak pertanyaan',
+  [TILE.LADDER]: 'Tangga',
+  [TILE.TRICK]: 'Kotak kejutan',
+  [TILE.SAFE]: 'Kotak istirahat',
+};
 
 export function renderBoard(root, params, app) {
   const online = params.mode === 'online' ? params.session : null;
@@ -85,14 +119,20 @@ export function renderBoard(root, params, app) {
 
     // board grid (top row = highest row letter)
     clear(boardEl);
+    boardEl.classList.toggle('board-dense', v.n >= 10);
     boardEl.style.gridTemplateColumns = `repeat(${v.n}, 1fr)`;
     for (let row = v.n - 1; row >= 0; row--) {
       for (let col = 1; col <= v.n; col++) {
         const index = indexOfCoord(row, col, v.n);
         const type = v.tiles[index];
-        const tile = h('div', { class: `tile ${type}`, dataset: { index } },
-          h('span', { class: 'coord', text: coordLabel(row, col) }),
-          h('span', { class: 'tile-emoji', text: TILE_EMOJI[type] || '' }),
+        const tile = h('div', {
+          class: `tile ${type}`,
+          dataset: { index },
+          role: 'img',
+          'aria-label': `${coordLabel(row, col)} · ${TILE_LABEL[type] || 'kotak'}`,
+        },
+          h('span', { class: 'coord', 'aria-hidden': 'true', text: coordLabel(row, col) }),
+          h('span', { class: 'tile-art', html: TILE_ART[type] || TILE_ART[TILE.ANSWER] }),
         );
         const pawns = h('div', { class: 'pawns' });
         for (const p of v.players) {

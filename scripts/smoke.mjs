@@ -83,6 +83,10 @@ const game = new Game(cfg, 999);
 const boardRoot = newRoot();
 const cleanup = renderBoard(boardRoot, { mode: 'local', game }, app);
 check('board renders all tiles', boardRoot.querySelectorAll('.tile').length === 64);
+const firstTile = boardRoot.querySelector('.tile');
+check('board tiles carry illustrated SVG art', boardRoot.querySelectorAll('.tile .tile-svg').length === 64);
+check('board tiles are labelled for screen readers',
+  !!firstTile && /·/.test(firstTile.getAttribute('aria-label') || ''));
 check('board renders pawns', boardRoot.querySelectorAll('.pawn').length === 2);
 check('board has roll control', !!boardRoot.querySelector('.controls .btn'));
 

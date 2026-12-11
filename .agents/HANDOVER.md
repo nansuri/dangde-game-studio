@@ -145,6 +145,11 @@ Mini-game *rendering* always happens on the active player's device; only the **o
   centred card (`.moment-overlay` / `.moment-card`, `kind`: `good` | `star` | `warn` | `info`) that pops
   in and auto-dismisses (tap to continue). `board.js` wraps it in `flash()` so the same line is mirrored
   in the side log (`infoEl`). Navigating away sweeps stray `.dice-overlay` / `.moment-overlay` in `app.go`.
+- **Board tiles** (`screens/board.js` + `styles.css`): each tile is a raised "card" (per-type gradient,
+  top sheen, `border-radius: 22%`, soft shadow) with **inline-SVG art** (`TILE_ART` — a question badge,
+  ladder, gift and star) instead of emoji, plus a coordinate label and an `aria-label` (`TILE_LABEL`).
+  10×10 boards add `.board-dense` (labels hidden, larger art). Art is inline SVG, so no assets/build and
+  it stays sharp and offline-safe.
 - Modals use `openModal(render, { dismissible })` from `ui.js`, which also locks background scroll
   (`body.modal-open`). The new modal header pattern is `.menu-head` + an ✕ button.
 
