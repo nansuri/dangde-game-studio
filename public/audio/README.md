@@ -15,8 +15,27 @@ npm run audio:generate -- --only=greetHome  # redo a subset of ids (comma-separa
 npm run sw                                  # precache the new files for offline play
 ```
 
-`npm run audio:generate` writes `public/audio/voice/<id>.mp3`, rewrites
+`npm run audio:generate` writes `public/audio/voice/<id>.mp3` (plus one
+`<slug>.mp3` per fixed spoken line — see below), rewrites
 `public/js/audioAssetManifest.js`, and prints the ids it produced.
+
+## Fixed spoken lines (prefer a recording by text)
+
+Many lines are short, fixed phrases owned by game data (animal names, colour
+names, letters, wudhu/sholat steps, board trick cards, macro feedback…). Rather
+than give each one a hand-picked id, the generator collects every **fixed line**
+from the app modules and records it, keyed by the *text itself*
+([`public/js/data/speechKey.js`](../../public/js/data/speechKey.js) normalizes emoji,
+spacing and case). At play time `audio.speak('…')` transparently prefers the matching
+recording and only falls back to device TTS when there is none.
+
+```bash
+node scripts/generate-audio-assets.mjs --dry   # list every line that would be recorded
+```
+
+Lines built at play time from a number or a player name (e.g. `Dadu 3`, `<name> juara
+pertama!`, score totals) are **not** recorded — they always use TTS. Everything fixed
+is stored in the generated `SPEECH_ASSETS` export.
 
 ## One voice at a time
 
@@ -70,9 +89,15 @@ speaks, and can be toggled with the 🎵 button in the top bar (remembered in
 
 ## Adding a new narration line
 
-Add the text to `VOICE_LINES` in [`scripts/generate-audio-assets.mjs`](../../scripts/generate-audio-assets.mjs),
-call `audio.narrate('<id>', '<fallback text>')` at the call site, then regenerate and run
-`npm run sw`. Never hand-edit the generated manifest.
+For a short fixed phrase (feedback, a prompt, a label), just write it in the game and
+add a `speak('…')`/`narrate(null, '…')` call — then add a matching source to
+`collectSpeechLines()` in [`scripts/generate-audio-assets.mjs`](../../scripts/generate-audio-assets.mjs)
+if it isn't already derived from game data. Run `npm run audio:generate` (use
+`--dry` first to preview) and then `npm run sw`.
+
+For a longer, hand-authored line — or one you want a stable id for — add the text to
+`VOICE_LINES` in the same script and call `audio.narrate('<id>', '<fallback text>')` at the
+call site, then regenerate and run `npm run sw`. Never hand-edit the generated manifest.
 
 For Arabic, add the entry to [`public/js/data/doa.js`](../../public/js/data/doa.js) and it is
 picked up automatically (`id` + `arabic`); pass `speakId`/`narrateId` from the call site so

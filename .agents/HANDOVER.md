@@ -177,7 +177,7 @@ Mini-game *rendering* always happens on the active player's device; only the **o
 - **Hybrid narration.** `narrate(id, fallbackText)` plays a reviewed local MP3
   (`public/audio/voice/<id>.mp3`) when the manifest has it, otherwise falls back to on-device TTS
   (`speak`). `sound(id, fallback)` does the same for recorded SFX (`public/audio/sfx/<id>.mp3`).
-- The id → file map is **generated**: `public/js/audioAssetManifest.js` (`VOICE_ASSETS`, `SOUND_ASSETS`).
+- The id → file map is **generated**: `public/js/audioAssetManifest.js` (`VOICE_ASSETS`, `SOUND_ASSETS`, `SPEECH_ASSETS`).
   It can ship empty so the app works TTS-only with no binaries; the committed set is filled in.
 - Assets are produced **at build time** by `scripts/generate-audio-assets.mjs` (`npm run audio:generate`).
   Providers: `gtts` (default, free, no key, any OS → `.mp3`), `say` (free, offline, macOS → `.m4a`),
@@ -240,6 +240,7 @@ Rules:
 - Render only inside `root`. Use the shared helpers, don't touch the page shell.
 - Narrate with `audio.narrate(id, fallbackText)` for fixed lines (asset-first, TTS fallback) or `audio.speak(text)` for dynamic text. Use `audio.sfx.*()`.
 - New fixed narration ids live in `VOICE_LINES` (and optional SFX in `SOUND_PROMPTS`) in `scripts/generate-audio-assets.mjs`; add there, then `npm run audio:generate` and `npm run sw`. When you only reword an existing line, redo just that clip with `npm run audio:generate -- --only=<id>` (comma-separated; the manifest stays complete) — keep its `narrate(id, fallback)` text in sync.
+- **Short fixed lines** are collected automatically from game data by `collectSpeechLines()` and keyed by text (`public/js/data/speechKey.js` → generated `SPEECH_ASSETS`), so `speak('…')` plays a recording with no id. Preview with `node scripts/generate-audio-assets.mjs --dry`. Lines built from runtime numbers/names stay on TTS.
 - Never harsh buzzers; wrong answers explain the right one gently.
 - Tap-based interactions only (no drag) for iPad/touch.
 - Prefer `choice(...)` / `orderChallenge(...)` from `common.js`; write custom DOM only when needed.

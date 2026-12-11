@@ -8,7 +8,7 @@ import { h, clear } from '../../ui.js';
 import * as audio from '../../audio.js';
 import { playerSetup, runChallenge, pickGame, toEnd, sleep } from './common.js';
 
-const LANDMARKS = [
+export const LANDMARKS = [
   { emoji: '🕌', name: 'Banda Aceh', fact: 'Kota paling barat di Indonesia, di ujung Sumatera.' },
   { emoji: '🌋', name: 'Danau Toba', fact: 'Danau vulkanik terbesar di dunia, di Sumatera Utara.' },
   { emoji: '🌉', name: 'Palembang', fact: 'Kota dengan Jembatan Ampera di atas Sungai Musi.' },

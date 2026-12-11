@@ -2,7 +2,7 @@
 import { levelOfTier } from '../engine.js';
 import { orderChallenge } from './common.js';
 
-const STEPS = [
+export const STEPS = [
   { label: 'Niat & Basuh Tangan', emoji: '🤲', mini: 'rukun' },
   { label: 'Berkumur', emoji: '💧' },
   { label: 'Membasuh Muka', emoji: '😊' },

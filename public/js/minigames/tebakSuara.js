@@ -5,7 +5,7 @@ import { levelOfTier } from '../engine.js';
 import { art } from '../data/art.js';
 import { choice } from './common.js';
 
-const SOUNDS = [
+export const SOUNDS = [
   { name: 'Kucing', art: art('kucing'), asset: 'cat', sound: 'Miaw, miaw!' },
   { name: 'Kereta api', art: art('kereta-api'), asset: 'train', sound: 'Tuut, tuut! Cak cak cak!' },
   { name: 'Katak', art: art('katak'), asset: 'frog', sound: 'Krok, krok, krok!' },

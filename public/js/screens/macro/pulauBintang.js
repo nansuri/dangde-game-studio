@@ -14,7 +14,7 @@ const LEVELS_PER_ISLAND = 5;   // the 5th level is the island boss
 const LEVEL_LEN = 3;
 const BOSS_LEN = 4;
 
-const ISLANDS = [
+export const ISLANDS = [
   { id: 'angka', emoji: '🔢', name: 'Pulau Angka & Logika', color: '#7f96bf', subjects: ['matematika', 'logika'], guardian: 'Penjaga Angka' },
   { id: 'akhlak', emoji: '🤲', name: 'Pulau Akhlak & Ibadah', color: '#8f86c9', subjects: ['agama', 'karakter'], guardian: 'Penjaga Doa' },
   { id: 'keluarga', emoji: '🏠', name: 'Pulau Keluarga & Kota', color: '#6cc19a', subjects: ['karakter', 'bahasa'], guardian: 'Penjaga Rumah' },

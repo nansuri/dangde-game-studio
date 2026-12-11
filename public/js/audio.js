@@ -2,7 +2,7 @@
 // background music + the end-of-game celebration tune.
 // The PRD requires auto-narration and positive reinforcement; no harsh buzzers.
 import {
-  hasVoiceAsset, playSoundAsset, playVoiceAsset, preloadAudioAssets, stopAudioAssets, isVoicePlaying,
+  hasVoiceAsset, playSoundAsset, playVoiceAsset, playSpeechAsset, preloadAudioAssets, stopAudioAssets, isVoicePlaying,
   musicIds, playMusicAsset, setMusicVolume, isMusicPlaying, stopMusicAsset,
 } from './audioAssets.js';
 
@@ -96,12 +96,26 @@ function duckMusic(ms = 2200) {
 }
 
 /**
- * Speak kid-friendly Indonesian narration. Interrupts any voice line already
- * playing (recorded asset or TTS) so two voices never overlap.
+ * Speak kid-friendly Indonesian narration. Prefers a pre-generated clip for this
+ * exact line (see data/speechKey.js) and otherwise uses device TTS. Interrupts any
+ * voice line already playing so two voices never overlap.
  */
-export function speak(text, { rate = 0.88, pitch = 1.12, volume = 1, delay = 80 } = {}) {
+export function speak(text, options = {}) {
   if (!enabled || !text) return;
   stopSpeaking();                 // one voice at a time
+  const token = voiceToken;
+  // A recorded clip wins over TTS; if it is missing OR blocked by the autoplay
+  // policy, fall back to TTS (guarded so a stale fallback can't talk over a newer line).
+  if (playSpeechAsset(text, () => { if (token === voiceToken) speakTts(text, options); })) {
+    duckMusic(Math.min(9000, 900 + friendlyText(text).length * 60));
+    return;
+  }
+  speakTts(text, options);
+}
+
+/** Device-TTS fallback: split into short phrases for clarity on tablets. */
+function speakTts(text, { rate = 0.88, pitch = 1.12, volume = 1, delay = 80 } = {}) {
+  if (!enabled || !text) return;
   if (!('speechSynthesis' in window)) return;
   const token = voiceToken;
   duckMusic(Math.min(9000, 900 + friendlyText(text).length * 60));

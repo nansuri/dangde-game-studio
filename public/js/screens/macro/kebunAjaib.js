@@ -16,7 +16,7 @@ const SPOTS = [
   { emoji: '🌈', name: 'Awan Pelangi', gameId: 'tubuhSehat' },
 ];
 
-const PRAISE = ['Hebat! 🎉', 'Pintar sekali! ⭐', 'Yeay, berhasil! 🎈', 'Bagus banget! 💛'];
+export const PRAISE = ['Hebat! 🎉', 'Pintar sekali! ⭐', 'Yeay, berhasil! 🎈', 'Bagus banget! 💛'];
 
 export function renderKebunAjaib(root, _params, app) {
   playerSetup(root, {

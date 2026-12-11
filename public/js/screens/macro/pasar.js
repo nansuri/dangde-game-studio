@@ -8,7 +8,7 @@ import { h, clear, shuffle } from '../../ui.js';
 import * as audio from '../../audio.js';
 import { playerSetup, runChallenge, pickGame, toEnd, sleep } from './common.js';
 
-const STALLS = [
+export const STALLS = [
   { emoji: '🍎', name: 'Toko Buah', subject: 'matematika', goods: { name: 'Apel', emoji: '🍎', price: 3000 } },
   { emoji: '🥕', name: 'Toko Sayur', subject: 'matematika', goods: { name: 'Wortel', emoji: '🥕', price: 2000 } },
   { emoji: '🍚', name: 'Warung Sembako', subject: 'matematika', goods: { name: 'Beras', emoji: '🍚', price: 4000 } },

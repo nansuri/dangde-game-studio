@@ -3,7 +3,7 @@ import { h, pick, shuffle } from '../ui.js';
 import { levelOfTier } from '../engine.js';
 import { choice } from './common.js';
 
-const SHAPES = [
+export const SHAPES = [
   { name: 'Lingkaran', emoji: '●', object: 'roda sepeda', scene: '🚲' },
   { name: 'Segitiga', emoji: '▲', object: 'atap rumah', scene: '🏠' },
   { name: 'Persegi', emoji: '■', object: 'jendela', scene: '🪟' },

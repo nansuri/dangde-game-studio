@@ -4,7 +4,7 @@ import { levelOfTier } from '../engine.js';
 import { art } from '../data/art.js';
 import { choice, artFigure } from './common.js';
 
-const SENSES = [
+export const SENSES = [
   { thing: 'bunga harum', emoji: '🌸', answer: 'Hidung', body: '👃' },
   { thing: 'bunyi drum', art: art('drum'), answer: 'Telinga', body: '👂' },
   { thing: 'madu manis', emoji: '🍯', answer: 'Lidah', body: '👅' },

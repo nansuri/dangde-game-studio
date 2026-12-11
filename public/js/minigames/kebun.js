@@ -3,7 +3,7 @@ import { h, pick, randInt } from '../ui.js';
 import { levelOfTier } from '../engine.js';
 import { choice } from './common.js';
 
-const ANIMALS = [
+export const ANIMALS = [
   { emoji: '🐘', name: 'gajah' },
   { emoji: '🦧', name: 'orangutan' },
   { emoji: '🦎', name: 'komodo' },

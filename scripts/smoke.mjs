@@ -349,6 +349,23 @@ console.log('\n— voice channel (asset vs TTS) —');
     cancelled.length > cancelledBefore && spoken.length === 0 && assets.isVoicePlaying());
 
   check('audio exposes isSpeaking()', typeof audio.isSpeaking === 'function');
+
+  // Fixed lines are keyed by their text so any recorded clip is preferred without
+  // a per-call-site id (see data/speechKey.js).
+  const speech = await import('../public/js/data/speechKey.js');
+  const manifest = await import('../public/js/audioAssetManifest.js');
+  check('speech manifest maps fixed lines to local clips',
+    Object.keys(manifest.SPEECH_ASSETS || {}).length > 50
+    && Object.values(manifest.SPEECH_ASSETS).every((p) => p.startsWith('/audio/voice/')));
+  check('speechKey normalizes emoji, case and spacing',
+    speech.speechKey('Hore! 🎉  Anak Hebat') === 'hore! anak hebat');
+  check('a fixed line resolves to its clip',
+    Boolean(manifest.SPEECH_ASSETS[speech.speechKey('Kotak istirahat. Aman!')]));
+  played.length = 0;
+  audio.speak('Kotak istirahat. Aman!');
+  check('speak() plays the recorded clip for a fixed line',
+    assets.isVoicePlaying() && played.some((s) => s.includes('/audio/voice/') && s.endsWith('.mp3')));
+
   audio.stopSpeaking();
   audio.setMusicEnabled(false); // keep the rest of the run quiet
 }

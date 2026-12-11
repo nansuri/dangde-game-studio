@@ -5,7 +5,7 @@ import { levelOfTier } from '../engine.js';
 import { DOA } from '../data/doa.js';
 import { choice } from './common.js';
 
-const PHRASES = [
+export const PHRASES = [
   { start: 'Bismika Allahumma ahya...', complete: '...wa bismika amuut', meaning: '"Dengan nama-Mu aku hidup dan dengan nama-Mu aku mati."' },
   { start: 'Allahumma baarik lanaa...', complete: '...fiimaa rozaqtanaa', meaning: '"Ya Allah berkahilah rezeki yang Engkau berikan kepada kami."' },
   { start: 'Rabbi zidnii...', complete: '...‘ilmaa', meaning: '"Tuhanku, tambahkanlah ilmu kepadaku."' },

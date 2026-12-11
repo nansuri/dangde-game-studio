@@ -79,6 +79,7 @@ export function soloSetup(root, opts) {
     renderExtra = null,
     startLabel = '▶ Mulai Bermain',
     narrate = null,
+    narrateId = null,
     onStart,
   } = opts;
 
@@ -123,6 +124,6 @@ export function soloSetup(root, opts) {
       }),
     ));
 
-    if (narrate) audio.speak(narrate);
+    if (narrate) audio.narrate(narrateId, narrate);
   }
 }

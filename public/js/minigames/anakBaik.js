@@ -2,7 +2,7 @@
 import { h, pick, shuffle } from '../ui.js';
 import { choice } from './common.js';
 
-const SCENARIOS = [
+export const SCENARIOS = [
   {
     text: 'Kamu tidak sengaja menabrak teman sampai bukunya berjatuhan.',
     question: 'Apa yang kamu lakukan?',

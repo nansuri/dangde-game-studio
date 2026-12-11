@@ -4,7 +4,7 @@ import { levelOfTier } from '../engine.js';
 import { art } from '../data/art.js';
 import { choice, orderChallenge, artFigure } from './common.js';
 
-const POSTURES = [
+export const POSTURES = [
   { name: 'Takbiratul Ihram', art: art('posture-takbir'), desc: 'Berdiri tegak sambil mengangkat kedua tangan' },
   { name: 'Rukuk', art: art('posture-rukuk'), desc: 'Membungkuk dengan kedua tangan memegang lutut' },
   { name: "I'tidal", art: art('posture-itidal'), desc: 'Berdiri kembali tegak setelah rukuk' },

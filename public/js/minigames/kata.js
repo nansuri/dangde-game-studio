@@ -4,7 +4,7 @@ import * as audio from '../audio.js';
 import { levelOfTier } from '../engine.js';
 import { choice } from './common.js';
 
-const WORDS = [
+export const WORDS = [
   { w: 'BOLA', emoji: '⚽' },
   { w: 'BUKU', emoji: '📚' },
   { w: 'APEL', emoji: '🍎' },
@@ -143,7 +143,7 @@ function syllables(word) {
   return word.split('').join('-');
 }
 
-function soundOf(ch) {
+export function soundOf(ch) {
   const map = { A: 'a', B: 'be', C: 'ce', D: 'de', E: 'e', F: 'ef', G: 'ge', H: 'ha', I: 'i', J: 'je', K: 'ka', L: 'el', M: 'em', N: 'en', O: 'o', P: 'pe', Q: 'ki', R: 'er', S: 'es', T: 'te', U: 'u', V: 've', W: 'we', X: 'eks', Y: 'ye', Z: 'zet' };
   return map[ch.toUpperCase()] || ch;
 }

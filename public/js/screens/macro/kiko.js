@@ -9,7 +9,7 @@ import * as audio from '../../audio.js';
 import { runChallenge } from './common.js';
 import { soloSetup, loadStore, saveStore } from './solo.js';
 
-const PETS = [
+export const PETS = [
   { id: 'kiko', emoji: '🦧', short: 'Kiko', kind: 'Orangutan', fact: 'Orangutan pintar dan suka buah manis!' },
   { id: 'bobi', emoji: '🐘', short: 'Bobi', kind: 'Gajah Sumatera', fact: 'Gajah mandi dengan belalainya yang panjang.' },
   { id: 'mimi', emoji: '🦜', short: 'Mimi', kind: 'Cendrawasih', fact: 'Burung cendrawasih suka menari cantik.' },
@@ -22,7 +22,7 @@ const NEEDS = [
   { id: 'ngantuk', emoji: '🌙', label: 'Ngantuk', hint: 'Kiko mengantuk. Waktunya istirahat tenang.', games: ['doa'] },
 ];
 
-const SHOP = [
+export const SHOP = [
   { id: 'topi', emoji: '🎩', name: 'Topi Lucu', price: 20 },
   { id: 'kacamata', emoji: '🕶️', name: 'Kacamata Keren', price: 30 },
   { id: 'balon', emoji: '🎈', name: 'Balon Warna', price: 30 },
@@ -31,8 +31,8 @@ const SHOP = [
   { id: 'kue', emoji: '🍰', name: 'Kue Manis', price: 50 },
 ];
 
-const REWARD = 10;
-const PRAISE = ['Hore, dia senang sekali! 🎉', 'Pintar! Dia makin ceria! ⭐', 'Yeay, kamu hebat! 🎈'];
+export const REWARD = 10;
+export const PRAISE = ['Hore, dia senang sekali! 🎉', 'Pintar! Dia makin ceria! ⭐', 'Yeay, kamu hebat! 🎈'];
 
 export function renderKiko(root, _params, app) {
   soloSetup(root, {

@@ -3,7 +3,7 @@ import { h, clear } from '../ui.js';
 import * as audio from '../audio.js';
 import { levelOfTier } from '../engine.js';
 
-const COLORS = [
+export const COLORS = [
   { name: 'Merah', hex: '#e63946' },
   { name: 'Biru', hex: '#3a86ff' },
   { name: 'Kuning', hex: '#ffd166' },
@@ -12,7 +12,7 @@ const COLORS = [
   { name: 'Hitam', hex: '#333333' },
 ];
 
-const SCENES = [
+export const SCENES = [
   {
     title: '🚗 Mobil',
     svg: `
@@ -132,7 +132,7 @@ export function run(root, { tier }) {
   });
 }
 
-function regionLabel(id) {
+export function regionLabel(id) {
   return ({
     body: 'badan', roof: 'atap', window: 'jendela', wheel1: 'roda', wheel2: 'roda',
     apple: 'buah apel', leaf: 'daun', banana: 'pisang', table: 'meja',

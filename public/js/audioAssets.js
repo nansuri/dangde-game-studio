@@ -1,6 +1,11 @@
 // audioAssets.js — local, optional narration, sound-effect and background-music playback.
-import { VOICE_ASSETS, SOUND_ASSETS } from './audioAssetManifest.js';
+// Namespace import with defaults: an older generated manifest may not yet export
+// SPEECH_ASSETS, and the build script imports this module before it writes a new one.
+import * as manifest from './audioAssetManifest.js';
 import { MUSIC_ASSETS } from './musicAssets.js';
+import { speechKey } from './data/speechKey.js';
+
+const { VOICE_ASSETS = {}, SOUND_ASSETS = {}, SPEECH_ASSETS = {} } = manifest;
 
 const cache = new Map();
 
@@ -15,12 +20,8 @@ function makeAudio(src) {
   return audio;
 }
 
-export function hasVoiceAsset(id) {
-  return Boolean(VOICE_ASSETS[id]);
-}
-
-export function playVoiceAsset(id, onBlocked) {
-  const audio = makeAudio(VOICE_ASSETS[id]);
+function playCached(src, onBlocked) {
+  const audio = makeAudio(src);
   if (!audio) return false;
   try {
     audio.pause();
@@ -31,6 +32,23 @@ export function playVoiceAsset(id, onBlocked) {
     if (p && typeof p.catch === 'function') p.catch(() => { if (onBlocked) onBlocked(); });
     return true;
   } catch { return false; }
+}
+
+export function hasVoiceAsset(id) {
+  return Boolean(VOICE_ASSETS[id]);
+}
+
+export function playVoiceAsset(id, onBlocked) {
+  return playCached(VOICE_ASSETS[id], onBlocked);
+}
+
+/** A recorded clip for a fixed spoken line, keyed by its text (see data/speechKey.js). */
+export function hasSpeechAsset(text) {
+  return Boolean(SPEECH_ASSETS[speechKey(text)]);
+}
+
+export function playSpeechAsset(text, onBlocked) {
+  return playCached(SPEECH_ASSETS[speechKey(text)], onBlocked);
 }
 
 export function playSoundAsset(id) {
@@ -46,7 +64,7 @@ export function playSoundAsset(id) {
 
 /** Warm the browser cache after the first user gesture; never fetch unknown assets. */
 export function preloadAudioAssets() {
-  [...Object.values(VOICE_ASSETS), ...Object.values(SOUND_ASSETS)].forEach(makeAudio);
+  [...Object.values(VOICE_ASSETS), ...Object.values(SPEECH_ASSETS), ...Object.values(SOUND_ASSETS)].forEach(makeAudio);
 }
 
 export function stopAudioAssets() {
@@ -57,7 +75,7 @@ export function stopAudioAssets() {
 
 /** True while a recorded voice line is playing. */
 export function isVoicePlaying() {
-  for (const src of Object.values(VOICE_ASSETS)) {
+  for (const src of [...Object.values(VOICE_ASSETS), ...Object.values(SPEECH_ASSETS)]) {
     const audio = cache.get(src);
     if (audio && !audio.paused && !audio.ended) return true;
   }

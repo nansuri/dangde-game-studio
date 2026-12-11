@@ -4,7 +4,7 @@ import { levelOfTier } from '../engine.js';
 import { art } from '../data/art.js';
 import { choice, artFigure } from './common.js';
 
-const CULTURE = [
+export const CULTURE = [
   { art: art('rumah-gadang'), name: 'Rumah Gadang', origin: 'Sumatera Barat' },
   { art: art('angklung'), name: 'Angklung', origin: 'Jawa Barat' },
   { art: art('wayang'), name: 'Wayang Kulit', origin: 'Jawa Tengah' },

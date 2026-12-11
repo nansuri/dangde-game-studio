@@ -4,7 +4,7 @@ import { levelOfTier } from '../engine.js';
 import { clockSVG } from '../data/art.js';
 import { choice, artFigure } from './common.js';
 
-const ROUTINES = [
+export const ROUTINES = [
   { sky: '🌅', time: 'pagi', activity: 'Sarapan', emoji: '🥣' },
   { sky: '☀️', time: 'siang', activity: 'Makan siang', emoji: '🍱' },
   { sky: '🌇', time: 'sore', activity: 'Bermain', emoji: '⚽' },
