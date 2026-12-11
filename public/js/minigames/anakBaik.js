@@ -63,6 +63,7 @@ export function run(root) {
     prompt: s.question,
     speakText: `${s.text} ${s.question}`,
     options,
+    speakOption: true,
     correctText: 'Pintar! Kamu mendapat Hati Emas 💛',
   });
 }

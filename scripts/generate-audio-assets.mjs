@@ -189,7 +189,7 @@ async function collectSpeechLines() {
   doa?.PHRASES?.forEach((p) => add(`Lengkapi doa ini. ${p.start}`));
 
   const anak = await tryImport('../public/js/minigames/anakBaik.js');
-  anak?.SCENARIOS?.forEach((s) => add(`${s.text} ${s.question}`));
+  anak?.SCENARIOS?.forEach((s) => add(`${s.text} ${s.question}`, s.good, ...s.bad));
 
   // Kasir: the fixed "which note is this?" prompt for each denomination asked.
   const rpId = (n) => 'Rp' + Number(n).toLocaleString('id-ID');

@@ -36,6 +36,7 @@ export function choice(root, {
   speakId = null,
   options,
   allowRetry = false,
+  speakOption = false,
   correctText = 'Hebat! Benar! 🎉',
   wrongText = 'Belum tepat. Ini jawaban yang benar ya!',
 } = {}) {
@@ -47,6 +48,7 @@ export function choice(root, {
     const grid = h('div', { class: 'options' });
     const feedback = h('div', { class: 'feedback' });
     let tries = 0;
+    let reading = false;
     const maxTries = allowRetry ? 2 : 1;
 
     function disableAll() { for (const b of buttons) b.disabled = true; }
@@ -62,8 +64,25 @@ export function choice(root, {
         opt.hint ? h('span', { class: 'hint', text: opt.hint }) : null,
       );
       btn.addEventListener('click', () => {
-        if (btn.disabled) return;
+        if (btn.disabled || reading) return;
         audio.sfx.select();
+        // Opt-in: read the tapped answer aloud first, then score it, so kids who
+        // can't read yet hear every choice. The wait is a length estimate (the
+        // same trick `duckMusic` uses) so the follow-up line never clips it.
+        if (speakOption) {
+          const line = opt.speak || opt.label;
+          if (line) {
+            reading = true;
+            audio.speak(line);
+            setTimeout(() => { reading = false; pick(); }, Math.min(6500, 600 + line.length * 50));
+            return;
+          }
+        }
+        pick();
+      });
+
+      function pick() {
+        if (btn.disabled) return;
         if (opt.correct) {
           disableAll();
           btn.classList.add('correct');
@@ -90,7 +109,7 @@ export function choice(root, {
             feedback.className = 'feedback wrong';
           }
         }
-      });
+      }
       buttons.push(btn);
       grid.append(btn);
     });
