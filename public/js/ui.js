@@ -96,16 +96,25 @@ export function showMoment({ emoji = '✨', title = '', detail = '', kind = 'goo
   });
 }
 
+// Monotonic id so a modal's deferred teardown can tell whether it still owns
+// `#modal-root`. Without this, a modal opened right after another closes (e.g.
+// the two back-to-back questions of a ladder streak) gets wiped by the first
+// modal's 200 ms close animation — the pop-up vanishes mid-question and play
+// hangs. Only the newest modal may tear the root down.
+let modalSeq = 0;
+
 /**
  * Open a modal. `build(api)` returns DOM content; api = { close() }.
  * resolveOnClose is optional — returns a Promise that resolves when closed.
  */
 export function openModal(build, { dismissible = false } = {}) {
   const root = document.getElementById('modal-root');
+  const id = ++modalSeq;
   let latest = build;
   let closing = false;
 
   const finishClose = () => {
+    if (id !== modalSeq) return; // a newer modal owns the root now
     clear(root);
     root.classList.remove('open');
     document.body.classList.remove('modal-open');
@@ -115,10 +124,11 @@ export function openModal(build, { dismissible = false } = {}) {
   const api = {
     close() {
       if (closing) return;
+      closing = true;
+      if (id !== modalSeq) return; // superseded; leave the newer modal alone
       // Animate the backdrop out, then tear down (calm, not abrupt).
       const backdrop = root.querySelector('.modal-backdrop');
-      if (!backdrop) { closing = true; finishClose(); return; }
-      closing = true;
+      if (!backdrop) { finishClose(); return; }
       document.removeEventListener('keydown', onKey);
       backdrop.classList.add('closing');
       setTimeout(finishClose, 200);

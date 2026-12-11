@@ -174,6 +174,25 @@ const { showMoment } = await import('../public/js/ui.js');
   check('moment closes on tap', !document.body.querySelector('.moment-overlay'));
 }
 
+console.log('\n— modal teardown race —');
+{
+  const { openModal } = await import('../public/js/ui.js');
+  const root = document.getElementById('modal-root');
+  const tag = (cls) => { const d = document.createElement('div'); d.className = cls; return d; };
+  const a = openModal(() => tag('modal-a'));
+  check('modal A renders', !!root.querySelector('.modal-a'));
+  a.close(); // schedules teardown ~200ms later
+  const b = openModal(() => tag('modal-b')); // e.g. the ladder's 2nd question
+  check('a modal opened right after closing another still shows', !!root.querySelector('.modal-b'));
+  await new Promise((r) => setTimeout(r, 320)); // let A's stale teardown fire
+  check('closing a modal does not wipe the newer one',
+    !!root.querySelector('.modal-b') && !!root.querySelector('.modal-backdrop') && root.classList.contains('open'));
+  b.close();
+  await new Promise((r) => setTimeout(r, 260));
+  check('the newest modal still tears down cleanly',
+    !root.querySelector('.modal-b') && !root.classList.contains('open'));
+}
+
 console.log('\n— mini-games —');
 const { MINIGAMES } = await import('../public/js/data/minigames.js');
 const { runMiniGame } = await import('../public/js/minigames/index.js');
