@@ -160,8 +160,20 @@ function menuLink(emoji, title, sub, action, modal, close = true) {
   ), h('span', { class: 'menu-arrow', text: '›' }));
 }
 
-// Unlock audio on first interaction (mobile autoplay policy).
-document.addEventListener('pointerdown', () => audio.unlockAudio(), { once: true });
+// Unlock audio on the first interaction (mobile autoplay policy). Keep trying a
+// few gestures: on iPad the very first tap can be consumed before the looping
+// music is allowed to start, and a one-shot listener would leave it silent.
+let unlockAttempts = 0;
+function tryUnlockAudio() {
+  audio.unlockAudio();
+  const done = audio.isMusicPlaying() || !audio.isMusicEnabled() || ++unlockAttempts >= 6;
+  if (done) {
+    document.removeEventListener('pointerdown', tryUnlockAudio);
+    document.removeEventListener('touchstart', tryUnlockAudio);
+  }
+}
+document.addEventListener('pointerdown', tryUnlockAudio);
+document.addEventListener('touchstart', tryUnlockAudio, { passive: true });
 
 window.addEventListener('DOMContentLoaded', () => {
   app.root = document.getElementById('app');

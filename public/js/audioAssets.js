@@ -62,9 +62,19 @@ export function playSoundAsset(id) {
   } catch { return false; }
 }
 
-/** Warm the browser cache after the first user gesture; never fetch unknown assets. */
+/**
+ * Warm a *small* set of assets after the first user gesture.
+ *
+ * We deliberately do NOT preload the whole narration library. Building an
+ * `<audio preload="auto">` element per clip created ~295 media elements on the
+ * first tap, which exhausts mobile-Safari's media budget — the app janks, tabs
+ * get killed (blank screen), and the looping music loses the resource race and
+ * never starts. Voice/speech clips are created lazily on first use and cached,
+ * so they still play; they just warm up on demand instead of all at once.
+ */
 export function preloadAudioAssets() {
-  [...Object.values(VOICE_ASSETS), ...Object.values(SPEECH_ASSETS), ...Object.values(SOUND_ASSETS)].forEach(makeAudio);
+  // Only the handful of short, frequently replayed effects are worth warming.
+  Object.values(SOUND_ASSETS).forEach(makeAudio);
 }
 
 export function stopAudioAssets() {

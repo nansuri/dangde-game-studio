@@ -29,8 +29,13 @@ function walk(dir, out = []) {
 }
 
 // Never precache the worker itself (it is served no-cache).
+// Also skip the narration library (`audio/voice/**`): it is ~290 files / ~8 MB,
+// and install fetches with cache:'reload', so precaching it re-downloads the lot
+// on every deploy — enough to stall an iPad. The worker still runtime-caches each
+// clip the first time it is played, so core SFX + music stay offline-ready.
 const files = walk(PUBLIC_DIR)
   .filter((f) => path.basename(f) !== 'sw.js')
+  .filter((f) => !f.includes(`${path.sep}audio${path.sep}voice${path.sep}`))
   .sort();
 
 const urls = files.map(
