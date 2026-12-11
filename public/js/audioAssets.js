@@ -1,5 +1,6 @@
-// audioAssets.js — local, optional narration and sound-effect asset playback.
+// audioAssets.js — local, optional narration, sound-effect and background-music playback.
 import { VOICE_ASSETS, SOUND_ASSETS } from './audioAssetManifest.js';
+import { MUSIC_ASSETS } from './musicAssets.js';
 
 const cache = new Map();
 
@@ -49,4 +50,51 @@ export function stopAudioAssets() {
   for (const audio of cache.values()) {
     try { audio.pause(); audio.currentTime = 0; } catch { /* ignore */ }
   }
+}
+
+// --- Background music -------------------------------------------------------
+// The looping track lives in its OWN element (not `cache`), so narration/SFX
+// (which call stopAudioAssets) never cut the music off.
+
+let musicEl = null;
+let musicId = null;
+
+export function musicIds() {
+  return Object.keys(MUSIC_ASSETS);
+}
+
+export function hasMusicAsset(id) {
+  return Boolean(MUSIC_ASSETS[id]);
+}
+
+/** Start (or restart) a looping track. Returns false when it can't play. */
+export function playMusicAsset(id, { loop = true, volume = 0.5 } = {}) {
+  const src = MUSIC_ASSETS[id];
+  if (!src || typeof Audio === 'undefined') return false;
+  try {
+    if (!musicEl || musicId !== id) {
+      musicEl = new Audio(src);
+      musicEl.preload = 'auto';
+      musicId = id;
+    }
+    musicEl.loop = loop;
+    musicEl.volume = Math.max(0, Math.min(1, volume));
+    const p = musicEl.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+    return true;
+  } catch { return false; }
+}
+
+export function setMusicVolume(v) {
+  if (!musicEl) return;
+  try { musicEl.volume = Math.max(0, Math.min(1, v)); } catch { /* ignore */ }
+}
+
+export function isMusicPlaying() {
+  try { return Boolean(musicEl && !musicEl.paused && !musicEl.ended); } catch { return false; }
+}
+
+export function stopMusicAsset() {
+  if (!musicEl) return;
+  try { musicEl.pause(); musicEl.currentTime = 0; } catch { /* ignore */ }
 }

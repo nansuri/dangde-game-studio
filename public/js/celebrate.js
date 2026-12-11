@@ -54,7 +54,7 @@ export function showCelebration({ winner = null, replay = false } = {}) {
       if (closed) return;
       closed = true;
       document.removeEventListener('keydown', onKey);
-      audio.stopMusic();
+      audio.stopCelebrationMusic();
       overlay.classList.add('closing');
       setTimeout(() => { overlay.remove(); resolve(result); }, 220);
     };
@@ -96,7 +96,7 @@ export function showCelebration({ winner = null, replay = false } = {}) {
     document.body.append(overlay);
     document.addEventListener('keydown', onKey);
     audio.sfx.fanfare();
-    audio.playMusic('celebrate');
+    audio.playCelebrationMusic();
     overlay.querySelector('.celebrate-actions .btn.primary')?.focus?.();
   });
 }

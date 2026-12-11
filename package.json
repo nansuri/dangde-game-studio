@@ -10,7 +10,8 @@
     "dev": "node --watch server.js",
     "sw": "node scripts/generate-sw.mjs",
     "icons": "node scripts/generate-icons.mjs",
-    "audio:generate": "node scripts/generate-audio-assets.mjs"
+    "audio:generate": "node scripts/generate-audio-assets.mjs",
+    "music:generate": "node scripts/generate-music.mjs"
   },
   "engines": {
     "node": ">=18"

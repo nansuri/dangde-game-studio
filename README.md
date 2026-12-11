@@ -227,16 +227,17 @@ public/
   manifest.webmanifest     # Metadata PWA (nama, ikon, standalone)
   sw.js                    # Service worker offline (di-generate: npm run sw)
   icons/                   # Ikon PWA / apple-touch-icon (PNG)
-  audio/                   # Narasi & SFX lokal (MP3); lihat audio/README.md
+  audio/                   # Narasi & SFX lokal (MP3) + musik latar (music/); lihat audio/README.md
   css/styles.css
   css/macro-games.css      # Gaya untuk layar macro-game (V2)
   js/
     app.js                # Router & shell aplikasi (peta SCREENS)
     engine.js             # Game engine bersama (dipakai browser & server)
     ui.js                 # Helper DOM, modal, toast
-    audio.js              # Narasi (aset lokal -> TTS id-ID) + SFX WebAudio
-    audioAssets.js        # Pemutar aset MP3 lokal (voice & sfx)
+    audio.js              # Narasi (aset lokal -> TTS id-ID) + SFX WebAudio + musik latar (putar/duck/toggle)
+    audioAssets.js        # Pemutar aset lokal (voice, sfx, dan lagu latar)
     audioAssetManifest.js # Peta id -> /audio/*.mp3 (di-generate: npm run audio:generate)
+    musicAssets.js        # Peta id -> /audio/music/* (di-generate: npm run music:generate)
     net.js                # Klien WebSocket
     data/minigames.js     # Registry 15 mini-game
     minigames/            # Implementasi 15 mini-game + common helper
@@ -244,6 +245,7 @@ public/
 scripts/
   generate-icons.mjs      # Generator ikon PWA (tanpa dependency)
   generate-audio-assets.mjs  # Generator narasi lokal (gratis: gTTS/macOS say; ElevenLabs opsional)
+  generate-music.mjs      # Generator musik latar offline (synth JS -> m4a; npm run music:generate)
   generate-sw.mjs         # Generator precache service worker (offline)
   smoke.mjs               # Uji asap DOM dengan jsdom (dev)
 docs/
@@ -304,6 +306,10 @@ npm run audio:generate
 # npm run audio:generate -- --provider=say          # suara Damayanti, offline (macOS)
 # ELEVENLABS_API_KEY=... ELEVENLABS_VOICE_ID=... npm run audio:generate -- --provider=elevenlabs --sounds
 
+# Regenerasi musik latar (GRATIS, offline, tanpa kunci API)
+# Synth JS murni -> WAV -> m4a (macOS afconvert), lalu: npm run sw
+npm run music:generate
+
 # Regenerasi daftar cache service worker (offline)
 npm run sw
 ```
@@ -313,5 +319,6 @@ npm run sw
 ## 📝 Catatan / Batasan MVP
 
 - Audio narasi bersifat **hibrida**: aplikasi memakai aset MP3 narasi lokal (`public/audio/`) bila ada, dan otomatis **jatuh ke Web Speech API** bawaan browser bila belum ada. Ketersediaan suara Bahasa Indonesia bergantung pada perangkat/OS; jika tidak ada, teks tetap dibacakan dengan suara default. Narasi terekam dibuat **gratis** dengan `npm run audio:generate` (default: Google Translate TTS tanpa kunci; `-- --provider=say` = suara Indonesia bawaan macOS, offline; ElevenLabs tetap opsional). Tinjau hasilnya, lalu `npm run sw`.
+- **Musik latar** ceria bergaya kuis anak diputar di seluruh aplikasi (beranda dan semua permainan), otomatis **mengecil saat narasi** bicara, dan bisa dimatikan lewat tombol **🎵** di bar atas atau menu **☰** (pilihannya diingat di perangkat). Lagu ini di-*generate* **gratis & offline** (synth JavaScript murni, tanpa dependensi) dengan `npm run music:generate` menjadi `public/audio/music/` — ganti melodi/BPM lewat skrip itu, lalu `npm run sw`. Musik mulai setelah sentuhan pertama (kebijakan autoplay browser).
 - Room online disimpan **in-memory** (hilang saat container restart) dan belum ada fitur reconnect. Untuk produksi multi-instance, tambahkan sticky session atau store eksternal.
 - Tujuh game katalog kini **playable**: empat game V2 (Kereta Nusantara, Pasar Raya Ceria, Kebun Ajaib, Benteng Juara) dan tiga game **Main Sendiri** (Teman Kiko, Petualangan Pulau Bintang, Misi Harian Detektif Cilik — progres disimpan lokal). Tiga kartu lain (Kebun Binatang Pintar, Susun Kata, Studio Mewarnai) masih "segera hadir" — kontennya sudah ada sebagai mini-game di dalam *Trick or Answer*.

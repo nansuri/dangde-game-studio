@@ -1,11 +1,45 @@
-// audio.js — Narration (Web Speech TTS in Bahasa Indonesia) + gentle SFX.
+// audio.js — Narration (Web Speech TTS in Bahasa Indonesia) + gentle SFX +
+// background music + the end-of-game celebration tune.
 // The PRD requires auto-narration and positive reinforcement; no harsh buzzers.
-import { hasVoiceAsset, playSoundAsset, playVoiceAsset, preloadAudioAssets, stopAudioAssets } from './audioAssets.js';
+import {
+  hasVoiceAsset, playSoundAsset, playVoiceAsset, preloadAudioAssets, stopAudioAssets,
+  musicIds, playMusicAsset, setMusicVolume, isMusicPlaying, stopMusicAsset,
+} from './audioAssets.js';
 
 let enabled = true;
 let preferredVoice = null;
 let speechTimer = null;
 let musicTimer = null;
+
+// Background music is a separate, persistent channel from the short celebration
+// tune: it keeps playing across screens and is toggled by its own preference.
+const MUSIC_KEY = 'dangde.music';
+const MUSIC_VOLUME = 0.5;
+let musicOn = readMusicPref();
+let duckTimer = null;
+
+function musicStore() {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) return window.localStorage;
+    if (typeof localStorage !== 'undefined' && localStorage) return localStorage;
+  } catch { /* ignore */ }
+  return null;
+}
+
+function readMusicPref() {
+  const ls = musicStore();
+  if (!ls) return true;
+  try {
+    const v = ls.getItem(MUSIC_KEY);
+    return v === null ? true : v === '1';
+  } catch { return true; }
+}
+
+function writeMusicPref(on) {
+  const ls = musicStore();
+  if (!ls) return;
+  try { ls.setItem(MUSIC_KEY, on ? '1' : '0'); } catch { /* ignore */ }
+}
 
 function loadVoices() {
   if (!('speechSynthesis' in window)) return;
@@ -27,8 +61,11 @@ export function setAudioEnabled(v) {
   enabled = !!v;
   if (!enabled) {
     stopAudioAssets();
-    stopMusic();
+    stopCelebrationMusic();
+    stopBackgroundMusic();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  } else if (musicOn) {
+    startBackgroundMusic();
   }
 }
 export function isAudioEnabled() {
@@ -47,9 +84,18 @@ function friendlyText(text) {
     .trim();
 }
 
+/** Dip the background music so narration stays clear, then bring it back. */
+function duckMusic(ms = 2200) {
+  if (!isMusicPlaying()) return;
+  setMusicVolume(MUSIC_VOLUME * 0.3);
+  clearTimeout(duckTimer);
+  duckTimer = setTimeout(() => { if (isMusicPlaying()) setMusicVolume(MUSIC_VOLUME); }, ms);
+}
+
 /** Speak kid-friendly Indonesian narration. Cancels any in-flight narration. */
 export function speak(text, { rate = 0.88, pitch = 1.12, volume = 1, delay = 80 } = {}) {
   if (!enabled || !text || !('speechSynthesis' in window)) return;
+  duckMusic(Math.min(9000, 900 + friendlyText(text).length * 60));
   try {
     window.speechSynthesis.cancel();
     clearTimeout(speechTimer);
@@ -88,6 +134,7 @@ export function stopSpeaking() {
 export function narrate(id, fallbackText, options = {}) {
   if (!enabled) return;
   stopSpeaking();
+  duckMusic(2600);
   if (id && hasVoiceAsset(id) && playVoiceAsset(id)) return;
   speak(fallbackText, options);
 }
@@ -178,14 +225,16 @@ const MELODIES = {
   },
 };
 
-/** Play a looping background melody (e.g. the celebration tune). */
-export function playMusic(id = 'celebrate') {
+/** Play the looping end-of-game celebration tune (short-lived; separate from the
+ * app-wide background music). Ducks the background track while it plays. */
+export function playCelebrationMusic(id = 'celebrate') {
   if (!enabled) return;
   const ac = audioCtx();
   if (!ac) return;
-  stopMusic();
+  stopCelebrationMusic();
   const mel = MELODIES[id];
   if (!mel) return;
+  setMusicVolume(MUSIC_VOLUME * 0.3); // step aside for the fanfare
   const beat = 60 / mel.tempo;
   const cycle = mel.notes.reduce((sum, n) => sum + n[1], 0) * beat;
   const schedule = () => {
@@ -201,9 +250,38 @@ export function playMusic(id = 'celebrate') {
   schedule();
 }
 
-/** Stop any looping background melody. */
-export function stopMusic() {
+/** Stop the celebration tune and restore the background music level. */
+export function stopCelebrationMusic() {
   if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; }
+  if (isMusicPlaying()) setMusicVolume(MUSIC_VOLUME);
+}
+
+// --- Background music (the looping theme, played app-wide) -------------------
+
+/** Start the looping background track, if sound + the music preference allow. */
+export function startBackgroundMusic() {
+  if (!enabled || !musicOn) return;
+  const id = musicIds()[0];
+  if (!id) return;
+  playMusicAsset(id, { loop: true, volume: MUSIC_VOLUME });
+}
+
+export function stopBackgroundMusic() {
+  clearTimeout(duckTimer);
+  stopMusicAsset();
+}
+
+export function isMusicEnabled() {
+  return musicOn;
+}
+
+/** Toggle the background-music preference (persisted) and start/stop it now. */
+export function setMusicEnabled(on) {
+  musicOn = !!on;
+  writeMusicPref(musicOn);
+  if (musicOn) startBackgroundMusic();
+  else stopBackgroundMusic();
+  return musicOn;
 }
 
 /** Resume audio context on first user gesture (mobile autoplay policy). */
@@ -212,4 +290,5 @@ export function unlockAudio() {
   if (ac && ac.state === 'suspended') ac.resume();
   if ('speechSynthesis' in window) loadVoices();
   preloadAudioAssets();
+  startBackgroundMusic();
 }

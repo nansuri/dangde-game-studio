@@ -27,7 +27,9 @@ const MIME = {
   '.ico': 'image/x-icon',
   '.webmanifest': 'application/manifest+json',
   '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
   '.ogg': 'audio/ogg',
+  '.wav': 'audio/wav',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
 };
@@ -38,7 +40,7 @@ const MIME = {
 // static assets (icons, images, audio, fonts) get a long-lived cache.
 const LONG_CACHE_EXT = new Set([
   '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico',
-  '.mp3', '.ogg', '.wav', '.woff', '.woff2',
+  '.mp3', '.m4a', '.ogg', '.wav', '.woff', '.woff2',
 ]);
 
 function cacheControlFor(filePath) {

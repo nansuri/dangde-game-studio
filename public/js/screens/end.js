@@ -82,5 +82,5 @@ export function renderEnd(root, params, app) {
   // Let the fanfare open before the winner is announced aloud.
   audio.speak(`Permainan selesai! ${winner ? winner.name + ' juara pertama!' : ''} Selamat semuanya!`, { delay: 1100 });
 
-  return () => { audio.stopMusic(); };
+  return () => { audio.stopCelebrationMusic(); };
 }

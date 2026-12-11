@@ -41,6 +41,25 @@ without them the game plays its built-in WebAudio fallbacks, so no files are req
 To ship free real recordings instead, drop CC0 clips into `public/audio/sfx/` and add
 their ids to `SOUND_ASSETS` in the generated manifest.
 
+## Background music
+
+The cheerful, Kahoot-style loop that plays throughout the app lives in `public/audio/music/`
+and is **synthesised offline** (no deps, no network) by
+[`scripts/generate-music.mjs`](../../scripts/generate-music.mjs):
+
+```bash
+npm run music:generate                        # -> public/audio/music/dangde-theme.m4a
+npm run music:generate -- --name=party --bpm=132 --bars=16
+npm run sw                                    # precache it for offline play
+```
+
+It renders a WAV in pure JS and, on macOS, encodes a small AAC `.m4a` with the built-in
+`afconvert` (other OSes keep the WAV). The generator also rewrites
+`public/js/musicAssets.js`, the `id → /audio/music/<file>` map the app reads — never
+hand-edit it. The track loops under everything, ducks automatically when narration
+speaks, and can be toggled with the 🎵 button in the top bar (remembered in
+`localStorage`).
+
 ## Adding a new narration line
 
 Add the text to `VOICE_LINES` in [`scripts/generate-audio-assets.mjs`](../../scripts/generate-audio-assets.mjs),

@@ -136,10 +136,23 @@ check('end shows podium', endRoot.querySelectorAll('.podium .place').length > 0)
 }
 {
   const audio = await import('../public/js/audio.js');
-  check('audio exposes a fanfare + music controls',
+  const assets = await import('../public/js/audioAssets.js');
+  check('audio exposes the celebration fanfare + tune',
     typeof audio.sfx?.fanfare === 'function'
-    && typeof audio.playMusic === 'function'
-    && typeof audio.stopMusic === 'function');
+    && typeof audio.playCelebrationMusic === 'function'
+    && typeof audio.stopCelebrationMusic === 'function');
+  check('audio exposes background-music controls',
+    typeof audio.startBackgroundMusic === 'function'
+    && typeof audio.stopBackgroundMusic === 'function'
+    && typeof audio.setMusicEnabled === 'function'
+    && typeof audio.isMusicEnabled === 'function');
+  check('a background-music track is bundled + mapped',
+    assets.musicIds().includes('dangde-theme') && assets.hasMusicAsset('dangde-theme'));
+  const wasOn = audio.isMusicEnabled();
+  const offOk = audio.setMusicEnabled(false) === false && audio.isMusicEnabled() === false;
+  const onOk = audio.setMusicEnabled(true) === true && audio.isMusicEnabled() === true;
+  audio.setMusicEnabled(wasOn);
+  check('music preference toggles cleanly', offOk && onOk);
 }
 
 cleanup();
@@ -273,6 +286,21 @@ check('A1 maps to index 0', indexOf('A1', 5) === 0);
 check('5x5 finish is E5', coordOf(24, 5) === 'E5');
 check('8x8 finish is H1', coordOf(63, 8) === 'H1');
 check('10x10 finish is J1', coordOf(99, 10) === 'J1');
+
+console.log('\n— topbar —');
+{
+  const audio = await import('../public/js/audio.js');
+  await import('../public/js/app.js');
+  window.dispatchEvent(new window.Event('DOMContentLoaded'));
+  const bar = document.getElementById('app').querySelector('.topbar');
+  const musicBtn = bar?.querySelector('.btn.icon[aria-label="Musik latar"]');
+  check('topbar has a background-music toggle', !!musicBtn);
+  const before = musicBtn?.getAttribute('aria-pressed');
+  musicBtn?.click();
+  const after = musicBtn?.getAttribute('aria-pressed');
+  check('music toggle flips its pressed state', before !== after && after === String(audio.isMusicEnabled()));
+  musicBtn?.click(); // restore
+}
 
 check('no console.error occurred', errors.length === 0);
 

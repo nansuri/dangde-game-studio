@@ -85,8 +85,8 @@ const VOICE_LINES = {
   promptPahlawanSampah: 'Jadilah pahlawan sampah. Pilih barang, lalu pilih tempat sampah yang tepat.',
   promptLabirin: 'Bantu kelinci menemukan wortel. Gunakan tombol arah atas, bawah, kiri, atau kanan.',
   // screen greetings
-  greetHome: 'Halo, teman Dangde! Pilih usia pemain, atau tekan mulai petualangan untuk melihat semua permainan.',
-  greetHomeListen: 'Halo, teman Dangde! Pilih permainan yang kamu suka, lalu mari bermain sambil belajar.',
+  greetHome: 'Halo teman Dangde! Selamat datang di Dangde Games Studio! Ayo pilih usia pemain, lalu tekan mulai petualangan!',
+  greetHomeListen: 'Halo teman Dangde! Selamat datang! Pilih permainan yang kamu suka, lalu kita bermain sambil belajar!',
   greetMenu: 'Halo teman Dangde! Pilih mulai permainan untuk memulai petualanganmu.',
   greetSandbox: 'Mari siapkan petualanganmu. Pilih cara bermain, pemain, lalu ukuran papan yang kamu suka.',
   // macro-game introductions

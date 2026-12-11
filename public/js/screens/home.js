@@ -187,7 +187,7 @@ export function renderHome(root, _params, app) {
       h('p', { text: `${PLAYABLE.length} permainan seru siap dimainkan — sendiri atau bersama keluarga. Pilih satu, lalu kumpulkan bintang!` }),
       h('div', { class: 'hero-actions' },
         h('button', { class: 'btn primary big', onclick: () => scrollToLibrary() }, ico('ikon-roket', '🚀'), h('span', { text: 'Mulai Petualangan' })),
-        h('button', { class: 'btn ghost', onclick: () => audio.narrate('greetHomeListen', 'Halo, teman Dangde! Pilih permainan yang kamu suka, lalu mari bermain sambil belajar.') }, ico('ikon-speaker', '🔊'), h('span', { text: 'Dengarkan sapaan' })),
+        h('button', { class: 'btn ghost', onclick: () => audio.narrate('greetHomeListen', 'Halo teman Dangde! Selamat datang! Pilih permainan yang kamu suka, lalu kita bermain sambil belajar!') }, ico('ikon-speaker', '🔊'), h('span', { text: 'Dengarkan sapaan' })),
       ),
       h('div', { class: 'hero-stats' },
         h('span', { class: 'stat-chip' }, h('strong', { text: String(PLAYABLE.length) }), h('span', { text: ' game siap main' })),
@@ -270,7 +270,7 @@ export function renderHome(root, _params, app) {
   );
 
   renderLibrary();
-  audio.narrate('greetHome', 'Halo, teman Dangde! Pilih usia pemain, atau tekan mulai petualangan untuk melihat semua permainan.');
+  audio.narrate('greetHome', 'Halo teman Dangde! Selamat datang di Dangde Games Studio! Ayo pilih usia pemain, lalu tekan mulai petualangan!');
 
   // ----- helpers (hoisted) -----
   function matches(game) {

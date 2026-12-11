@@ -49,7 +49,7 @@ public/
   manifest.webmanifest        # PWA metadata
   sw.js                       # GENERATED offline service worker (npm run sw)
   icons/                      # PWA icons (regenerate: node scripts/generate-icons.mjs)
-  audio/                      # local narration (voice/) + recorded sfx; see audio/README.md
+  audio/                      # local narration (voice/) + sfx + background music (music/); see audio/README.md
   css/styles.css              # all styles, incl. iPad/touch layer at the bottom
   css/macro-games.css         # styles for the V2 macro-game + Main Sendiri screens
   js/
@@ -57,9 +57,10 @@ public/
     engine.js                 # SHARED, DOM-FREE game engine (browser + node)
     ui.js                     # DOM helpers: h, clear, openModal, toast, showMoment, shuffle, randInt, pick, AVATARS
     celebrate.js              # end-of-game congratulation pop-up: showCelebration() = confetti + trophy + music
-    audio.js                  # narration + sfx + looping music; narrate()/sound() prefer local assets, else Web Speech/WebAudio
-    audioAssets.js            # plays local MP3 assets; preload/stop; reads the manifest
-    audioAssetManifest.js     # GENERATED id -> /audio/* map (npm run audio:generate)
+    audio.js                  # narration + sfx + music; narrate()/sound() prefer local assets, else Web Speech/WebAudio; startBackgroundMusic()/setMusicEnabled()
+    audioAssets.js            # plays local voice/sfx + the looping music track (own element); reads the manifest
+    audioAssetManifest.js     # GENERATED voice/sfx id -> /audio/* map (npm run audio:generate)
+    musicAssets.js            # GENERATED music id -> /audio/music/* map (npm run music:generate)
     net.js                    # WebSocket client (OnlineSession)
     data/minigames.js         # registry of all 15 mini-games
     data/art.js               # hand-drawn inline-SVG illustrations (ART map, art(), clockSVG()) used instead of emoji
@@ -85,6 +86,7 @@ public/
 scripts/
   generate-icons.mjs          # PWA icon generator (no deps)
   generate-audio-assets.mjs   # build-time narration generator, free by default (npm run audio:generate)
+  generate-music.mjs          # offline background-music synth -> public/audio/music/*.m4a (npm run music:generate)
   generate-sw.mjs             # offline service-worker precache generator
   smoke.mjs                   # jsdom DOM smoke test (dev only)
 docs/
@@ -183,6 +185,15 @@ Mini-game *rendering* always happens on the active player's device; only the **o
   broadly-available fallback) and `speak()` chunks long text into short phrases for mobile/Safari clarity.
 - `unlockAudio()` (first `pointerdown`) resumes the audio context and preloads assets; the mute toggle
   (`setAudioEnabled`) and `stopSpeaking()` also stop local playback.
+- **Background music.** A looping, Kahoot-style track (`public/audio/music/dangde-theme.m4a`) plays
+  app-wide. It is **synthesised offline** by `scripts/generate-music.mjs` (`npm run music:generate`,
+  pure-JS synth → WAV → `afconvert` AAC on macOS; no deps/network) and mapped in the generated
+  `public/js/musicAssets.js`. `audio.js` owns the state: `startBackgroundMusic()` / `stopBackgroundMusic()`
+  / `isMusicEnabled()` / `setMusicEnabled(on)` (preference in `localStorage['dangde.music']`, default on).
+  The track lives in its own `<audio>` element — **not** the shared asset cache — so narration/SFX
+  (`stopAudioAssets`) never cut it; instead `speak()`/`narrate()` **duck** it. It starts on first gesture
+  and survives navigation (only the short end-of-game tune is stopped by `app.go`). Toggle: the 🎵 top-bar
+  button and the ☰ menu entry. The end-of-game tune is `playCelebrationMusic()` (WebAudio `MELODIES`).
 - Every mini-game narrates its prompt or ships a replay control. Shared SFX: `click`, `select`, `question`,
   `hop`, `dice`, `correct`, `wrong`, `star`, `ladder`, `trick`, `celebrate`, `clock`, `recycle`, `culture`,
   `listen`. Never add a harsh failure sound.
@@ -257,14 +268,16 @@ Per-game reference docs live in `docs/mini-games/trick-or-answer/`.
 | Add a **playable** catalog game | Use skill `@create-catalog-game`: add the card with `playable: true` + a `screen` name, create `screens/macro/<name>.js` (reuse `common.js`), register it in `SCREENS` in `app.js`, add styles to `macro-games.css`, and extend `scripts/smoke.mjs`. |
 | Document a game (reference doc) | Add `docs/mini-games/trick-or-answer/<id>.md` or `docs/catalog-games/<id>.md`, matching the existing files. |
 | Change the home hero / dashboard | `renderHome()` + `CATALOG` in `screens/home.js`. |
-| Change the topbar or ☰ main menu | `renderTopbar()` / `openMainMenu()` in `app.js`. |
+| Change the topbar or ☰ main menu | `renderTopbar()` / `openMainMenu()` in `app.js` (incl. the 🔊 sound and 🎵 music toggles). |
 | Improve narration / Indonesian voice | `audio.js` (`narrate`/`sound`, `speak`, `loadVoices`, `friendlyText`); record reviewed assets via `scripts/generate-audio-assets.mjs`. |
 | Change board size/tile mix | `createBoard()` in `engine.js`; presets in `GRID_PRESETS`. |
 | Add a trick card | `TRICKS` array in `engine.js` (then handle any new `effect` in `applyTrick`). |
 | Change scoring/win rules | `Game` methods in `engine.js`. |
 | Add stickers/badges | `BADGES` in `screens/end.js`. |
-| Change the end-of-game celebration | `showCelebration()` in `celebrate.js` (+ its `.celebrate-*` styles) and the `.then()` branch in `screens/end.js`; sounds live in `audio.js` (`sfx.fanfare`, `MELODIES`). |
-| Add SFX or music | WebAudio: `sfx` / `MELODIES` + `playMusic`/`stopMusic` in `audio.js`. Recorded: add to `SOUND_PROMPTS` in `scripts/generate-audio-assets.mjs` and call `audio.sound(id, fallback)`. |
+| Change the end-of-game celebration | `showCelebration()` in `celebrate.js` (+ its `.celebrate-*` styles) and the `.then()` branch in `screens/end.js`; sounds live in `audio.js` (`sfx.fanfare`, `playCelebrationMusic`/`MELODIES`). |
+| Change or add background music | Tune the synth in `scripts/generate-music.mjs` → `npm run music:generate` → `npm run sw`. Playback/toggle lives in `audio.js` (`startBackgroundMusic`, `setMusicEnabled`) + `audioAssets.js`. |
+| Change the dashboard welcome voice | Edit the `greetHome`/`greetHomeListen` text in `scripts/generate-audio-assets.mjs` (keep `screens/home.js` in sync), then `npm run audio:generate -- --only=greetHome,greetHomeListen` and `npm run sw`. |
+| Add SFX or a one-shot tune | WebAudio: `sfx` / `MELODIES` + a `play…` function in `audio.js`. Recorded: add to `SOUND_PROMPTS` in `scripts/generate-audio-assets.mjs` and call `audio.sound(id, fallback)`. |
 | Change offline caching / PWA | `scripts/generate-sw.mjs` → `npm run sw` (never edit `public/sw.js`). |
 | Tune tablet layout/touch | the "iPad / tablet & touch optimizations" block in `styles.css`. |
 | Add an online server message | `server.js` `wsc.on('message')` switch + a handler in `screens/board.js`. |

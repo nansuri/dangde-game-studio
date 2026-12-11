@@ -47,7 +47,7 @@ export const app = {
     }
     this._cleanup = null;
     audio.stopSpeaking();
-    audio.stopMusic();
+    audio.stopCelebrationMusic();
 
     // Safety: close any open modal and unlock page scroll on navigation.
     const modalRoot = document.getElementById('modal-root');
@@ -85,6 +85,7 @@ function renderTopbar(root, screenName, appRef) {
   const audioBtn = h('button', {
     class: 'btn icon',
     title: 'Suara',
+    'aria-label': 'Suara (narasi dan efek)',
     text: audio.isAudioEnabled() ? '🔊' : '🔇',
     onclick: () => {
       const next = !audio.isAudioEnabled();
@@ -94,11 +95,25 @@ function renderTopbar(root, screenName, appRef) {
     },
   });
 
+  const musicBtn = h('button', {
+    class: `btn icon${audio.isMusicEnabled() ? '' : ' off'}`,
+    title: audio.isMusicEnabled() ? 'Musik latar: nyala' : 'Musik latar: mati',
+    'aria-label': 'Musik latar',
+    'aria-pressed': String(audio.isMusicEnabled()),
+    text: '🎵',
+    onclick: () => {
+      const next = audio.setMusicEnabled(!audio.isMusicEnabled());
+      musicBtn.classList.toggle('off', !next);
+      musicBtn.setAttribute('aria-pressed', String(next));
+      musicBtn.title = next ? 'Musik latar: nyala' : 'Musik latar: mati';
+    },
+  });
+
   const menuBtn = h('button', {
     class: 'btn icon menu-button', title: 'Buka menu', 'aria-label': 'Buka menu', text: '☰',
     onclick: () => openMainMenu(appRef),
   });
-  const actions = h('div', { class: 'topbar-actions' }, audioBtn, menuBtn);
+  const actions = h('div', { class: 'topbar-actions' }, audioBtn, musicBtn, menuBtn);
   if (screenName !== 'home') {
     actions.prepend(h('button', {
       class: 'btn ghost',
@@ -119,6 +134,10 @@ function openMainMenu(appRef) {
     menuLink('🏠', 'Beranda', 'Lihat permainan pilihan', () => appRef.go('home'), modal),
     menuLink('🚀', 'Mulai permainan', 'Atur pemain dan papan', () => appRef.go('sandbox', { gameId: 'trick-or-answer' }), modal),
     menuLink('🔊', 'Dengarkan sapaan', 'Nyalakan narasi singkat', () => audio.narrate('greetMenu', 'Halo teman Dangde! Pilih mulai permainan untuk memulai petualanganmu.'), modal, false),
+    menuLink('🎵', audio.isMusicEnabled() ? 'Matikan musik latar' : 'Nyalakan musik latar', 'Lagu ceria saat bermain', () => {
+      const next = audio.setMusicEnabled(!audio.isMusicEnabled());
+      if (next) audio.sfx.select();
+    }, modal),
     h('div', { class: 'menu-note', text: '🌟 Bermain bersama, belajar bersama.' }),
   ), { dismissible: true });
 }

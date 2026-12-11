@@ -103,6 +103,8 @@ button, input, select { font-family: inherit; font-size: 1rem; color: inherit; }
 .btn.big { padding: 18px 26px; font-size: 1.15rem; }
 .btn.block { width: 100%; justify-content: center; }
 .btn.icon { padding: 10px; width: 44px; height: 44px; justify-content: center; }
+/* Muted/off icon toggle (e.g. background music off) — still tappable, just dim. */
+.btn.icon.off { opacity: .45; filter: grayscale(1); }
 
 /* ---------------- Home / Catalog ---------------- */
 .hero {

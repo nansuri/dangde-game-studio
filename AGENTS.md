@@ -23,6 +23,8 @@ A web gaming portal for Indonesian kids/families. Flagship title: **Trick or Ans
 ./deploy.sh up            # Docker build + run (host port 8090; see README)
 npm start                 # plain node server.js
 npm run sw                # regenerate the offline service worker (public/sw.js)
+npm run audio:generate    # (re)generate narration clips (see public/audio/README.md)
+npm run music:generate    # (re)generate the background-music track (scripts/generate-music.mjs)
 ```
 
 Port is set with `PORT` (default 8080 for `npm start`/`run-local.sh`; the Docker deploy defaults to `8090`). Health endpoint: `GET /healthz`.
@@ -39,7 +41,8 @@ Port is set with `PORT` (default 8080 for `npm start`/`run-local.sh`; the Docker
 - `public/js/minigames/` — one module per mini-game + `common.js` helpers (`choice`, `orderChallenge`, `narrateBar`).
 - `public/js/ui.js` — DOM helpers (`h`, `clear`, `openModal`, `toast`, `showMoment`, `shuffle`, `randInt`, `pick`, `AVATARS`).
 - `public/js/celebrate.js` — the end-of-game congratulation pop-up (`showCelebration`): full-screen confetti + trophy overlay with a celebration tune, shown when a match finishes. Dismisses to reveal the podium.
-- `public/js/audio.js` — narration + SFX + music. `narrate(id, fallback)`/`sound(id, fallback)` play local assets from `public/audio/` when present, else device Web Speech / WebAudio. `playMusic(id)`/`stopMusic()` run a looping WebAudio tune (the `celebrate` melody); `sfx.fanfare()` opens the win. `audioAssets.js` + the generated `audioAssetManifest.js` back the asset side; generate assets (free) with `npm run audio:generate` (`--provider=gtts` default, `--provider=say` offline on macOS, `elevenlabs` optional).
+- `public/js/audio.js` — narration + SFX + music. `narrate(id, fallback)`/`sound(id, fallback)` play local assets from `public/audio/` when present, else device Web Speech / WebAudio. `startBackgroundMusic()`/`setMusicEnabled(on)` run the looping **background track** app-wide (ducked under narration; preference kept in `localStorage`); `sfx.fanfare()` + `playCelebrationMusic()` are the short end-of-game jingle. `audioAssets.js` + the generated `audioAssetManifest.js` (voice/sfx) and `musicAssets.js` (music) back the asset side; generate narration (free) with `npm run audio:generate` (`--provider=gtts` default, `--provider=say` offline on macOS, `elevenlabs` optional) and the music with `npm run music:generate`.
+- `public/js/musicAssets.js` — **generated** id → `/audio/music/*` map (`MUSIC_ASSETS`) for the looping background track(s). Edit `scripts/generate-music.mjs`, then run `npm run music:generate`. Never hand-edit.
 - `public/js/net.js` — WebSocket client for online rooms.
 - `public/sw.js` — **generated** offline service worker (PWA). Edit `scripts/generate-sw.mjs`, then run `npm run sw`. Never hand-edit `sw.js`.
 - `docs/` — product docs: `mvp-plan.md` (PRD), `mini-games/trick-or-answer/` (one `.md` per mini-game + `README.md` index), `catalog-games/` (one `.md` per catalog card + `README.md` index).
