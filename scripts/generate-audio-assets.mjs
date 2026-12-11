@@ -16,6 +16,7 @@
  *   npm run audio:generate                     # free (Google Translate TTS)
  *   npm run audio:generate -- --provider=say   # free + offline on macOS
  *   npm run audio:generate -- --slow           # gtts: slower, clearer narration
+ *   npm run audio:generate -- --only=greetHome # regenerate only some ids (comma-separated)
  *   ELEVENLABS_API_KEY=... ELEVENLABS_VOICE_ID=... npm run audio:generate -- --provider=elevenlabs --sounds
  *   npm run sw
  *
@@ -47,6 +48,7 @@ const PROVIDER = String(flag('provider', 'gtts')).toLowerCase();
 const VOICE_OVERRIDE = flag('voice', null); // --voice forces one voice for every language
 const SLOW = Boolean(flag('slow', false));
 const WITH_SOUNDS = Boolean(flag('sounds', false));
+const ONLY = flag('only', null); // --only=a,b → regenerate a subset of narration ids
 const EXT = { gtts: 'mp3', say: 'm4a', elevenlabs: 'mp3' }[PROVIDER];
 if (!EXT) {
   console.error(`Unknown --provider "${PROVIDER}". Use one of: gtts, say, elevenlabs.`);
@@ -83,7 +85,7 @@ const VOICE_LINES = {
   promptPahlawanSampah: 'Jadilah pahlawan sampah. Pilih barang, lalu pilih tempat sampah yang tepat.',
   promptLabirin: 'Bantu kelinci menemukan wortel. Gunakan tombol arah atas, bawah, kiri, atau kanan.',
   // screen greetings
-  greetHome: 'Halo, teman Dangde. Pilih usia pemain atau tekan mulai petualangan untuk bermain ular tangga edukasi.',
+  greetHome: 'Halo, teman Dangde! Pilih usia pemain, atau tekan mulai petualangan untuk melihat semua permainan.',
   greetHomeListen: 'Halo, teman Dangde! Pilih permainan yang kamu suka, lalu mari bermain sambil belajar.',
   greetMenu: 'Halo teman Dangde! Pilih mulai permainan untuk memulai petualanganmu.',
   greetSandbox: 'Mari siapkan petualanganmu. Pilih cara bermain, pemain, lalu ukuran papan yang kamu suka.',
@@ -177,10 +179,20 @@ if (PROVIDER === 'elevenlabs' && (!process.env.ELEVENLABS_API_KEY || !process.en
 fs.mkdirSync(VOICE_DIR, { recursive: true });
 fs.mkdirSync(SOUND_DIR, { recursive: true });
 
-console.log(`Generating ${LINES.length} narration lines with provider "${PROVIDER}"…`);
+const onlyIds = ONLY ? new Set(String(ONLY).split(',').map((s) => s.trim()).filter(Boolean)) : null;
+if (onlyIds) {
+  const known = new Set(LINES.map((l) => l.id));
+  const unknown = [...onlyIds].filter((id) => !known.has(id));
+  if (unknown.length) { console.error(`--only has unknown id(s): ${unknown.join(', ')}`); process.exit(1); }
+}
+
+console.log(`Generating ${onlyIds ? onlyIds.size : LINES.length} of ${LINES.length} narration lines with provider "${PROVIDER}"…`);
 
 const voiceAssets = {};
 for (const { id, text, lang } of LINES) {
+  // Keep the manifest complete even on a partial (--only) run.
+  voiceAssets[id] = `/audio/voice/${id}.${EXT}`;
+  if (onlyIds && !onlyIds.has(id)) continue;
   const out = path.join(VOICE_DIR, `${id}.${EXT}`);
   if (PROVIDER === 'gtts') fs.writeFileSync(out, await gtts(text, lang));
   else if (PROVIDER === 'say') sayToFile(text, out, lang);
@@ -188,7 +200,6 @@ for (const { id, text, lang } of LINES) {
     `https://api.elevenlabs.io/v1/text-to-speech/${process.env.ELEVENLABS_VOICE_ID}?output_format=mp3_44100_128`,
     { text, model_id: 'eleven_multilingual_v2', language_code: lang, voice_settings: { stability: 0.6, similarity_boost: 0.75, style: 0.25, use_speaker_boost: true } },
   ));
-  voiceAssets[id] = `/audio/voice/${id}.${EXT}`;
   console.log(`✔ ${lang} voice: ${id}`);
 }
 

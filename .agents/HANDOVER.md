@@ -196,7 +196,7 @@ export function run(root, { tier, mode }) -> Promise<boolean>
 Rules:
 - Render only inside `root`. Use the shared helpers, don't touch the page shell.
 - Narrate with `audio.narrate(id, fallbackText)` for fixed lines (asset-first, TTS fallback) or `audio.speak(text)` for dynamic text. Use `audio.sfx.*()`.
-- New fixed narration ids live in `VOICE_LINES` (and optional SFX in `SOUND_PROMPTS`) in `scripts/generate-audio-assets.mjs`; add there, then `npm run audio:generate` and `npm run sw`.
+- New fixed narration ids live in `VOICE_LINES` (and optional SFX in `SOUND_PROMPTS`) in `scripts/generate-audio-assets.mjs`; add there, then `npm run audio:generate` and `npm run sw`. When you only reword an existing line, redo just that clip with `npm run audio:generate -- --only=<id>` (comma-separated; the manifest stays complete) — keep its `narrate(id, fallback)` text in sync.
 - Never harsh buzzers; wrong answers explain the right one gently.
 - Tap-based interactions only (no drag) for iPad/touch.
 - Prefer `choice(...)` / `orderChallenge(...)` from `common.js`; write custom DOM only when needed.

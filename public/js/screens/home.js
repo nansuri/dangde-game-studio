@@ -157,7 +157,7 @@ export function renderHome(root, _params, app) {
       h('h1', null, 'Halo, teman Dangde! ', h('span', { style: { color: 'var(--primary)' }, text: 'Mau main apa hari ini?' })),
       h('p', { text: `${PLAYABLE.length} permainan seru siap dimainkan — sendiri atau bersama keluarga. Pilih satu, lalu kumpulkan bintang!` }),
       h('div', { class: 'hero-actions' },
-        h('button', { class: 'btn primary big', text: '🚀 Mulai Petualangan', onclick: () => app.go('sandbox', { gameId: 'trick-or-answer' }) }),
+        h('button', { class: 'btn primary big', text: '🚀 Mulai Petualangan', onclick: () => scrollToLibrary() }),
         h('button', { class: 'btn ghost', text: '🔊 Dengarkan sapaan', onclick: () => audio.narrate('greetHomeListen', 'Halo, teman Dangde! Pilih permainan yang kamu suka, lalu mari bermain sambil belajar.') }),
       ),
       h('div', { class: 'hero-stats' },
@@ -215,19 +215,21 @@ export function renderHome(root, _params, app) {
     }, h('span', { text: f.emoji }), h('span', { text: f.label })));
   }
 
+  const librarySection = h('section', { class: 'library-section', id: 'game-library' },
+    h('div', { class: 'library-head' },
+      h('div', { class: 'section-title', text: '🎮 Mainkan Sekarang' }),
+      countPill,
+    ),
+    h('p', { class: 'muted library-hint', text: 'Pilih usia untuk menampilkan permainan yang paling pas.' }),
+    ageBar,
+    libraryGrid,
+    emptyState,
+  );
+
   root.append(
     hero,
     featuredRow,
-    h('section', { class: 'library-section' },
-      h('div', { class: 'library-head' },
-        h('div', { class: 'section-title', text: '🎮 Mainkan Sekarang' }),
-        countPill,
-      ),
-      h('p', { class: 'muted library-hint', text: 'Pilih usia untuk menampilkan permainan yang paling pas.' }),
-      ageBar,
-      libraryGrid,
-      emptyState,
-    ),
+    librarySection,
     comingSection,
     h('section', { class: 'dashboard-tip' },
       h('span', { text: '💡' }),
@@ -239,11 +241,16 @@ export function renderHome(root, _params, app) {
   );
 
   renderLibrary();
-  audio.narrate('greetHome', 'Halo, teman Dangde. Pilih usia pemain atau tekan mulai petualangan untuk bermain ular tangga edukasi.');
+  audio.narrate('greetHome', 'Halo, teman Dangde! Pilih usia pemain, atau tekan mulai petualangan untuk melihat semua permainan.');
 
   // ----- helpers (hoisted) -----
   function matches(game) {
     return state.ageFilter === 'all' || game.ages.includes(state.ageFilter);
+  }
+
+  function scrollToLibrary() {
+    audio.sfx.click();
+    librarySection.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   }
 
   function selectAge(id) {

@@ -52,6 +52,16 @@ check('home has age filter', homeRoot.querySelectorAll('.age-chip').length > 0);
 check('home shows game library', homeRoot.querySelectorAll('.dashboard-grid .game-card').length >= 8);
 check('home shows coming soon', homeRoot.querySelectorAll('.coming-grid .game-card').length >= 1);
 check('home shows trust stats', homeRoot.querySelectorAll('.stat-chip').length >= 3);
+check('home has scroll target for Mulai Petualangan', !!homeRoot.querySelector('#game-library'));
+
+// "🚀 Mulai Petualangan" should scroll to the library, not navigate away.
+let navCount = 0;
+const realGo = app.go;
+app.go = (...args) => { navCount++; return realGo.apply(app, args); };
+homeRoot.querySelector('.hero-actions .btn.primary')?.click();
+check('Mulai Petualangan scrolls instead of navigating', navCount === 0);
+app.go = realGo;
+
 const home13 = [...homeRoot.querySelectorAll('.age-chip')].find((c) => c.dataset.id === '1-3');
 if (home13) home13.click();
 check('age filter narrows the library', homeRoot.querySelectorAll('.dashboard-grid .game-card').length < 8);

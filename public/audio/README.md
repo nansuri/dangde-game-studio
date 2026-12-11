@@ -11,6 +11,7 @@ Generate a fresh set (free, no API key) and register it:
 npm run audio:generate            # default: Google Translate TTS (needs internet)
 npm run audio:generate -- --provider=say    # free + offline, macOS built-in voice
 npm run audio:generate -- --slow            # gtts: slower, clearer for young kids
+npm run audio:generate -- --only=greetHome  # redo a subset of ids (comma-separated); manifest stays complete
 npm run sw                                  # precache the new files for offline play
 ```
 
