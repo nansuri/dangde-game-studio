@@ -11,11 +11,18 @@
 //     would hide updates for a whole load — network-first keeps the app fresh.
 //   - /healthz and cross-origin requests are never intercepted
 // Pass-and-play works fully offline; online rooms still need the server.
-const VERSION = '17e7840bba';
+const VERSION = '51dffa602f';
 const CACHE = 'dangde-' + VERSION;
 const ASSETS = [
   "/audio/README.md",
   "/audio/music/dangde-theme.m4a",
+  "/audio/sfx/CREDITS.md",
+  "/audio/sfx/angklung.m4a",
+  "/audio/sfx/cat.m4a",
+  "/audio/sfx/frog.m4a",
+  "/audio/sfx/guitar.m4a",
+  "/audio/sfx/rain.m4a",
+  "/audio/sfx/train.m4a",
   "/audio/voice/a-3t3a.mp3",
   "/audio/voice/ada-berapa-ayam-di-kandang-ini-394sn2.mp3",
   "/audio/voice/ada-berapa-burung-cendrawasih-di-kandang-i-lgmoeq.mp3",

@@ -42,7 +42,14 @@ export const VOICE_ASSETS = {
   "doaKeluarRumah": "/audio/voice/doaKeluarRumah.mp3",
   "doaSebelumBelajar": "/audio/voice/doaSebelumBelajar.mp3"
 };
-export const SOUND_ASSETS = {};
+export const SOUND_ASSETS = {
+  "cat": "/audio/sfx/cat.m4a",
+  "train": "/audio/sfx/train.m4a",
+  "frog": "/audio/sfx/frog.m4a",
+  "rain": "/audio/sfx/rain.m4a",
+  "angklung": "/audio/sfx/angklung.m4a",
+  "guitar": "/audio/sfx/guitar.m4a"
+};
 export const SPEECH_ASSETS = {
   "suara dinyalakan": "/audio/voice/suara-dinyalakan-2e3r4t.mp3",
   "kotak istirahat. aman!": "/audio/voice/kotak-istirahat-aman-1np3lqs.mp3",

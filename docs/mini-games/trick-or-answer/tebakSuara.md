@@ -17,7 +17,7 @@ Auditory discrimination — recognise animals, vehicles, weather, and Indonesian
 
 ## How it plays
 
-A large **🔊 Dengarkan Suara** button plays a short sound onomatopoeia via speech synthesis (auto-plays shortly after the modal opens and can be replayed any time). The player taps the matching picture card.
+A large **🔊 Dengarkan Suara** button plays a short sound clip (auto-plays shortly after the modal opens and can be replayed any time). The player taps the matching picture card.
 
 ## Tier scaling
 
@@ -31,15 +31,15 @@ Ladder mode shows 4 options.
 
 ## Content bank
 
-Kucing 🐱 (*"Miaw, miaw!"*) · Kereta api 🚂 · Katak 🐸 · Hujan 🌧️ · Angklung 🎋 · Gitar 🎸.
+Kucing 🐱 · Kereta api 🚂 · Katak 🐸 · Hujan 🌧️ · Angklung 🎋 · Gitar 🎸 (each a short recorded clip; the onomatopoeia shown in the source, e.g. *"Miaw, miaw!"*, is only the fallback).
 
 ## Feedback & audio
 
-- Pitch is tuned per sound (e.g. the frog is spoken lower) for playful variety.
+- Each item plays a **real recording** bundled in `public/audio/sfx/` (cat, train, frog, rain, angklung, guitar) — see `public/audio/sfx/CREDITS.md` for sources/licenses. Only if a clip is missing does it fall back to a spoken onomatopoeia (tuned per sound, e.g. the frog is spoken lower).
 - Correct: *"Benar! Itu suara katak!"*
 - TK allows a retry so pre-readers are never stuck.
 
 ## Implementation notes
 
 - Uses shared `choice()` with a custom `stage` holding the listen button.
-- Sounds are synthesised with Web Speech (no audio asset downloads), keeping the app offline-friendly.
+- Sounds come from local assets (`audio.sound(id, …)`), keeping the app offline-friendly; the six files are fetched at build time with `npm run sfx:fetch`.

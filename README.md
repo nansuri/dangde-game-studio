@@ -236,7 +236,7 @@ public/
     ui.js                 # Helper DOM, modal, toast
     audio.js              # Narasi (aset lokal -> TTS id-ID) + SFX WebAudio + musik latar (putar/duck/toggle)
     audioAssets.js        # Pemutar aset lokal (voice, sfx, dan lagu latar)
-    audioAssetManifest.js # Peta id -> /audio/*.mp3 (di-generate: npm run audio:generate)
+    audioAssetManifest.js # Peta id -> /audio/*.mp3|.m4a (di-generate: npm run audio:generate)
     musicAssets.js        # Peta id -> /audio/music/* (di-generate: npm run music:generate)
     net.js                # Klien WebSocket
     data/minigames.js     # Registry 15 mini-game
@@ -245,6 +245,7 @@ public/
 scripts/
   generate-icons.mjs      # Generator ikon PWA (tanpa dependency)
   generate-audio-assets.mjs  # Generator narasi lokal (gratis: gTTS/macOS say; ElevenLabs opsional)
+  fetch-sfx.mjs           # Unduh 6 efek suara Tebak Suara dari Wikimedia -> public/audio/sfx/ (npm run sfx:fetch)
   generate-music.mjs      # Generator musik latar offline (synth JS -> m4a; npm run music:generate)
   generate-sw.mjs         # Generator precache service worker (offline)
   smoke.mjs               # Uji asap DOM dengan jsdom (dev)
@@ -306,6 +307,10 @@ npm run audio:generate
 # npm run audio:generate -- --provider=say          # suara Damayanti, offline (macOS)
 # ELEVENLABS_API_KEY=... ELEVENLABS_VOICE_ID=... npm run audio:generate -- --provider=elevenlabs --sounds
 
+# Unduh efek suara Tebak Suara (GRATIS, dari Wikimedia Commons; butuh macOS afconvert)
+# Butuh: node scripts/generate-audio-assets.mjs --manifest-only  lalu  npm run sw
+npm run sfx:fetch
+
 # Regenerasi musik latar (GRATIS, offline, tanpa kunci API)
 # Synth JS murni -> WAV -> m4a (macOS afconvert), lalu: npm run sw
 npm run music:generate
@@ -319,6 +324,7 @@ npm run sw
 ## 📝 Catatan / Batasan MVP
 
 - Audio narasi bersifat **hibrida**: aplikasi memakai aset MP3 narasi lokal (`public/audio/`) bila ada, dan otomatis **jatuh ke Web Speech API** bawaan browser bila belum ada. **Hanya satu suara bicara pada satu waktu** — narasi baru selalu menghentikan narasi sebelumnya (baik aset maupun TTS), jadi tidak tumpang tindih. Ketersediaan suara Bahasa Indonesia bergantung pada perangkat/OS; jika tidak ada, teks tetap dibacakan dengan suara default. Narasi terekam dibuat **gratis** dengan `npm run audio:generate` (default: Google Translate TTS tanpa kunci; `-- --provider=say` = suara Indonesia bawaan macOS, offline; ElevenLabs tetap opsional). Tinjau hasilnya, lalu `npm run sw`.
+- **Efek suara asli** untuk mini-game *Tebak Suara & Alat Musik* (kucing, kereta, katak, hujan, angklung, gitar) kini berupa klip pendek terekam di `public/audio/sfx/`, bukan suara narator membaca "miaw-miaw". Diunduh **gratis** dari Wikimedia Commons dengan `npm run sfx:fetch` (butuh `afconvert` macOS), lalu `node scripts/generate-audio-assets.mjs --manifest-only` dan `npm run sw`. Kredit/lisensi tiap klip ada di `public/audio/sfx/CREDITS.md` (umumnya CC0; klip *angklung* CC BY-SA 3.0).
 - **Musik latar** ceria bergaya kuis anak diputar di seluruh aplikasi (beranda dan semua permainan), otomatis **mengecil saat narasi** bicara, dan bisa dimatikan lewat tombol **🎵** di bar atas atau menu **☰** (pilihannya diingat di perangkat). Lagu ini di-*generate* **gratis & offline** (synth JavaScript murni, tanpa dependensi) dengan `npm run music:generate` menjadi `public/audio/music/` — ganti melodi/BPM lewat skrip itu, lalu `npm run sw`. Musik mulai setelah sentuhan pertama (kebijakan autoplay browser).
 - **Tampilan** kini memakai bahasa desain yang lebih tenang dan lapang: token warna/jarak/gerak ada di `:root` (warna utama teal `#2f8f7b`, aksen terakota `#e08a5f`), dengan bilah atas **lengket (sticky)**, transisi halus saat berpindah layar, kartu yang muncul **bertahap**, serta modal yang memudar saat dibuka/ditutup. Semua animasi otomatis dimatikan bila perangkat memilih *reduced motion*. Sesuaikan tampilan dari blok **"Calm refresh"** di akhir `public/css/styles.css`.
 - Room online disimpan **in-memory** (hilang saat container restart) dan belum ada fitur reconnect. Untuk produksi multi-instance, tambahkan sticky session atau store eksternal.

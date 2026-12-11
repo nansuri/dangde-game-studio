@@ -1,7 +1,8 @@
 # Local audio assets
 
-Narration is generated **locally at build time** and stored in `voice/` (and, if you
-use it, sound effects in `sfx/`). Nothing is sent to a provider at play time — the app
+Narration is generated **locally at build time** and stored in `voice/`, sound
+effects are bundled into `sfx/`, and the background music in `music/`. Nothing is
+sent to a provider at play time — the app
 always serves these files from its own origin, then falls back to device Web Speech /
 WebAudio when a file is missing.
 
@@ -12,6 +13,7 @@ npm run audio:generate            # default: Google Translate TTS (needs interne
 npm run audio:generate -- --provider=say    # free + offline, macOS built-in voice
 npm run audio:generate -- --slow            # gtts: slower, clearer for young kids
 npm run audio:generate -- --only=greetHome  # redo a subset of ids (comma-separated); manifest stays complete
+npm run audio:generate -- --manifest-only   # rebuild only the manifest from files already on disk (no download)
 npm run sw                                  # precache the new files for offline play
 ```
 
@@ -63,10 +65,23 @@ text never drifts). They are read by an **Arabic** voice — `gtts` uses `tl=ar`
 ## Sound effects
 
 The six real-world sounds used by *Tebak Suara* (`cat`, `train`, `frog`, `rain`,
-`angklung`, `guitar`) are **optional**. Only the ElevenLabs provider generates them;
-without them the game plays its built-in WebAudio fallbacks, so no files are required.
-To ship free real recordings instead, drop CC0 clips into `public/audio/sfx/` and add
-their ids to `SOUND_ASSETS` in the generated manifest.
+`angklung`, `guitar`) are **bundled** as short local `.m4a` recordings in
+`public/audio/sfx/`, so the quiz plays the actual sound instead of a voice reading
+the onomatopoeia. They are fetched at build time from Wikimedia Commons by
+[`scripts/fetch-sfx.mjs`](../../scripts/fetch-sfx.mjs):
+
+```bash
+npm run sfx:fetch                 # re-download + trim + encode all six (needs macOS afconvert)
+npm run sfx:fetch cat frog        # only some ids
+node scripts/fetch-sfx.mjs --check # list sources/licenses, download nothing
+node scripts/generate-audio-assets.mjs --manifest-only   # refresh SOUND_ASSETS from the files present
+npm run sw                        # precache them for offline play
+```
+
+Credit and license for each clip live in [`sfx/CREDITS.md`](sfx/CREDITS.md) — mostly
+CC0, with the real angklung recording under CC BY-SA 3.0. The ElevenLabs provider can
+still synthesise them instead (`--provider=elevenlabs --sounds`). If a file is missing,
+the game keeps its built-in WebAudio/voice fallback.
 
 ## Background music
 

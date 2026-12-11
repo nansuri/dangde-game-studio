@@ -11,6 +11,7 @@
  *   node scripts/smoke.mjs
  */
 import { JSDOM } from 'jsdom';
+import fs from 'node:fs';
 
 const dom = new JSDOM(
   `<!DOCTYPE html><html><body>
@@ -419,6 +420,20 @@ console.log('\n— voice channel (asset vs TTS) —');
     assets.isVoicePlaying() && played.some((s) => s.includes('/audio/voice/') && s.endsWith('.mp3')));
 
   audio.stopSpeaking();
+
+  // The six real Tebak Suara sounds must ship as local files, not TTS onomatopoeia.
+  const sfxIds = ['cat', 'train', 'frog', 'rain', 'angklung', 'guitar'];
+  const PUBLIC = new URL('../public/', import.meta.url);
+  check('every Tebak Suara sound is bundled in the manifest',
+    sfxIds.every((id) => (manifest.SOUND_ASSETS?.[id] || '').startsWith('/audio/sfx/')));
+  check('every bundled sound-effect file exists on disk',
+    sfxIds.every((id) => {
+      const rel = manifest.SOUND_ASSETS?.[id];
+      return rel && fs.existsSync(new URL(rel.replace(/^\//, ''), PUBLIC));
+    }));
+  check('playSoundAsset plays a bundled effect',
+    assets.playSoundAsset('cat'));
+
   audio.setMusicEnabled(false); // keep the rest of the run quiet
 }
 

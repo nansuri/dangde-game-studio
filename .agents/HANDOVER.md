@@ -88,6 +88,7 @@ public/
 scripts/
   generate-icons.mjs          # PWA icon generator (no deps)
   generate-audio-assets.mjs   # build-time narration generator, free by default (npm run audio:generate)
+  fetch-sfx.mjs               # bundles the 6 Tebak Suara sound effects from Wikimedia (npm run sfx:fetch)
   generate-music.mjs          # offline background-music synth -> public/audio/music/*.m4a (npm run music:generate)
   generate-sw.mjs             # offline service-worker precache generator
   smoke.mjs                   # jsdom DOM smoke test (dev only)
@@ -178,13 +179,17 @@ Mini-game *rendering* always happens on the active player's device; only the **o
   prompt instead of overlapping it.
 - **Hybrid narration.** `narrate(id, fallbackText)` plays a reviewed local MP3
   (`public/audio/voice/<id>.mp3`) when the manifest has it, otherwise falls back to on-device TTS
-  (`speak`). `sound(id, fallback)` does the same for recorded SFX (`public/audio/sfx/<id>.mp3`).
+  (`speak`). `sound(id, fallback)` does the same for recorded SFX (`public/audio/sfx/<id>.m4a`).
 - The id → file map is **generated**: `public/js/audioAssetManifest.js` (`VOICE_ASSETS`, `SOUND_ASSETS`, `SPEECH_ASSETS`).
   It can ship empty so the app works TTS-only with no binaries; the committed set is filled in.
 - Assets are produced **at build time** by `scripts/generate-audio-assets.mjs` (`npm run audio:generate`).
   Providers: `gtts` (default, free, no key, any OS → `.mp3`), `say` (free, offline, macOS → `.m4a`),
-  `elevenlabs` (paid key; `-- --sounds` also makes SFX). Review, then `npm run sw`. No key ever reaches
-  the browser.
+  `elevenlabs` (paid key; `-- --sounds` also makes SFX). `-- --manifest-only` just rebuilds the manifest
+  from the files already on disk (no network). Review, then `npm run sw`. No key ever reaches the browser.
+- The six **Tebak Suara sound effects** (`cat`, `train`, `frog`, `rain`, `angklung`, `guitar`) are real,
+  short local recordings in `public/audio/sfx/` (`.m4a`), bundled from Wikimedia Commons by
+  `scripts/fetch-sfx.mjs` (`npm run sfx:fetch`) and credited in `public/audio/sfx/CREDITS.md`. Without a
+  file the game falls back to a spoken onomatopoeia, so keep them present for the audio-first quiz.
 - Lines can be **Indonesian or Arabic**. Arabic doa ids (`doa*`) come from the shared pure-data module
   `public/js/data/doa.js` and are read by an Arabic voice (`gtts` `tl=ar`, `say` `Majed`); the mini-game
   uses `narrate(correct.id, correct.latin)` so the recitation is correct and the latin text is the fallback.
@@ -287,7 +292,7 @@ Per-game reference docs live in `docs/mini-games/trick-or-answer/`.
 | Change the end-of-game celebration | `showCelebration()` in `celebrate.js` (+ its `.celebrate-*` styles) and the `.then()` branch in `screens/end.js`; sounds live in `audio.js` (`sfx.fanfare`, `playCelebrationMusic`/`MELODIES`). |
 | Change or add background music | Tune the synth in `scripts/generate-music.mjs` → `npm run music:generate` → `npm run sw`. Playback/toggle lives in `audio.js` (`startBackgroundMusic`, `setMusicEnabled`) + `audioAssets.js`. |
 | Change the dashboard welcome voice | Edit the `greetHome`/`greetHomeListen` text in `scripts/generate-audio-assets.mjs` (keep `screens/home.js` in sync), then `npm run audio:generate -- --only=greetHome,greetHomeListen` and `npm run sw`. |
-| Add SFX or a one-shot tune | WebAudio: `sfx` / `MELODIES` + a `play…` function in `audio.js`. Recorded: add to `SOUND_PROMPTS` in `scripts/generate-audio-assets.mjs` and call `audio.sound(id, fallback)`. |
+| Add SFX or a one-shot tune | WebAudio: `sfx` / `MELODIES` + a `play…` function in `audio.js`. Recorded: add an id to `SOUND_PROMPTS` (`scripts/generate-audio-assets.mjs`) and a source row to `scripts/fetch-sfx.mjs`, then `npm run sfx:fetch`, `node scripts/generate-audio-assets.mjs --manifest-only`, `npm run sw`, and call `audio.sound(id, fallback)`. |
 | Change offline caching / PWA | `scripts/generate-sw.mjs` → `npm run sw` (never edit `public/sw.js`). |
 | Tune tablet layout/touch | the "iPad / tablet & touch optimizations" block in `styles.css`. |
 | Add an online server message | `server.js` `wsc.on('message')` switch + a handler in `screens/board.js`. |
