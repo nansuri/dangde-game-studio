@@ -1,5 +1,5 @@
 // screens/board.js — the Trick or Answer board (local pass-and-play + online).
-import { h, clear, openModal, toast } from '../ui.js';
+import { h, clear, openModal, toast, showMoment } from '../ui.js';
 import * as audio from '../audio.js';
 import { Game, TILE } from '../engine.js';
 import { runMiniGame, metaOf } from '../minigames/index.js';
@@ -141,6 +141,13 @@ export function renderBoard(root, params, app) {
   }
   function hideWaiting() { waitingEl.style.display = 'none'; }
 
+  // A centred "moment" for turn events, mirrored as a short line in the side log.
+  function flash({ emoji, title, detail, kind = 'good', duration }) {
+    infoEl.textContent = detail ? `${title} — ${detail}` : title;
+    infoEl.className = `feedback ${kind === 'good' || kind === 'star' ? 'correct' : ''}`.trim();
+    return showMoment({ emoji, title, detail, kind, duration });
+  }
+
   // ===================== ANIMATION =====================
   // Roll the die in a big pop-up in the middle of the screen, then resolve once
   // the result has been shown (tap to continue early).
@@ -240,10 +247,8 @@ export function renderBoard(root, params, app) {
   async function handleEvent(ev, mover, isOnline) {
     if (!ev) return;
     if (ev.type === 'safe') {
-      infoEl.textContent = `😴 Kotak Istirahat ${ev.coord}. Aman!`;
-      infoEl.className = 'feedback';
       audio.speak('Kotak istirahat. Aman!');
-      await sleep(900);
+      await flash({ emoji: '😴', title: `Kotak Istirahat ${ev.coord}`, detail: 'Aman! Tidak ada tantangan.', kind: 'info', duration: 1200 });
       return;
     }
     if (ev.type === 'trick') {
@@ -261,8 +266,8 @@ export function renderBoard(root, params, app) {
         online.send('answer', { correct: ok });
       } else {
         const res = game.submitAnswer(ok);
-        showAnswerFeedback(res, mover);
         render();
+        await showAnswerFeedback(res, mover);
         if (game.finished) finish();
       }
       return;
@@ -279,10 +284,13 @@ export function renderBoard(root, params, app) {
         online.send('ladder', { correct: ok });
       } else {
         const res = game.submitLadder(ok);
-        if (res.climbed) { infoEl.textContent = '🪜 Naik tangga! Hebat!'; audio.sfx.ladder(); }
-        else { infoEl.textContent = '🪜 Belum berhasil naik tangga. Coba lagi nanti ya!'; }
-        infoEl.className = 'feedback';
         render();
+        if (res.climbed) {
+          audio.sfx.ladder();
+          await flash({ emoji: '🪜', title: 'Naik Tangga!', detail: `${mover.name} melesat ke atas!`, kind: 'good' });
+        } else {
+          await flash({ emoji: '🪜', title: 'Belum berhasil', detail: 'Coba lagi nanti ya!', kind: 'info' });
+        }
         if (game.finished) finish();
       }
       return;
@@ -301,13 +309,10 @@ export function renderBoard(root, params, app) {
 
   function showAnswerFeedback(res, mover) {
     if (res.correct) {
-      infoEl.textContent = `⭐ Benar! ${mover.name} dapat 1 bintang!`;
-      infoEl.className = 'feedback correct';
       audio.sfx.star();
-    } else {
-      infoEl.textContent = `Belum tepat, ${mover.name} mundur 1 kotak. Semangat! 💪`;
-      infoEl.className = 'feedback wrong';
+      return flash({ emoji: '⭐', title: 'Benar!', detail: `${mover.name} dapat 1 bintang!`, kind: 'star' });
     }
+    return flash({ emoji: '💪', title: 'Belum tepat', detail: `${mover.name} mundur 1 kotak. Semangat!`, kind: 'warn' });
   }
 
   function showTrickCard(card) {
@@ -399,18 +404,18 @@ export function renderBoard(root, params, app) {
       updateControls();
     }));
 
-    unsubs.push(online.on('result', (m) => {
+    unsubs.push(online.on('result', async (m) => {
       hideWaiting();
       if (m.view) { game.applyView(m.view); render(); }
       const res = m.result;
       const mover = m.view.players.find((p) => p.id === m.result?.playerId) || null;
+      const who = mover ? mover.name : 'Pemain';
       if (res.kind === 'answer') {
-        if (res.correct) { infoEl.textContent = '⭐ Benar! 1 bintang!'; infoEl.className = 'feedback correct'; audio.sfx.star(); }
-        else { infoEl.textContent = 'Belum tepat, mundur 1 kotak. Semangat! 💪'; infoEl.className = 'feedback wrong'; }
+        if (res.correct) { audio.sfx.star(); await flash({ emoji: '⭐', title: 'Benar!', detail: `${who} dapat 1 bintang!`, kind: 'star' }); }
+        else await flash({ emoji: '💪', title: 'Belum tepat', detail: `${who} mundur 1 kotak. Semangat!`, kind: 'warn' });
       } else if (res.kind === 'ladder') {
-        if (res.climbed) { infoEl.textContent = '🪜 Naik tangga! Hebat!'; audio.sfx.ladder(); }
-        else { infoEl.textContent = '🪜 Belum berhasil naik tangga.'; }
-        infoEl.className = 'feedback';
+        if (res.climbed) { audio.sfx.ladder(); await flash({ emoji: '🪜', title: 'Naik Tangga!', detail: `${who} melesat ke atas!`, kind: 'good' }); }
+        else await flash({ emoji: '🪜', title: 'Belum berhasil', detail: 'Coba lagi nanti ya!', kind: 'info' });
       }
       updateControls();
       if (game.finished) finish();
@@ -443,6 +448,7 @@ export function renderBoard(root, params, app) {
     if (diceIv) { clearInterval(diceIv); diceIv = null; }
     if (diceHold) { clearTimeout(diceHold); diceHold = null; }
     if (diceOverlay) { diceOverlay.remove(); diceOverlay = null; }
+    document.querySelectorAll('.moment-overlay').forEach((el) => el.remove());
     for (const u of unsubs) { try { u(); } catch { /* ignore */ } }
     if (online) { try { online.close(); } catch { /* ignore */ } }
   };

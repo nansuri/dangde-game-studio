@@ -53,6 +53,9 @@ export const app = {
     if (modalRoot) { clear(modalRoot); modalRoot.classList.remove('open'); }
     document.body.classList.remove('modal-open');
 
+    // Safety: dismiss any lingering centre pop-ups (dice roll / event moment).
+    document.querySelectorAll('.dice-overlay, .moment-overlay').forEach((el) => el.remove());
+
     clear(this.root);
     this.host = h('div', { class: 'screen' });
     renderTopbar(this.root, name, this);

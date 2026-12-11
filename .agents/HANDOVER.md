@@ -55,7 +55,7 @@ public/
   js/
     app.js                    # router + shell; SCREENS map; app.go(name, params); topbar + ☰ main menu
     engine.js                 # SHARED, DOM-FREE game engine (browser + node)
-    ui.js                     # DOM helpers: h, clear, openModal, toast, shuffle, randInt, pick, AVATARS
+    ui.js                     # DOM helpers: h, clear, openModal, toast, showMoment, shuffle, randInt, pick, AVATARS
     audio.js                  # narration + sfx; narrate()/sound() prefer local assets, else Web Speech/WebAudio
     audioAssets.js            # plays local MP3 assets; preload/stop; reads the manifest
     audioAssetManifest.js     # GENERATED id -> /audio/* map (npm run audio:generate)
@@ -141,6 +141,10 @@ Mini-game *rendering* always happens on the active player's device; only the **o
   positions from `DICE_PIPS` in `board.js`) — it tumbles, lands on the value, announces `Dadu N`, then
   auto-closes and can be tapped to continue. The same `animateDice(value, who)` serves local and online
   rolls; screen cleanup clears its timers and removes the overlay.
+- **Turn-event notices** (ladder climb, star earned, rest box) use `showMoment()` from `ui.js` — a
+  centred card (`.moment-overlay` / `.moment-card`, `kind`: `good` | `star` | `warn` | `info`) that pops
+  in and auto-dismisses (tap to continue). `board.js` wraps it in `flash()` so the same line is mirrored
+  in the side log (`infoEl`). Navigating away sweeps stray `.dice-overlay` / `.moment-overlay` in `app.go`.
 - Modals use `openModal(render, { dismissible })` from `ui.js`, which also locks background scroll
   (`body.modal-open`). The new modal header pattern is `.menu-head` + an ✕ button.
 
@@ -267,7 +271,8 @@ Per-game reference docs live in `docs/mini-games/trick-or-answer/`.
   `.library-section` / `.library-head` / `.count-pill` / `.dashboard-grid` / `.library-empty`,
   `.coming-section` / `.coming-grid`, `.game-card` / `.game-card-body` / `.cover-tag`, `.setup-progress` /
   `.setup-step`, `.choice-section`, `.mode-card`, `.age-chip`, `.main-menu` / `.menu-link`, `.catalog-drawer`,
-  `.dice-overlay` / `.dice-pop` / `.dice-pop-die` (the centred roll pop-up).
+  `.dice-overlay` / `.dice-pop` / `.dice-pop-die` (the centred roll pop-up),
+  `.moment-overlay` / `.moment-card` / `.moment-emoji` / `.moment-title` (centred turn-event notices).
 - Keep everything in Bahasa Indonesia for the end user.
 
 ---
@@ -316,7 +321,8 @@ To test offline, use `http://localhost` or HTTPS (service workers don't run over
   Device TTS quality depends on the tablet's Indonesian voice. Clips are generated **free** with
   `npm run audio:generate` (default `gtts`; `--provider=say` offline on macOS) — no paid provider needed.
 - `scripts/smoke.mjs` covers the dashboard (`.quick-start-card`, `.browse-card`, `.age-chip`, the
-  `.dashboard-grid` library, `.coming-grid`, `.stat-chip` and the age-filter interaction),
+  `.dashboard-grid` library, `.coming-grid`, `.stat-chip` and the age-filter interaction), the centered
+  `.dice-overlay` roll pop-up and the `showMoment()` notice card,
   renders all 15 mini-games, the four macro-game screens, the three Main Sendiri screens, the shared
   helpers and the engine; it passes end-to-end (`npm install --no-save jsdom && node scripts/smoke.mjs`
   → ✅ SMOKE PASSED).

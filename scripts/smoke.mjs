@@ -102,6 +102,22 @@ check('end shows podium', endRoot.querySelectorAll('.podium .place').length > 0)
 cleanup();
 check('board cleanup tears down the dice pop-up', !document.body.querySelector('.dice-overlay'));
 
+console.log('\n— moment pop-up —');
+const { showMoment } = await import('../public/js/ui.js');
+{
+  const closed = showMoment({ emoji: '🪜', title: 'Naik Tangga!', detail: 'Ana melesat ke atas!', kind: 'good' });
+  const overlay = document.body.querySelector('.moment-overlay');
+  check('moment overlay appears', !!overlay);
+  check('moment shows emoji, title and detail',
+    overlay?.querySelector('.moment-emoji')?.textContent === '🪜'
+    && overlay?.querySelector('.moment-title')?.textContent === 'Naik Tangga!'
+    && overlay?.querySelector('.moment-detail')?.textContent === 'Ana melesat ke atas!');
+  check('moment carries its tone', !!overlay?.querySelector('.moment-card.good') && overlay?.getAttribute('aria-live') === 'polite');
+  overlay?.click(); // tap to continue closes early
+  await closed;
+  check('moment closes on tap', !document.body.querySelector('.moment-overlay'));
+}
+
 console.log('\n— mini-games —');
 const { MINIGAMES } = await import('../public/js/data/minigames.js');
 const { runMiniGame } = await import('../public/js/minigames/index.js');

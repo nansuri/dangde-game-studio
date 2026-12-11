@@ -67,6 +67,36 @@ export function toast(message, kind = '') {
 }
 
 /**
+ * Show a short, centred "moment" (a big emoji + headline) that pops in, then
+ * auto-dismisses — tapping it closes early. Returns a Promise that resolves
+ * once it has closed. `kind`: 'good' | 'star' | 'warn' | 'info'.
+ */
+export function showMoment({ emoji = '✨', title = '', detail = '', kind = 'good', duration = 1400 } = {}) {
+  return new Promise((resolve) => {
+    const overlay = h('div', { class: 'moment-overlay', role: 'status', 'aria-live': 'polite' },
+      h('div', { class: `moment-card ${kind}` },
+        h('div', { class: 'moment-emoji', 'aria-hidden': 'true', text: emoji }),
+        title ? h('div', { class: 'moment-title', text: title }) : null,
+        detail ? h('div', { class: 'moment-detail', text: detail }) : null,
+        h('div', { class: 'moment-hint', text: 'Ketuk untuk lanjut' }),
+      ),
+    );
+    document.body.append(overlay);
+    let done = false;
+    let timer = null;
+    const close = () => {
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      overlay.classList.add('closing');
+      setTimeout(() => { overlay.remove(); resolve(); }, 180);
+    };
+    timer = setTimeout(close, duration);
+    overlay.addEventListener('click', close);
+  });
+}
+
+/**
  * Open a modal. `build(api)` returns DOM content; api = { close() }.
  * resolveOnClose is optional — returns a Promise that resolves when closed.
  */

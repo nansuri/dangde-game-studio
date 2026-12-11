@@ -374,6 +374,45 @@ button, input, select { font-family: inherit; font-size: 1rem; color: inherit; }
 .dice-pop-result { font-weight: 900; font-size: clamp(1.25rem, 4.2vw, 1.8rem); min-height: 1.5em; text-shadow: 0 2px 12px rgba(0,0,0,.45); }
 .dice-pop-hint { font-size: .85rem; font-weight: 700; opacity: .85; min-height: 1.2em; }
 
+/* ---------------- Centred "moment" notice (ladder, star, rest…) ---------------- */
+.moment-overlay {
+  position: fixed; inset: 0; z-index: 62;
+  display: grid; place-items: center; padding: 20px;
+  background: radial-gradient(circle at 50% 40%, rgba(74, 62, 140, .22), rgba(31, 37, 68, .5));
+  backdrop-filter: blur(2px);
+  animation: fade .16s ease;
+}
+.moment-overlay.closing { opacity: 0; transition: opacity .18s ease; }
+.moment-card {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  width: min(88vw, 420px);
+  padding: clamp(20px, 5vw, 32px);
+  border-radius: 28px;
+  background: var(--card);
+  text-align: center;
+  border: 3px solid transparent;
+  box-shadow: 0 30px 70px rgba(20,10,60,.42);
+  animation: momentPop .34s cubic-bezier(.2,1.4,.45,1);
+}
+@keyframes momentPop {
+  0% { transform: scale(.8) translateY(14px); opacity: 0; }
+  60% { transform: scale(1.04); }
+  100% { transform: none; opacity: 1; }
+}
+.moment-card.good { border-color: var(--success); }
+.moment-card.star { border-color: var(--warning); }
+.moment-card.warn { border-color: #f08a5d; }
+.moment-card.info { border-color: var(--primary); }
+.moment-emoji { font-size: clamp(3.2rem, 12vw, 4.6rem); line-height: 1; animation: momentBounce .6s ease; }
+@keyframes momentBounce {
+  0% { transform: scale(.6) rotate(-8deg); }
+  55% { transform: scale(1.12) rotate(4deg); }
+  100% { transform: none; }
+}
+.moment-title { font-size: clamp(1.3rem, 4.4vw, 1.7rem); font-weight: 900; color: var(--ink); }
+.moment-detail { font-size: clamp(.98rem, 3vw, 1.12rem); font-weight: 700; color: var(--muted); }
+.moment-hint { margin-top: 4px; font-size: .8rem; font-weight: 800; color: var(--primary-dark); opacity: .8; }
+
 /* ---------------- Modal (mini-games) ---------------- */
 .modal-root { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
 .modal-root.open { pointer-events: auto; }
