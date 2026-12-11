@@ -2,15 +2,16 @@
 import { h, pick, shuffle } from '../ui.js';
 import * as audio from '../audio.js';
 import { levelOfTier } from '../engine.js';
+import { art } from '../data/art.js';
 import { choice } from './common.js';
 
 const SOUNDS = [
-  { name: 'Kucing', emoji: '🐱', asset: 'cat', sound: 'Miaw, miaw!' },
-  { name: 'Kereta api', emoji: '🚂', asset: 'train', sound: 'Tuut, tuut! Cak cak cak!' },
-  { name: 'Katak', emoji: '🐸', asset: 'frog', sound: 'Krok, krok, krok!' },
-  { name: 'Hujan', emoji: '🌧️', asset: 'rain', sound: 'Syuusss... tik tik tik.' },
-  { name: 'Angklung', emoji: '🎋', asset: 'angklung', sound: 'Ting, tung, ting! Ini suara angklung.' },
-  { name: 'Gitar', emoji: '🎸', asset: 'guitar', sound: 'Jreng, jreng! Ini suara gitar.' },
+  { name: 'Kucing', art: art('kucing'), asset: 'cat', sound: 'Miaw, miaw!' },
+  { name: 'Kereta api', art: art('kereta-api'), asset: 'train', sound: 'Tuut, tuut! Cak cak cak!' },
+  { name: 'Katak', art: art('katak'), asset: 'frog', sound: 'Krok, krok, krok!' },
+  { name: 'Hujan', art: art('hujan'), asset: 'rain', sound: 'Syuusss... tik tik tik.' },
+  { name: 'Angklung', art: art('angklung'), asset: 'angklung', sound: 'Ting, tung, ting! Ini suara angklung.' },
+  { name: 'Gitar', art: art('gitar'), asset: 'guitar', sound: 'Jreng, jreng! Ini suara gitar.' },
 ];
 
 export function run(root, { tier, mode }) {
@@ -34,7 +35,7 @@ export function run(root, { tier, mode }) {
     prompt: 'Suara apakah itu?',
     speakText: 'Dengarkan suara ini, lalu pilih gambar yang tepat.',
     speakId: 'promptTebakSuara',
-    options: options.map((x) => ({ label: x.name, emoji: x.emoji, correct: x === item })),
+    options: options.map((x) => ({ label: x.name, art: x.art, correct: x === item })),
     allowRetry: level === 0,
     correctText: `Benar! Itu suara ${item.name.toLowerCase()}!`,
   });

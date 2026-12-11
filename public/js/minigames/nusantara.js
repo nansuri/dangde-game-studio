@@ -1,13 +1,14 @@
 // minigames/nusantara.js — Kenali Nusantara (culture and national symbols).
 import { h, pick, shuffle } from '../ui.js';
 import { levelOfTier } from '../engine.js';
-import { choice } from './common.js';
+import { art } from '../data/art.js';
+import { choice, artFigure } from './common.js';
 
 const CULTURE = [
-  { emoji: '🏠', name: 'Rumah Gadang', origin: 'Sumatera Barat' },
-  { emoji: '🎋', name: 'Angklung', origin: 'Jawa Barat' },
-  { emoji: '🎭', name: 'Wayang Kulit', origin: 'Jawa Tengah' },
-  { emoji: '🍛', name: 'Rendang', origin: 'Sumatera Barat' },
+  { art: art('rumah-gadang'), name: 'Rumah Gadang', origin: 'Sumatera Barat' },
+  { art: art('angklung'), name: 'Angklung', origin: 'Jawa Barat' },
+  { art: art('wayang'), name: 'Wayang Kulit', origin: 'Jawa Tengah' },
+  { art: art('rendang'), name: 'Rendang', origin: 'Sumatera Barat' },
 ];
 
 export function run(root, { tier, mode }) {
@@ -15,7 +16,7 @@ export function run(root, { tier, mode }) {
   if (level === 0) {
     const askFlag = Math.random() < 0.5;
     return choice(root, {
-      stage: h('div', { class: 'visual-stage' }, h('div', { class: 'enclosure postcard' }, h('div', { style: { fontSize: '4rem' }, text: askFlag ? '🇮🇩' : '🎋' }), h('div', { class: 'label', text: askFlag ? 'Bendera Indonesia' : 'Alat musik tradisional' }))),
+      stage: h('div', { class: 'visual-stage' }, h('div', { class: 'enclosure postcard' }, artFigure(askFlag ? art('flag-id') : art('angklung')), h('div', { class: 'label', text: askFlag ? 'Bendera Indonesia' : 'Alat musik tradisional' }))),
       prompt: askFlag ? 'Apa warna bendera Indonesia?' : 'Gambar ini adalah alat musik apa?',
       speakText: askFlag ? 'Apa warna bendera Indonesia?' : 'Gambar ini adalah alat musik apa?',
       speakId: askFlag ? 'promptNusantaraBendera' : 'promptNusantaraAlat',
@@ -29,7 +30,7 @@ export function run(root, { tier, mode }) {
   const item = pick(CULTURE);
   const origins = shuffle([...new Set(CULTURE.map((x) => x.origin).filter((origin) => origin !== item.origin))]);
   return choice(root, {
-    stage: h('div', { class: 'visual-stage' }, h('div', { class: 'enclosure postcard' }, h('div', { style: { fontSize: '4rem' }, text: item.emoji }), h('div', { class: 'label', text: item.name }))),
+    stage: h('div', { class: 'visual-stage' }, h('div', { class: 'enclosure postcard' }, artFigure(item.art), h('div', { class: 'label', text: item.name }))),
     prompt: `${item.name} berasal dari daerah mana?`,
     speakText: `${item.name} berasal dari daerah mana?`,
     options: shuffle([item.origin, ...origins.slice(0, mode === 'ladder' ? 3 : 2)]).map((origin) => ({ label: origin, correct: origin === item.origin })),

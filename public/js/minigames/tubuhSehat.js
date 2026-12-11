@@ -1,11 +1,12 @@
 // minigames/tubuhSehat.js — Tubuhku Sehat (senses and healthy food).
 import { h, pick, shuffle } from '../ui.js';
 import { levelOfTier } from '../engine.js';
-import { choice } from './common.js';
+import { art } from '../data/art.js';
+import { choice, artFigure } from './common.js';
 
 const SENSES = [
   { thing: 'bunga harum', emoji: '🌸', answer: 'Hidung', body: '👃' },
-  { thing: 'bunyi drum', emoji: '🥁', answer: 'Telinga', body: '👂' },
+  { thing: 'bunyi drum', art: art('drum'), answer: 'Telinga', body: '👂' },
   { thing: 'madu manis', emoji: '🍯', answer: 'Lidah', body: '👅' },
   { thing: 'pelangi indah', emoji: '🌤️', answer: 'Mata', body: '👀' },
 ];
@@ -18,7 +19,7 @@ export function run(root, { tier, mode }) {
   if (level < 2) {
     const item = pick(SENSES);
     return choice(root, {
-      stage: h('div', { class: 'visual-stage' }, h('div', { class: 'enclosure' }, h('div', { style: { fontSize: '4rem' }, text: item.emoji }), h('div', { class: 'label', text: item.thing }))),
+      stage: h('div', { class: 'visual-stage' }, h('div', { class: 'enclosure' }, item.art ? artFigure(item.art) : h('div', { style: { fontSize: '4rem' }, text: item.emoji }), h('div', { class: 'label', text: item.thing }))),
       prompt: `Untuk mengenali ${item.thing}, kita memakai apa?`,
       speakText: `Untuk mengenali ${item.thing}, kita memakai apa?`,
       options: shuffle(SENSES.map((x) => ({ label: x.answer, emoji: x.body, correct: x === item }))),

@@ -34,6 +34,7 @@ Port is set with `PORT` (default 8080 for `npm start`/`run-local.sh`; the Docker
 - `public/js/app.js` — router/shell. `SCREENS` maps a route name → renderer; `app.go(name, params)`.
 - `public/js/screens/` — `home`, `sandbox`, `board`, `end`, plus `macro/` (the four V2 catalog games and three Main Sendiri solo games; `solo.js` holds their shared helpers).
 - `public/js/data/minigames.js` — the registry of all 15 mini-games (id/title/emoji/subject/color).
+- `public/js/data/art.js` — hand-drawn inline-SVG illustrations (`ART`, `art(id)`, `clockSVG(h,m)`) so kids aren't confused by ambiguous emoji; used by `common.js` + several mini-games.
 - `public/js/data/doa.js` — the doa list (Arabic + latin + meaning), shared by the mini-game and the audio generator.
 - `public/js/minigames/` — one module per mini-game + `common.js` helpers (`choice`, `orderChallenge`, `narrateBar`).
 - `public/js/ui.js` — DOM helpers (`h`, `clear`, `openModal`, `toast`, `shuffle`, `randInt`, `pick`, `AVATARS`).

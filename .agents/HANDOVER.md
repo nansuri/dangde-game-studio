@@ -61,8 +61,9 @@ public/
     audioAssetManifest.js     # GENERATED id -> /audio/* map (npm run audio:generate)
     net.js                    # WebSocket client (OnlineSession)
     data/minigames.js         # registry of all 15 mini-games
+    data/art.js               # hand-drawn inline-SVG illustrations (ART map, art(), clockSVG()) used instead of emoji
     minigames/
-      common.js               # choice(...), orderChallenge(...), narrateBar(...)
+      common.js               # choice(...), orderChallenge(...), narrateBar(...), artFigure(...)
       index.js                # RUNNERS map id -> run(root, opts); runMiniGame(id, root, opts)
       <id>.js                 # one module per mini-game
     screens/
@@ -217,6 +218,7 @@ Rules:
 - Never harsh buzzers; wrong answers explain the right one gently.
 - Tap-based interactions only (no drag) for iPad/touch.
 - Prefer `choice(...)` / `orderChallenge(...)` from `common.js`; write custom DOM only when needed.
+- **Illustrate content, don't emoji it.** When a thing is ambiguous as an emoji (prayer postures, clock faces, traditional instruments), draw it: add an entry to `public/js/data/art.js` and render it with `artFigure(art('id'))` (or `opt.art` / `item.art` in `choice`/`orderChallenge`). Emoji stays the fallback (`item.emoji`) so an unart'd item still renders. Clocks use `clockSVG(hour, minute)`. Keep the SVG a full `<svg viewBox="0 0 100 100" class="art-svg">` string; CSS sizes the container (`.art-figure`, `.big-art`).
 
 Register in two places:
 1. `public/js/data/minigames.js` → add to `MINIGAMES` (`{ id, title, emoji, subject, color }`).

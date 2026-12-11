@@ -509,6 +509,15 @@ button, input, select { font-family: inherit; font-size: 1rem; color: inherit; }
 .option.wrong { border-color: var(--danger); background: #ffe9ef; }
 .option .big-emoji { font-size: 34px; }
 
+/* Inline-SVG illustrations (data/art.js) used instead of emoji. */
+.art-svg { width: 100%; height: 100%; display: block; }
+.art-figure { display: inline-grid; place-items: center; width: 92px; height: 92px; }
+.big-art { display: inline-grid; place-items: center; width: 52px; height: 52px; }
+.enclosure .art-figure { width: 86px; height: 86px; }
+.clock-stage .art-figure { width: 118px; height: 118px; }
+.slot .art-figure { width: 44px; height: 44px; }
+.tray-card .art-figure { width: 46px; height: 46px; }
+
 .visual-stage {
   display: flex; gap: 16px; justify-content: center; align-items: flex-end; flex-wrap: wrap;
   margin: 8px 0 18px; min-height: 92px;
@@ -699,6 +708,10 @@ body { -webkit-touch-callout: none; }
 .chip { min-height: 50px; padding: 13px 18px; }
 .option { min-height: 104px; }
 .option .big-emoji { font-size: 40px; }
+.big-art { width: 58px; height: 58px; }
+.enclosure .art-figure { width: 96px; height: 96px; }
+.slot .art-figure { width: 52px; height: 52px; }
+.tray-card .art-figure { width: 52px; height: 52px; }
 .money { min-height: 60px; padding: 15px 20px; font-size: 1.05rem; }
 .tray-card { min-height: 78px; padding: 14px 16px; }
 .letter { width: 62px; height: 68px; font-size: 1.7rem; }

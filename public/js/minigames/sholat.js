@@ -1,15 +1,16 @@
 // minigames/sholat.js — Belajar Sholat (identify posture + sequence).
 import { h, shuffle, randInt } from '../ui.js';
 import { levelOfTier } from '../engine.js';
-import { choice, orderChallenge } from './common.js';
+import { art } from '../data/art.js';
+import { choice, orderChallenge, artFigure } from './common.js';
 
 const POSTURES = [
-  { name: 'Takbiratul Ihram', emoji: '🙌', desc: 'Berdiri tegak sambil mengangkat kedua tangan' },
-  { name: 'Rukuk', emoji: '🙇', desc: 'Membungkuk dengan kedua tangan memegang lutut' },
-  { name: "I'tidal", emoji: '🧍', desc: 'Berdiri kembali tegak setelah rukuk' },
-  { name: 'Sujud', emoji: '🙏', desc: 'Menempelkan dahi dan telapak tangan ke lantai' },
-  { name: 'Duduk di Antara Dua Sujud', emoji: '🧎', desc: 'Duduk dengan tenang di antara dua sujud' },
-  { name: 'Salam', emoji: '🙋', desc: 'Menoleh ke kanan lalu ke kiri' },
+  { name: 'Takbiratul Ihram', art: art('posture-takbir'), desc: 'Berdiri tegak sambil mengangkat kedua tangan' },
+  { name: 'Rukuk', art: art('posture-rukuk'), desc: 'Membungkuk dengan kedua tangan memegang lutut' },
+  { name: "I'tidal", art: art('posture-itidal'), desc: 'Berdiri kembali tegak setelah rukuk' },
+  { name: 'Sujud', art: art('posture-sujud'), desc: 'Menempelkan dahi dan telapak tangan ke lantai' },
+  { name: 'Duduk di Antara Dua Sujud', art: art('posture-duduk'), desc: 'Duduk dengan tenang di antara dua sujud' },
+  { name: 'Salam', art: art('posture-salam'), desc: 'Menoleh ke kanan lalu ke kiri' },
 ];
 
 export function run(root, { tier, mode }) {
@@ -26,13 +27,13 @@ function identify(root) {
   const others = shuffle(POSTURES.filter((p) => p.name !== correct.name)).slice(0, 2);
   const options = shuffle([correct, ...others]).map((p) => ({
     label: p.name,
-    emoji: p.emoji,
+    art: p.art,
     correct: p.name === correct.name,
   }));
   return choice(root, {
     stage: h('div', { class: 'visual-stage' },
       h('div', { class: 'enclosure', style: { minWidth: '220px' } },
-        h('div', { style: { fontSize: '2.4rem' }, text: correct.emoji }),
+        artFigure(correct.art),
         h('div', { class: 'label', text: correct.desc }),
       ),
     ),

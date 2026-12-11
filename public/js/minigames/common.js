@@ -2,6 +2,18 @@
 import { h, clear, shuffle } from '../ui.js';
 import * as audio from '../audio.js';
 
+/** A sized container for an inline-SVG illustration (see data/art.js). */
+export function artFigure(html, cls = '') {
+  return h('span', { class: `art-figure ${cls}`.trim(), html });
+}
+
+/** Icon for an order-challenge item: SVG art when present, else its emoji. */
+function itemIcon(item, size = '1.6rem') {
+  return item && item.art
+    ? artFigure(item.art)
+    : h('span', { style: { fontSize: size }, text: (item && item.emoji) || '' });
+}
+
 /** A "Ulangi Suara" narration bar. Uses the recorded asset for `speakId` when present. */
 export function narrateBar(speakText, speakId = null) {
   if (!speakText) return null;
@@ -44,7 +56,8 @@ export function choice(root, {
 
     options.forEach((opt, i) => {
       const btn = h('button', { class: `option ${opt.class || ''}` },
-        opt.emoji ? h('span', { class: 'big-emoji', text: opt.emoji }) : null,
+        opt.art ? h('span', { class: 'big-art', html: opt.art })
+          : opt.emoji ? h('span', { class: 'big-emoji', text: opt.emoji }) : null,
         h('span', { text: opt.label }),
         opt.hint ? h('span', { class: 'hint', text: opt.hint }) : null,
       );
@@ -95,7 +108,7 @@ export function choice(root, {
 
 /**
  * Tap-to-order challenge (used by Wudhu & Sholat sequence).
- * `items` = [{label, emoji, mini}] in the CORRECT order.
+ * `items` = [{label, art|emoji, mini}] in the CORRECT order.
  * Resolves true when the built order matches.
  */
 export function orderChallenge(root, {
@@ -127,7 +140,7 @@ export function orderChallenge(root, {
       for (let i = 0; i < order.length; i++) {
         const item = placed[i];
         slots.append(h('div', { class: `slot ${item ? 'filled' : ''}` },
-          item ? h('div', { style: { fontSize: '1.6rem' }, text: item.emoji || '' }) : null,
+          item ? itemIcon(item) : null,
           h('div', { style: { fontSize: '.7rem' }, text: item ? item.label : String(i + 1) }),
         ));
       }
@@ -138,7 +151,7 @@ export function orderChallenge(root, {
       for (const item of tray) {
         const used = placed.includes(item);
         const btn = h('button', { class: `tray-card ${used ? 'used' : ''}` },
-          h('div', { style: { fontSize: '1.5rem' }, text: item.emoji || '' }),
+          itemIcon(item, '1.5rem'),
           h('div', { text: item.label }),
           item.mini ? h('div', { class: 'mini', text: item.mini }) : null,
         );
@@ -159,7 +172,7 @@ export function orderChallenge(root, {
       clear(slots);
       for (let i = 0; i < order.length; i++) {
         slots.append(h('div', { class: 'slot ok' },
-          h('div', { style: { fontSize: '1.6rem' }, text: order[i].emoji || '' }),
+          itemIcon(order[i]),
           h('div', { style: { fontSize: '.7rem' }, text: order[i].label }),
         ));
       }

@@ -147,6 +147,25 @@ for (const mg of MINIGAMES) {
   check(`${mg.id} renders`, !threw && r.childNodes.length > 0);
 }
 
+// Art pass: ambiguous emoji were replaced by hand-drawn inline SVG (data/art.js).
+{
+  const { ART, art, clockSVG } = await import('../public/js/data/art.js');
+  check('art registry exposes illustrations', Object.keys(ART).length >= 15 && /<svg/.test(art('angklung')));
+  check('art returns empty for an unknown id', art('tidak-ada') === '');
+  check('clock art draws an analog face with hands', /<line/.test(clockSVG(7, 0)) && /<circle/.test(clockSVG(7, 0)));
+  const artGames = [
+    ['sholat', await import('../public/js/minigames/sholat.js')],
+    ['jamWaktu', await import('../public/js/minigames/jamWaktu.js')],
+    ['nusantara', await import('../public/js/minigames/nusantara.js')],
+    ['tebakSuara', await import('../public/js/minigames/tebakSuara.js')],
+  ];
+  for (const [name, mod] of artGames) {
+    const r = newRoot();
+    try { mod.run(r, { tier: '2 SD', mode: 'normal' }); } catch { /* ignore */ }
+    check(`${name} renders inline-SVG art`, r.querySelectorAll('.art-svg').length > 0);
+  }
+}
+
 // Regression: Susun Kata must drop the letter into the slot, not stringify its {ch,i} record.
 {
   const { run: runKata } = await import('../public/js/minigames/kata.js');
