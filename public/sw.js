@@ -11,7 +11,7 @@
 //     would hide updates for a whole load — network-first keeps the app fresh.
 //   - /healthz and cross-origin requests are never intercepted
 // Pass-and-play works fully offline; online rooms still need the server.
-const VERSION = '19c9a2914f';
+const VERSION = '3022feae60';
 const CACHE = 'dangde-' + VERSION;
 const ASSETS = [
   "/audio/README.md",

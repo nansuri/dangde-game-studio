@@ -159,7 +159,6 @@ export function renderBoard(root, params, app) {
           role: 'img',
           'aria-label': `${coordLabel(row, col)} · ${label}`,
         },
-          h('span', { class: 'coord', 'aria-hidden': 'true', text: coordLabel(row, col) }),
           h('span', { class: 'tile-art', html: art }),
         );
         if (isStart || isFinish) {

@@ -147,7 +147,7 @@ Mini-game *rendering* always happens on the active player's device; only the **o
   in the side log (`infoEl`). Navigating away sweeps stray `.dice-overlay` / `.moment-overlay` in `app.go`.
 - **Board tiles** (`screens/board.js` + `styles.css`): each tile is a raised "card" (per-type gradient,
   top sheen, `border-radius: 22%`, soft shadow) with **inline-SVG art** (`TILE_ART` — a question badge,
-  ladder, gift and star) instead of emoji, plus a coordinate label and an `aria-label` (`TILE_LABEL`).
+  ladder, gift and star) instead of emoji, plus an `aria-label` (`TILE_LABEL`).
   Every ordinary tile also shows a **path-direction chevron** (`.tile-dir` + `TILE_CHEVRON`, rotated by
   `tileDir(row,col,n)` to `dir-right`/`dir-left`/`dir-up`) so the Boustrophedon flow is visible; the first
   and last tiles are marked as **milestones** (`.tile-start` green pennant + `.tile-cap` "Mulai",
