@@ -120,7 +120,7 @@ function startAgency(root, app, tier) {
     const done = MISSIONS.filter((m) => state.missions[m.id].done).length;
     return h('div', { class: 'macro-topbar' },
       h('div', { class: 'turn-pill' },
-        h('span', { class: 'dot', style: { background: '#ef476f' } }),
+        h('span', { class: 'dot', style: { background: '#c96a6a' } }),
         h('span', { text: `Detektif Cilik · ${tier}` }),
       ),
       h('div', { class: 'row' },

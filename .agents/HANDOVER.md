@@ -50,7 +50,7 @@ public/
   sw.js                       # GENERATED offline service worker (npm run sw)
   icons/                      # PWA icons (regenerate: node scripts/generate-icons.mjs)
   audio/                      # local narration (voice/) + sfx + background music (music/); see audio/README.md
-  css/styles.css              # all styles, incl. iPad/touch layer at the bottom
+  css/styles.css              # all styles: design tokens (:root), components, a "Calm refresh" block (surfaces + motion) and the iPad/touch layer at the bottom
   css/macro-games.css         # styles for the V2 macro-game + Main Sendiri screens
   js/
     app.js                    # router + shell; SCREENS map; app.go(name, params); topbar + ☰ main menu
@@ -312,6 +312,13 @@ Per-game reference docs live in `docs/mini-games/trick-or-answer/`.
   `.setup-step`, `.choice-section`, `.mode-card`, `.age-chip`, `.main-menu` / `.menu-link`, `.catalog-drawer`,
   `.dice-overlay` / `.dice-pop` / `.dice-pop-die` (the centred roll pop-up),
   `.moment-overlay` / `.moment-card` / `.moment-emoji` / `.moment-title` (centred turn-event notices).
+- **Design system & motion.** Colours, radii, shadows and motion live as tokens in `:root`
+  (`--primary` teal, `--accent` terracotta, `--line`, `--shadow-card`, `--ease`, `--t-*`). The
+  "Calm refresh" block at the end of `styles.css` (and its twin at the end of `macro-games.css`)
+  refines the earlier rules — quiet surfaces, a sticky topbar, and gentle motion: `.screen` rises in
+  on navigation, `.grid-cards > *` stagger in, `.modal-backdrop.closing` fades the modal out. Prefer
+  tokens over hard-coded colours, and remember `@media (prefers-reduced-motion: reduce)` zeroes all
+  animation/transition durations.
 - Keep everything in Bahasa Indonesia for the end user.
 
 ---

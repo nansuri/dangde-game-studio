@@ -5,7 +5,7 @@ import { Game, TILE } from '../engine.js';
 import { runMiniGame, metaOf } from '../minigames/index.js';
 import { MINIGAMES } from '../data/minigames.js';
 
-const PLAYER_COLORS = ['#6c5ce7', '#ff70a6', '#06d6a0', '#ffb703', '#4cc9f0', '#ef476f'];
+const PLAYER_COLORS = ['#2f8f7b', '#e08a5f', '#4a7fb5', '#d3a54c', '#7a6cc4', '#c96a8a'];
 
 // Per-tile illustrated art as inline SVG — crisp at any size, no assets or build step.
 const TILE_ART = {

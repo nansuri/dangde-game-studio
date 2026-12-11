@@ -11,7 +11,7 @@ import * as audio from '../../audio.js';
 import { runMiniGame, metaOf } from '../../minigames/index.js';
 import { MINIGAMES, SUBJECT_LABELS } from '../../data/minigames.js';
 
-export const PLAYER_COLORS = ['#6c5ce7', '#ff70a6', '#06d6a0', '#ffb703', '#4cc9f0', '#ef476f'];
+export const PLAYER_COLORS = ['#2f8f7b', '#e08a5f', '#4a7fb5', '#d3a54c', '#7a6cc4', '#c96a8a'];
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

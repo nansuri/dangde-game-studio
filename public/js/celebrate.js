@@ -8,7 +8,7 @@ import { h } from './ui.js';
 import * as audio from './audio.js';
 import { art } from './data/art.js';
 
-const CONFETTI_COLORS = ['#ff70a6', '#ffd166', '#06d6a0', '#4cc9f0', '#a88cff', '#ff9770'];
+const CONFETTI_COLORS = ['#e08a5f', '#ecc06a', '#3f9d7c', '#4a7fb5', '#7a6cc4', '#c96a8a'];
 
 /** A layer of falling confetti pieces (pure CSS animation; aria-hidden). */
 function confettiLayer(count = 46) {

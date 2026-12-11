@@ -57,6 +57,10 @@ export const app = {
     // Safety: dismiss any lingering centre pop-ups (dice roll / moment / celebration).
     document.querySelectorAll('.dice-overlay, .moment-overlay, .celebrate-overlay').forEach((el) => el.remove());
 
+    // Start each screen at the top so the transition reads cleanly.
+    const scroller = document.scrollingElement || document.documentElement;
+    if (scroller) scroller.scrollTop = 0;
+
     clear(this.root);
     this.host = h('div', { class: 'screen' });
     renderTopbar(this.root, name, this);

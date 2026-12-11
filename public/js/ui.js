@@ -103,12 +103,25 @@ export function showMoment({ emoji = '✨', title = '', detail = '', kind = 'goo
 export function openModal(build, { dismissible = false } = {}) {
   const root = document.getElementById('modal-root');
   let latest = build;
+  let closing = false;
+
+  const finishClose = () => {
+    clear(root);
+    root.classList.remove('open');
+    document.body.classList.remove('modal-open');
+    document.removeEventListener('keydown', onKey);
+  };
+
   const api = {
     close() {
-      clear(root);
-      root.classList.remove('open');
-      document.body.classList.remove('modal-open');
+      if (closing) return;
+      // Animate the backdrop out, then tear down (calm, not abrupt).
+      const backdrop = root.querySelector('.modal-backdrop');
+      if (!backdrop) { closing = true; finishClose(); return; }
+      closing = true;
       document.removeEventListener('keydown', onKey);
+      backdrop.classList.add('closing');
+      setTimeout(finishClose, 200);
     },
     replace(nextBuild) {
       latest = nextBuild;

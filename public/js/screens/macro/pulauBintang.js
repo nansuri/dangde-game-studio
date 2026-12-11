@@ -15,12 +15,12 @@ const LEVEL_LEN = 3;
 const BOSS_LEN = 4;
 
 const ISLANDS = [
-  { id: 'angka', emoji: '🔢', name: 'Pulau Angka & Logika', color: '#7b8cff', subjects: ['matematika', 'logika'], guardian: 'Penjaga Angka' },
-  { id: 'akhlak', emoji: '🤲', name: 'Pulau Akhlak & Ibadah', color: '#9b5de5', subjects: ['agama', 'karakter'], guardian: 'Penjaga Doa' },
-  { id: 'keluarga', emoji: '🏠', name: 'Pulau Keluarga & Kota', color: '#06d6a0', subjects: ['karakter', 'bahasa'], guardian: 'Penjaga Rumah' },
-  { id: 'kata', emoji: '📖', name: 'Pulau Kata & Dongeng', color: '#ef476f', subjects: ['bahasa', 'seni'], guardian: 'Penjaga Cerita' },
-  { id: 'alam', emoji: '🌿', name: 'Pulau Alam & Kesehatan', color: '#52b788', subjects: ['sains', 'karakter'], guardian: 'Penjaga Hutan' },
-  { id: 'budaya', emoji: '🎭', name: 'Pulau Budaya & Seni', color: '#ff70a6', subjects: ['seni', 'bahasa'], guardian: 'Penjaga Budaya' },
+  { id: 'angka', emoji: '🔢', name: 'Pulau Angka & Logika', color: '#7f96bf', subjects: ['matematika', 'logika'], guardian: 'Penjaga Angka' },
+  { id: 'akhlak', emoji: '🤲', name: 'Pulau Akhlak & Ibadah', color: '#8f86c9', subjects: ['agama', 'karakter'], guardian: 'Penjaga Doa' },
+  { id: 'keluarga', emoji: '🏠', name: 'Pulau Keluarga & Kota', color: '#6cc19a', subjects: ['karakter', 'bahasa'], guardian: 'Penjaga Rumah' },
+  { id: 'kata', emoji: '📖', name: 'Pulau Kata & Dongeng', color: '#cf7f7f', subjects: ['bahasa', 'seni'], guardian: 'Penjaga Cerita' },
+  { id: 'alam', emoji: '🌿', name: 'Pulau Alam & Kesehatan', color: '#7fb99a', subjects: ['sains', 'karakter'], guardian: 'Penjaga Hutan' },
+  { id: 'budaya', emoji: '🎭', name: 'Pulau Budaya & Seni', color: '#df9c86', subjects: ['seni', 'bahasa'], guardian: 'Penjaga Budaya' },
 ];
 
 export function renderPulauBintang(root, _params, app) {
@@ -74,7 +74,7 @@ function startAdventure(root, app, tier) {
   function header() {
     return h('div', { class: 'macro-topbar' },
       h('div', { class: 'turn-pill' },
-        h('span', { class: 'dot', style: { background: '#4cc9f0' } }),
+        h('span', { class: 'dot', style: { background: '#7aa9cf' } }),
         h('span', { text: `Penjelajah · ${tier}` }),
       ),
       h('div', { class: 'row' },

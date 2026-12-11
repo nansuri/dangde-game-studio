@@ -95,7 +95,7 @@ function startPet(root, app, tier, petId) {
     host.append(
       h('div', { class: 'macro-topbar' },
         h('div', { class: 'turn-pill' },
-          h('span', { class: 'dot', style: { background: '#6c5ce7' } }),
+          h('span', { class: 'dot', style: { background: '#2f8f7b' } }),
           h('span', { text: `${pet.short} si ${pet.kind}` }),
         ),
         h('div', { class: 'row' },
